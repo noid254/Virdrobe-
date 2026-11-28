@@ -355,8 +355,9 @@ async function startServer() {
     app.use(vite.middlewares);
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`[Virdrobe] Server running on http://0.0.0.0:${PORT}`);
+  const HOST = process.env.HOST || '0.0.0.0'; // set HOST=127.0.0.1 behind nginx
+  app.listen(PORT, HOST, () => {
+    console.log(`[Virdrobe] Server running on http://${HOST}:${PORT}`);
   });
 }
 

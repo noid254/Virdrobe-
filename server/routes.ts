@@ -8,6 +8,7 @@ import type { Express, Request, Response, NextFunction } from 'express';
 import * as store from './store';
 import { ApiError } from './store';
 import { renderPath } from './tryon';
+import * as media from './media';
 
 const COOKIE = 'vd_session';
 
@@ -70,7 +71,7 @@ const wrap =
       const data = await fn(req, res);
       if (!res.headersSent) res.json({ success: true, data });
     } catch (e: any) {
-      const status = e instanceof ApiError ? e.status : 500;
+      const status = e instanceof ApiError || e instanceof media.MediaError ? e.status : 500;
       if (status === 500) console.error('API error:', e);
       if (!res.headersSent) {
         res.status(status).json({ success: false, error: status === 500 ? 'Something went wrong.' : e.message });
@@ -167,6 +168,26 @@ export function mountApi(app: Express) {
   app.get('/api/profiles/:handle', wrap((req) => store.publicProfile(String(req.params.handle))));
   app.get('/api/tryons/:id', wrap((req) => store.getTryOn(String(req.params.id), true)));
 
+  // ---- Stored images ----
+  // Public images (product photos, shop logos): content-addressed, safe to cache forever.
+  app.get('/media/:name', (req, res) => {
+    const file = media.publicPath(String(req.params.name));
+    if (!file) return res.status(404).end();
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    res.setHeader('Content-Type', media.contentTypeFor(file));
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.sendFile(file);
+  });
+  // Private images (your twin photo, your wardrobe): only the owner.
+  app.get('/api/private-media/:name', requireUser, (req, res) => {
+    const file = media.privatePath(uid(req), String(req.params.name));
+    if (!file) return res.status(404).json({ success: false, error: 'Not found.' });
+    res.setHeader('Cache-Control', 'private, max-age=3600');
+    res.setHeader('Content-Type', media.contentTypeFor(file));
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.sendFile(file);
+  });
+
   // ---- Rendered try-on images: only the owner can fetch them ----
   app.get('/api/renders/:key', requireUser, (req, res) => {
     const file = renderPath(uid(req), String(req.params.key));
@@ -187,12 +208,12 @@ export function mountApi(app: Express) {
   app.post('/api/seller/listings', requireUser, wrap((req) => store.createListing(uid(req), req.body)));
   app.patch('/api/seller/listings/:id', requireUser, wrap((req) => store.updateListing(uid(req), String(req.params.id), req.body)));
   app.post('/api/seller/orders/:id/confirm', requireUser, wrap((req) => store.confirmOrder(uid(req), String(req.params.id))));
+  // Credits can only be added by the Virdrobe team after payment (server CLI: scripts/credit.ts).
   app.post(
     '/api/seller/tokens',
     requireUser,
-    wrap((req) => {
-      store.topUpTokens(uid(req), req.body?.amount);
-      return store.sellerDashboard(uid(req));
+    wrap(() => {
+      throw new ApiError(403, 'Credits are added by the Virdrobe team after payment. Send us your M-Pesa code and we will top you up.');
     })
   );
 

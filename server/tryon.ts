@@ -12,7 +12,8 @@
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
-import { ApiError, getUser, lookupGarment } from './store';
+import { ApiError, getUser, lookupGarment, chargeTryOn, refundTryOn, sellerHasCredit } from './store';
+import * as media from './media';
 import { evaluateGarmentFit } from '../src/data/mockDatabase';
 
 export type WorkerCategory = 'tops' | 'bottoms' | 'one-pieces';
@@ -59,8 +60,14 @@ function allowedHosts(): Set<string> {
 }
 
 /** Load an image as base64 (no data: prefix). data: URIs always allowed; https only from allow-listed hosts. */
-export async function loadImageBase64(src: unknown): Promise<string> {
+export async function loadImageBase64(src: unknown, ownerId = ''): Promise<string> {
   if (typeof src !== 'string' || !src) throw new ApiError(400, 'Missing image.');
+  if (src.startsWith('/')) {
+    // our own stored image (private ones only for their owner)
+    const buf = media.readLocalUrl(src, ownerId || '_');
+    if (!buf) throw new ApiError(404, 'Image not found.');
+    return buf.toString('base64');
+  }
   if (src.startsWith('data:')) {
     const m = /^data:image\/(png|jpe?g|webp);base64,([A-Za-z0-9+/=\s]+)$/i.exec(src);
     if (!m) throw new ApiError(400, 'Unsupported image format.');
@@ -201,7 +208,7 @@ export async function renderTryOn(userId: string, garmentId: unknown): Promise<R
   const garmentSrc = g.cutoutImageUrl || g.imageUrl;
   const garmentType = g.cutoutImageUrl ? 'flat-lay' : 'model';
 
-  const personB64 = await loadImageBase64(photo);
+  const personB64 = await loadImageBase64(photo, userId);
   const key = crypto
     .createHash('sha256')
     .update(personB64)
@@ -222,13 +229,20 @@ export async function renderTryOn(userId: string, garmentId: unknown): Promise<R
 
   if (fs.existsSync(file)) return result(true); // repeat views are free
 
+  // The seller pays for new renders. No credits = no try-on (their catalogue stays viewable).
+  if (info.sellerId && info.sellerId !== userId && !sellerHasCredit(info.sellerId)) {
+    throw new ApiError(402, 'This boutique has no try-on credits right now. You can still browse and contact the shop.');
+  }
+
   if (rendersUsedToday(userId) >= limit) {
     throw new ApiError(429, `You have used your ${limit} try-ons for today. Come back tomorrow.`);
   }
   if (inFlight.has(userId)) throw new ApiError(429, 'Your previous try-on is still rendering.');
   inFlight.add(userId);
+  let charge: ReturnType<typeof chargeTryOn> | null = null;
   try {
-    const garmentB64 = await loadImageBase64(garmentSrc);
+    const garmentB64 = await loadImageBase64(garmentSrc, g.sellerId || '');
+    charge = chargeTryOn(userId, garmentId); // 1 credit from the seller, taken before the GPU runs
     const out = await callWorker({
       person_image: personB64,
       garment_image: garmentB64,
@@ -244,6 +258,9 @@ export async function renderTryOn(userId: string, garmentId: unknown): Promise<R
     fs.writeFileSync(file, bytes, { mode: 0o600 });
     addUsage(userId);
     return result(false);
+  } catch (e) {
+    if (charge) refundTryOn(charge); // the shopper never got an image: give the credit back
+    throw e;
   } finally {
     inFlight.delete(userId);
   }

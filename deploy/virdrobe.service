@@ -1,0 +1,19 @@
+[Unit]
+Description=Virdrobe
+After=network.target
+
+[Service]
+User=virdrobe
+WorkingDirectory=/opt/virdrobe
+EnvironmentFile=/etc/virdrobe.env
+ExecStart=/usr/bin/npm start
+Restart=always
+RestartSec=3
+# basic hardening
+NoNewPrivileges=true
+ProtectSystem=full
+PrivateTmp=true
+ReadWritePaths=/var/lib/virdrobe
+
+[Install]
+WantedBy=multi-user.target

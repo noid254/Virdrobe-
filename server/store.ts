@@ -8,6 +8,9 @@ import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
 import { discoverMarketGarments, initialMagazineCovers } from '../src/data/mockDatabase';
+import { db, closeDb, dataDir, tx, metaGet, metaSet } from './db';
+import * as credits from './credits';
+import * as media from './media';
 
 export type Role = 'client' | 'affiliate' | 'seller';
 export const ALL_ROLES: Role[] = ['client', 'affiliate', 'seller'];
@@ -69,6 +72,7 @@ export interface UserRecord {
   closet?: unknown[]; // private wardrobe
   affiliate?: AffiliateInfo;
   seller?: SellerInfo;
+  wardrobeExtra?: number; // extra wardrobe slots bought (bundles of 50)
 }
 
 export interface ListingRecord {
@@ -110,7 +114,7 @@ export interface OrderRecord {
 export interface TokenTx {
   id: string;
   sellerId: string;
-  type: 'try_on_deduction' | 'pack_purchase' | 'welcome_bonus';
+  type: 'try_on_deduction' | 'pack_purchase' | 'welcome_bonus' | 'refund' | 'adjustment';
   amount: number;
   description: string;
   shopperId?: string;
@@ -120,10 +124,8 @@ export interface TokenTx {
 
 interface Database {
   users: UserRecord[];
-  listings: ListingRecord[];
   tryOns: TryOnRecord[];
   orders: OrderRecord[];
-  tokenTx: TokenTx[];
 }
 
 export class ApiError extends Error {
@@ -137,34 +139,158 @@ export class ApiError extends Error {
 // ---------------------------------------------------------------------------
 // Storage
 // ---------------------------------------------------------------------------
-const DATA_DIR = process.env.DATA_DIR || path.resolve(process.cwd(), 'data');
-const DB_FILE = path.join(DATA_DIR, 'db.json');
-const SECRET_FILE = path.join(DATA_DIR, 'session-secret');
+const SECRET_FILE = () => path.join(dataDir(), 'session-secret');
+export const FREE_WARDROBE_SLOTS = 50;
+export const WARDROBE_BUNDLE_SLOTS = 50;
 
-let db: Database | null = null;
+// Users, try-ons and orders are kept in memory and saved row-by-row into SQLite
+// (only changed rows are written, inside one transaction). Listings and credits
+// live directly in SQL because they grow without limit.
+let mem: Database | null = null;
+type Saved = Map<string, string>;
+const saved: Record<'users' | 'try_ons' | 'orders', Saved> = {
+  users: new Map(),
+  try_ons: new Map(),
+  orders: new Map(),
+};
+const SQL_TABLE = { users: 'users', try_ons: 'try_ons', orders: 'orders' } as const;
+
+function readTable<T>(table: keyof typeof SQL_TABLE): T[] {
+  // newest first (rowid is stable because rows are updated in place, never replaced)
+  const rows = db().prepare(`SELECT id, json FROM ${table} ORDER BY rowid DESC`).all() as { id: string; json: string }[];
+  const map = saved[table];
+  map.clear();
+  return rows.map((r) => {
+    map.set(r.id, r.json);
+    return JSON.parse(r.json) as T;
+  });
+}
 
 function load(): Database {
-  if (db) return db;
-  fs.mkdirSync(DATA_DIR, { recursive: true });
-  if (fs.existsSync(DB_FILE)) {
-    db = JSON.parse(fs.readFileSync(DB_FILE, 'utf8')) as Database;
-  } else {
-    db = { users: [], listings: [], tryOns: [], orders: [], tokenTx: [] };
-  }
-  return db;
+  if (mem) return mem;
+  db(); // open + create schema
+  migrateLegacyJson();
+  mem = {
+    users: readTable<UserRecord>('users'),
+    tryOns: readTable<TryOnRecord>('try_ons'),
+    orders: readTable<OrderRecord>('orders'),
+  };
+  return mem;
 }
 
 function save() {
-  const tmp = DB_FILE + '.tmp';
-  fs.writeFileSync(tmp, JSON.stringify(db), { mode: 0o600 });
-  fs.renameSync(tmp, DB_FILE);
+  const m = load();
+  const plan: { table: keyof typeof SQL_TABLE; id: string; json: string | null }[] = [];
+  const diff = (table: keyof typeof SQL_TABLE, rows: { id: string }[]) => {
+    const map = saved[table];
+    const seen = new Set<string>();
+    for (const r of rows) {
+      const json = JSON.stringify(r);
+      seen.add(r.id);
+      if (map.get(r.id) !== json) plan.push({ table, id: r.id, json });
+    }
+    for (const id of map.keys()) if (!seen.has(id)) plan.push({ table, id, json: null });
+  };
+  diff('users', m.users);
+  diff('try_ons', m.tryOns);
+  diff('orders', m.orders);
+  if (!plan.length) return;
+  tx(() => {
+    const d = db();
+    for (const c of plan) {
+      if (c.json === null) d.prepare(`DELETE FROM ${c.table} WHERE id = ?`).run(c.id);
+      else
+        d.prepare(`INSERT INTO ${c.table}(id, json) VALUES(?, ?) ON CONFLICT(id) DO UPDATE SET json = excluded.json`).run(
+          c.id,
+          c.json
+        );
+    }
+  });
+  // only after COMMIT do we remember what is on disk
+  for (const c of plan) {
+    if (c.json === null) saved[c.table].delete(c.id);
+    else saved[c.table].set(c.id, c.json);
+  }
 }
 
 /** Test helper: forget the in-memory copy so a new DATA_DIR is read. */
 export function _resetForTests() {
-  db = null;
+  mem = null;
+  for (const m of Object.values(saved)) m.clear();
+  closeDb();
   recentServed.clear();
   secretCache = null;
+}
+
+// ---------------------------------------------------------------------------
+// Listings (SQL)
+// ---------------------------------------------------------------------------
+function getListing(id: string): ListingRecord | null {
+  const r = db().prepare('SELECT json FROM listings WHERE id = ?').get(id) as { json: string } | undefined;
+  return r ? (JSON.parse(r.json) as ListingRecord) : null;
+}
+
+function putListing(rec: ListingRecord) {
+  db()
+    .prepare(
+      `INSERT INTO listings(id, seller_id, in_stock, created_at, json) VALUES(?, ?, ?, ?, ?)
+       ON CONFLICT(id) DO UPDATE SET seller_id = excluded.seller_id, in_stock = excluded.in_stock, json = excluded.json`
+    )
+    .run(rec.id, rec.sellerId, rec.garment?.inStock ? 1 : 0, rec.createdAt, JSON.stringify(rec));
+}
+
+function listingsBySeller(sellerId: string): ListingRecord[] {
+  const rows = db()
+    .prepare('SELECT json FROM listings WHERE seller_id = ? ORDER BY created_at DESC, rowid DESC')
+    .all(sellerId) as { json: string }[];
+  return rows.map((r) => JSON.parse(r.json) as ListingRecord);
+}
+
+function feedListings(limit = 500): ListingRecord[] {
+  const rows = db()
+    .prepare('SELECT json FROM listings WHERE in_stock = 1 ORDER BY created_at DESC, rowid DESC LIMIT ?')
+    .all(limit) as { json: string }[];
+  return rows.map((r) => JSON.parse(r.json) as ListingRecord);
+}
+
+// ---------------------------------------------------------------------------
+// One-time import of the old db.json (accounts, listings, try-ons, orders, token balances)
+// ---------------------------------------------------------------------------
+function migrateLegacyJson() {
+  const file = path.join(dataDir(), 'db.json');
+  if (metaGet('legacy_imported') || !fs.existsSync(file)) return;
+  const old = JSON.parse(fs.readFileSync(file, 'utf8')) as any;
+  const upsert = (table: string, id: string, json: unknown) =>
+    db().prepare(`INSERT INTO ${table}(id, json) VALUES(?, ?) ON CONFLICT(id) DO UPDATE SET json = excluded.json`).run(id, JSON.stringify(json));
+  tx(() => {
+    for (const u of [...(old.users || [])].reverse()) {
+      const rec = { ...u };
+      if (rec.twin) rec.twin = media.externalize(rec.twin, 'private', u.id);
+      if (Array.isArray(rec.closet)) rec.closet = media.externalize(rec.closet, 'private', u.id);
+      if (rec.profile) rec.profile = media.externalize(rec.profile, 'public', u.id);
+      if (rec.seller) rec.seller = media.externalize(rec.seller, 'public', u.id);
+      const carried = rec.seller?.tokenBalance;
+      if (rec.seller) rec.seller.tokenBalance = 0; // the ledger is the source of truth now
+      upsert('users', u.id, rec);
+      if (typeof carried === 'number' && carried > 0) {
+        credits.applyCredit({
+          sellerId: u.id,
+          delta: Math.floor(carried),
+          type: 'adjustment',
+          ref: 'migrated-balance',
+          note: 'Balance carried over from the previous system',
+        });
+      }
+    }
+    for (const l of [...(old.listings || [])].reverse()) {
+      const rec = media.externalize(l, 'public', l.sellerId);
+      putListing(rec);
+    }
+    for (const t of [...(old.tryOns || [])].reverse()) upsert('try_ons', t.id, media.externalize(t, 'public', t.creatorId));
+    for (const o of [...(old.orders || [])].reverse()) upsert('orders', o.id, o);
+    metaSet('legacy_imported', new Date().toISOString());
+  });
+  fs.renameSync(file, file + '.migrated');
 }
 
 const uid = (prefix: string) => `${prefix}_${crypto.randomBytes(6).toString('hex')}`;
@@ -183,6 +309,8 @@ function url(v: unknown): string {
   const s = text(v, 1_000_000);
   if (!s) return '';
   if (/^https?:\/\//i.test(s) || /^data:image\/(png|jpe?g|webp|gif);base64,/i.test(s)) return s;
+  // our own stored images; media.externalize() validates ownership before anything is kept
+  if (/^\/(media\/[a-f0-9]{64}\.(jpg|png|webp)|api\/private-media\/[a-f0-9]{64}\.(jpg|png|webp)|api\/renders\/[a-f0-9]{64})$/.test(s)) return s;
   return '';
 }
 
@@ -236,11 +364,11 @@ function secret(): Buffer {
     secretCache = Buffer.from(process.env.SESSION_SECRET);
     return secretCache;
   }
-  fs.mkdirSync(DATA_DIR, { recursive: true });
-  if (!fs.existsSync(SECRET_FILE)) {
-    fs.writeFileSync(SECRET_FILE, crypto.randomBytes(48).toString('hex'), { mode: 0o600 });
+  fs.mkdirSync(dataDir(), { recursive: true });
+  if (!fs.existsSync(SECRET_FILE())) {
+    fs.writeFileSync(SECRET_FILE(), crypto.randomBytes(48).toString('hex'), { mode: 0o600 });
   }
-  secretCache = Buffer.from(fs.readFileSync(SECRET_FILE, 'utf8'));
+  secretCache = Buffer.from(fs.readFileSync(SECRET_FILE(), 'utf8'));
   return secretCache;
 }
 
@@ -352,8 +480,9 @@ export function privateUser(u: UserRecord) {
     fit: u.fit ?? null,
     twin: u.twin ?? null,
     closet: u.closet ?? [],
+    wardrobe: { used: (u.closet ?? []).length, cap: wardrobeCap(u) },
     affiliate: u.affiliate ?? null,
-    seller: u.seller ? { ...u.seller } : null,
+    seller: u.seller ? { ...u.seller, tokenBalance: credits.balanceOf(u.id) } : null,
     createdAt: u.createdAt,
   };
 }
@@ -383,7 +512,7 @@ export function updateProfile(userId: string, input: any): UserRecord {
     if (n.length < 2) throw new ApiError(400, 'Display name is too short.');
     next.displayName = n;
   }
-  if ('avatarUrl' in p) next.avatarUrl = url(p.avatarUrl);
+  if ('avatarUrl' in p) next.avatarUrl = media.externalize(url(p.avatarUrl), 'public', u.id);
   for (const k of ['bio', 'city', 'country', 'instagram', 'tiktok', 'website'] as const) {
     if (k in p) next[k] = text(p[k], k === 'bio' ? 400 : 120);
   }
@@ -399,8 +528,15 @@ export function updateProfile(userId: string, input: any): UserRecord {
   }
 
   if (input?.fit && typeof input.fit === 'object') u.fit = sanitizeBlob(input.fit);
-  if (input?.twin && typeof input.twin === 'object') u.twin = sanitizeBlob(input.twin);
-  if (Array.isArray(input?.closet)) u.closet = sanitizeBlob(input.closet);
+  // Photos are stored as private files (only the owner can open them), never inside the database.
+  if (input?.twin && typeof input.twin === 'object') u.twin = sanitizeBlob(media.externalize(input.twin, 'private', u.id));
+  if (Array.isArray(input?.closet)) {
+    const cap = wardrobeCap(u);
+    if (input.closet.length > cap) {
+      throw new ApiError(402, `Your wardrobe is full (${cap} items). Get 50 more slots for KES 1,000.`);
+    }
+    u.closet = sanitizeBlob(media.externalize(input.closet, 'private', u.id));
+  }
 
   const s = input?.seller;
   if (s && typeof s === 'object') {
@@ -425,8 +561,8 @@ export function updateProfile(userId: string, input: any): UserRecord {
     ] as const) {
       if (k in s) (cur as any)[k] = text(s[k], k === 'description' || k === 'returnsPolicy' ? 800 : 200);
     }
-    if ('logoUrl' in s) cur.logoUrl = url(s.logoUrl);
-    if ('bannerUrl' in s) cur.bannerUrl = url(s.bannerUrl);
+    if ('logoUrl' in s) cur.logoUrl = media.externalize(url(s.logoUrl), 'public', u.id);
+    if ('bannerUrl' in s) cur.bannerUrl = media.externalize(url(s.bannerUrl), 'public', u.id);
     if ('defaultCommissionRate' in s) cur.defaultCommissionRate = clampRate(s.defaultCommissionRate, cur.defaultCommissionRate);
     if (cur.shopName.length < 2) throw new ApiError(400, 'Shop name is required.');
   }
@@ -488,18 +624,17 @@ export function enableSeller(userId: string, input: any): UserRecord {
       logoUrl: '',
       bannerUrl: '',
       defaultCommissionRate: clampRate(input?.defaultCommissionRate, 0.1),
-      tokenBalance: 20,
+      tokenBalance: 0, // legacy field; the credits ledger is the source of truth
       tryOnsServed: 0,
       verified: false,
       createdAt: now(),
     };
-    load().tokenTx.unshift({
-      id: uid('tx'),
+    credits.applyCredit({
       sellerId: u.id,
+      delta: 20,
       type: 'welcome_bonus',
-      amount: 20,
-      description: 'Welcome bonus: 20 free try-on tokens',
-      createdAt: now(),
+      ref: 'welcome',
+      note: 'Welcome bonus: 20 free try-on credits',
     });
   }
   u.activeRole = 'seller';
@@ -518,8 +653,7 @@ interface GarmentInfo {
 }
 
 export function lookupGarment(garmentId: string): GarmentInfo | null {
-  const d = load();
-  const listing = d.listings.find((l) => l.id === garmentId);
+  const listing = getListing(garmentId);
   if (listing) {
     const seller = getUser(listing.sellerId);
     const rate =
@@ -563,11 +697,11 @@ export function createListing(userId: string, input: any): ListingRecord {
   if (!Number.isFinite(price) || price <= 0) throw new ApiError(400, 'Enter a price above zero.');
   const title = text(g.title, 120);
   if (title.length < 2) throw new ApiError(400, 'Enter a garment title.');
-  const imageUrl = url(g.imageUrl);
-  if (!imageUrl) throw new ApiError(400, 'Add a garment photo link (https://...).');
+  const imageUrl = media.externalize(url(g.imageUrl), 'public', u.id);
+  if (!imageUrl) throw new ApiError(400, 'Add a garment photo.');
   const id = uid('lst');
   const garment = {
-    ...g,
+    ...media.externalize(g, 'public', u.id),
     id,
     title,
     price: round2(price),
@@ -579,7 +713,7 @@ export function createListing(userId: string, input: any): ListingRecord {
     createdAt: now(),
   };
   const rate = input.commissionRate != null ? clampRate(input.commissionRate) : undefined;
-  let cover = input.cover && typeof input.cover === 'object' ? sanitizeBlob(input.cover) : undefined;
+  let cover = input.cover && typeof input.cover === 'object' ? sanitizeBlob(media.externalize(input.cover, 'public', u.id)) : undefined;
   if (cover) {
     cover = { ...cover, id: `cover_${id}`, garmentId: id, garment, sellerId: u.id, sellerName: u.seller!.shopName };
     cover.affiliateCommissionRate = rate ?? u.seller!.defaultCommissionRate;
@@ -593,15 +727,14 @@ export function createListing(userId: string, input: any): ListingRecord {
     createdAt: now(),
     updatedAt: now(),
   };
-  load().listings.unshift(rec);
-  save();
+  putListing(rec);
   return rec;
 }
 
 export function updateListing(userId: string, listingId: string, input: any): ListingRecord {
   mustSeller(userId);
-  const l = load().listings.find((x) => x.id === listingId && x.sellerId === userId);
-  if (!l) throw new ApiError(404, 'Listing not found.');
+  const l = getListing(listingId);
+  if (!l || l.sellerId !== userId) throw new ApiError(404, 'Listing not found.');
   if (typeof input?.inStock === 'boolean') l.garment.inStock = input.inStock;
   if (input?.price != null) {
     const p = Number(input.price);
@@ -616,13 +749,13 @@ export function updateListing(userId: string, listingId: string, input: any): Li
     l.cover.affiliateCommissionRate = l.commissionRate ?? getUser(userId)!.seller!.defaultCommissionRate;
   }
   l.updatedAt = now();
-  save();
+  putListing(l);
   return l;
 }
 
 export function listSellerListings(userId: string) {
   mustSeller(userId);
-  return load().listings.filter((l) => l.sellerId === userId);
+  return listingsBySeller(userId);
 }
 
 // ---------------------------------------------------------------------------
@@ -633,7 +766,7 @@ export function createTryOn(userId: string, input: any): TryOnRecord {
   const info = lookupGarment(text(input?.garmentId, 80));
   if (!info) throw new ApiError(404, 'That garment is no longer available.');
   const id = uid('try');
-  const c = input?.cover && typeof input.cover === 'object' ? sanitizeBlob(input.cover) : {};
+  const c = input?.cover && typeof input.cover === 'object' ? sanitizeBlob(media.externalize(input.cover, 'public', u.id)) : {};
   const origin = text(input?.origin, 200).replace(/\/+$/, '');
   const isAffiliate = !!u.affiliate;
   const cover = {
@@ -713,12 +846,17 @@ export function listTryOns(opts: { creatorId?: string; inStockOnly?: boolean; li
 // ---------------------------------------------------------------------------
 // Feed (public)
 // ---------------------------------------------------------------------------
+/** Sellers without credits are NOT discoverable here (their catalogue is still visible by QR / profile link). */
 export function feed() {
-  const d = load();
-  const listingCovers = d.listings
-    .filter((l) => l.cover && l.garment.inStock)
+  const credited = credits.sellersWithCredit();
+  const visible = (sellerId: string | null | undefined) => !sellerId || !getUser(sellerId)?.seller || credited.has(sellerId);
+  const listingCovers = feedListings()
+    .filter((l) => l.cover && l.garment.inStock && visible(l.sellerId))
     .map((l) => ({ ...l.cover, garment: l.garment }));
-  const tryOnCovers = listTryOns({ inStockOnly: true, limit: 60 }).map((v) => v.cover);
+  const tryOnCovers = listTryOns({ inStockOnly: true, limit: 200 })
+    .filter((v) => visible(v.cover?.sellerId))
+    .slice(0, 60)
+    .map((v) => v.cover);
   return { listingCovers, tryOnCovers };
 }
 
@@ -779,52 +917,92 @@ export function myOrders(buyerId: string) {
 // Private dashboards
 // ---------------------------------------------------------------------------
 const recentServed = new Map<string, number>();
-export function recordTryOnServed(shopperId: string, garmentId: string) {
-  const info = lookupGarment(garmentId);
-  if (!info?.sellerId) return { deducted: false };
-  // The same shopper re-opening the same item within 10 minutes counts once.
-  const key = `${shopperId}|${garmentId}`;
-  const last = recentServed.get(key) || 0;
-  if (Date.now() - last < 10 * 60_000) return { deducted: false };
-  recentServed.set(key, Date.now());
-  if (info.sellerId === shopperId) return { deducted: false }; // sellers trying their own stock are free
-  const seller = getUser(info.sellerId);
-  if (!seller?.seller) return { deducted: false };
-  seller.seller.tryOnsServed += 1;
-  let deducted = false;
-  if (seller.seller.tokenBalance > 0) {
-    seller.seller.tokenBalance -= 1;
-    deducted = true;
-    load().tokenTx.unshift({
-      id: uid('tx'),
-      sellerId: seller.id,
-      type: 'try_on_deduction',
-      amount: -1,
-      description: `Shopper try-on: ${info.garment.title}`,
-      shopperId: shopperId,
-      garmentTitle: info.garment.title,
-      createdAt: now(),
-    });
-  }
-  save();
-  return { deducted };
+
+/** Kept so older browsers do not error. Charging now happens on the server inside the render (chargeTryOn). */
+export function recordTryOnServed(_shopperId: string, _garmentId: string) {
+  return { deducted: false };
 }
 
-export function topUpTokens(sellerId: string, amount: unknown) {
-  const u = mustSeller(sellerId);
-  const n = Math.floor(Number(amount));
-  if (![50, 100, 250].includes(n)) throw new ApiError(400, 'Choose a token pack of 50, 100 or 250.');
-  u.seller!.tokenBalance += n;
-  load().tokenTx.unshift({
-    id: uid('tx'),
-    sellerId,
+export const sellerHasCredit = (sellerId: string) => credits.balanceOf(sellerId) >= 1;
+
+export interface TryOnCharge {
+  ledgerId: number | null;
+  sellerId: string | null;
+}
+
+/**
+ * Take 1 credit from the seller BEFORE the GPU runs. Free for demo items and for sellers trying their own stock.
+ * Throws ApiError(402) if the seller has no credits.
+ */
+export function chargeTryOn(shopperId: string, garmentId: string): TryOnCharge {
+  const info = lookupGarment(garmentId);
+  if (!info?.sellerId || info.sellerId === shopperId) return { ledgerId: null, sellerId: null };
+  const seller = getUser(info.sellerId);
+  if (!seller?.seller) return { ledgerId: null, sellerId: null };
+  try {
+    const r = credits.applyCredit({
+      sellerId: info.sellerId,
+      delta: -1,
+      type: 'try_on_deduction',
+      note: `Shopper try-on: ${info.garment.title}`.slice(0, 200),
+      shopperId,
+      garmentTitle: String(info.garment.title || '').slice(0, 120),
+    });
+    seller.seller.tryOnsServed += 1;
+    save();
+    return { ledgerId: r.ledgerId, sellerId: info.sellerId };
+  } catch (e) {
+    if (e instanceof credits.InsufficientCredits) {
+      throw new ApiError(402, 'This boutique has no try-on credits right now. You can still browse and contact the shop.');
+    }
+    throw e;
+  }
+}
+
+/** Give the credit back when the render failed. Safe to call twice (idempotent per charge). */
+export function refundTryOn(charge: TryOnCharge, reason = 'Try-on failed, credit returned') {
+  if (!charge.ledgerId || !charge.sellerId) return;
+  credits.applyCredit({
+    sellerId: charge.sellerId,
+    delta: 1,
+    type: 'refund',
+    ref: `charge-${charge.ledgerId}`,
+    note: reason,
+  });
+}
+
+/** ADMIN ONLY (server CLI). Add credits after the seller has paid. `receipt` makes it idempotent (an M-Pesa code can only be applied once). */
+export function adminAddCredits(handle: string, amount: number, receipt: string, note = '') {
+  const u = getUserByHandle(handle);
+  if (!u?.seller) throw new ApiError(404, 'No seller with that handle.');
+  if (!Number.isInteger(amount) || amount < 1 || amount > 100_000) throw new ApiError(400, 'Amount must be a whole number from 1 to 100000.');
+  if (!receipt || receipt.length < 4) throw new ApiError(400, 'A payment receipt reference is required.');
+  return credits.applyCredit({
+    sellerId: u.id,
+    delta: amount,
     type: 'pack_purchase',
-    amount: n,
-    description: `Token pack refill (+${n} try-ons)`,
-    createdAt: now(),
+    ref: receipt,
+    note: (note || `Credits added after payment (${receipt})`).slice(0, 200),
+  });
+}
+
+export const wardrobeCap = (u: UserRecord) => FREE_WARDROBE_SLOTS + Math.max(0, Math.floor(u.wardrobeExtra || 0));
+
+/** ADMIN ONLY (server CLI). Add wardrobe slots after payment; the receipt makes it idempotent. */
+export function adminAddWardrobeSlots(handle: string, slots: number, receipt: string) {
+  const u = getUserByHandle(handle);
+  if (!u) throw new ApiError(404, 'No account with that handle.');
+  if (!Number.isInteger(slots) || slots < 1 || slots > 5000) throw new ApiError(400, 'Slots must be a whole number from 1 to 5000.');
+  if (!receipt || receipt.length < 4) throw new ApiError(400, 'A payment receipt reference is required.');
+  const result = tx(() => {
+    const dup = db().prepare('SELECT 1 AS x FROM wardrobe_purchases WHERE ref = ?').get(receipt);
+    if (dup) return { cap: wardrobeCap(u), duplicate: true };
+    db().prepare('INSERT INTO wardrobe_purchases(ref, user_id, slots, created_at) VALUES(?, ?, ?, ?)').run(receipt, u.id, slots, now());
+    u.wardrobeExtra = (u.wardrobeExtra || 0) + slots;
+    return { cap: wardrobeCap(u), duplicate: false };
   });
   save();
-  return u;
+  return result;
 }
 
 const orderToAffiliateShape = (o: OrderRecord) => ({
@@ -862,10 +1040,10 @@ export function sellerDashboard(userId: string) {
     ledger: {
       sellerId: u.id,
       sellerName: u.seller!.shopName,
-      balance: u.seller!.tokenBalance,
+      balance: credits.balanceOf(u.id),
       totalTryOnsServed: served,
       costPerTryOnUsd: 0.15,
-      transactions: d.tokenTx.filter((t) => t.sellerId === userId).slice(0, 50),
+      transactions: credits.ledgerFor(userId, 50),
     },
     performance: {
       orders: orders.length,
@@ -873,7 +1051,7 @@ export function sellerDashboard(userId: string) {
       revenue,
       commissionsOwed,
       conversionRate: served > 0 ? round2((orders.length / served) * 100) : 0,
-      activeListings: d.listings.filter((l) => l.sellerId === userId && l.garment.inStock).length,
+      activeListings: listingsBySeller(userId).filter((l) => l.garment.inStock).length,
       topGarments: [...byGarment.entries()]
         .map(([id, v]) => ({ id, ...v }))
         .sort((a, b) => b.revenue - a.revenue)
@@ -884,8 +1062,7 @@ export function sellerDashboard(userId: string) {
       status: o.status,
       hasAffiliate: !!o.affiliateId,
     })),
-    listings: d.listings
-      .filter((l) => l.sellerId === userId)
+    listings: listingsBySeller(userId)
       .map((l) => ({
         id: l.id,
         title: l.garment.title,
@@ -962,8 +1139,10 @@ export function publicProfile(handle: string) {
         verified: u.seller.verified,
         commissionOffered: u.seller.defaultCommissionRate,
         memberSince: u.seller.createdAt,
-        listings: d.listings
-          .filter((l) => l.sellerId === u.id && l.garment.inStock)
+        // Whole catalogue is visible by QR scan / profile link. Try-on needs seller credits.
+        tryOnEnabled: credits.balanceOf(u.id) >= 1,
+        listings: listingsBySeller(u.id)
+          .filter((l) => l.garment.inStock)
           .map((l) => ({
             garment: l.garment,
             cover: l.cover || null,
