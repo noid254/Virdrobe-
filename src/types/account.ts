@@ -55,6 +55,7 @@ export interface AccountUser {
   fit: any | null;
   twin: any | null;
   closet: any[];
+  wardrobe?: { used: number; cap: number };
   affiliate: AffiliateInfo | null;
   seller: SellerInfo | null;
   createdAt: string;

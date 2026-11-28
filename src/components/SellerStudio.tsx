@@ -5,7 +5,7 @@ import { api, money, pct } from '../lib/api';
 import { makeBasicCover } from '../lib/covers';
 import { useAuth } from '../auth/AuthContext';
 import { CoverGenerator } from './CoverGenerator';
-import { Coins, Loader2, PackageCheck, PlusCircle, Sparkles, Store, TrendingUp, Wallet } from 'lucide-react';
+import { Coins, Loader2, PackageCheck, Sparkles, Store, TrendingUp, Wallet } from 'lucide-react';
 
 interface Dash {
   ledger: { balance: number; totalTryOnsServed: number; costPerTryOnUsd: number; transactions: any[] };
@@ -153,15 +153,33 @@ export const SellerStudio: React.FC<{ user: AccountUser; onToast: (m: string) =>
           </div>
 
           <div className="bg-zinc-950/70 border border-white/10 rounded-2xl p-4">
-            <h2 className="text-sm font-semibold text-white mb-1">Top up tokens</h2>
-            <p className="text-[11px] text-zinc-500 mb-3">Payment is not connected yet, so packs are added instantly for testing.</p>
-            <div className="grid grid-cols-3 gap-2">
-              {[50, 100, 250].map((n) => (
-                <button key={n} disabled={busy} onClick={() => act(() => api('/api/seller/tokens', { body: { amount: n } }), `Added ${n} tokens.`)} className="py-2.5 rounded-xl bg-amber-500 text-black font-semibold text-sm flex items-center justify-center gap-1.5 disabled:opacity-60">
-                  <PlusCircle className="w-4 h-4" /> {n}
-                </button>
+            <h2 className="text-sm font-semibold text-white mb-1">Get try-on credits</h2>
+            <p className="text-[11px] text-zinc-400 mb-3">
+              1 credit = 1 shopper try-on (KES 10). Without credits your catalogue is still visible when someone scans your QR,
+              but shoppers cannot try items on and you do not appear in Discover.
+            </p>
+            <div className="grid grid-cols-3 gap-2 text-center">
+              {[
+                { n: 50, kes: '500' },
+                { n: 100, kes: '1,000' },
+                { n: 250, kes: '2,500' },
+              ].map((p) => (
+                <div key={p.n} className="py-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30">
+                  <div className="text-sm font-semibold text-amber-300">{p.n} credits</div>
+                  <div className="text-[11px] text-zinc-400">KES {p.kes}</div>
+                </div>
               ))}
             </div>
+            <p className="text-[11px] text-zinc-500 mt-3">
+              Pay by M-Pesa, then send us the M-Pesa code
+              {(import.meta as any).env?.VITE_SUPPORT_WHATSAPP ? (
+                <>
+                  {' '}on{' '}
+                  <a className="text-amber-300 underline" href={`https://wa.me/${(import.meta as any).env.VITE_SUPPORT_WHATSAPP}`}>WhatsApp</a>
+                </>
+              ) : null}
+              . Credits are added within the hour. Automatic top-up is coming soon.
+            </p>
           </div>
 
           {d.performance.topGarments.length > 0 && (

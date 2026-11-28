@@ -16,6 +16,34 @@ import {
   Info,
 } from 'lucide-react';
 
+/** Resize an image file to a JPEG data URL with the longest side <= maxSide (keeps uploads small and private). */
+function resizeToJpegDataUrl(file: File, maxSide: number): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        URL.revokeObjectURL(url);
+        return reject(new Error('no canvas'));
+      }
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+      resolve(canvas.toDataURL('image/jpeg', 0.85));
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error('bad image'));
+    };
+    img.src = url;
+  });
+}
+
+
 interface Props {
   isOpen: boolean;
   onClose: () => void;
@@ -383,20 +411,29 @@ export const DigitalTwinOnboardingModal: React.FC<Props> = ({
               </div>
             </div>
 
-            {/* Custom URL or upload simulation */}
+            {/* Real photo upload: resized in the browser, stored privately on your account */}
             <div className="p-4 bg-zinc-900/50 rounded-xl border border-white/5">
               <label className="text-xs font-mono text-zinc-400 uppercase tracking-wider block mb-2">
-                Custom Reference Image URL (Full Body)
+                Upload a full-body photo (only you can see it)
               </label>
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  value={twinData.photoUrl}
-                  onChange={(e) => setTwinData((prev) => ({ ...prev, photoUrl: e.target.value }))}
-                  placeholder="https://..."
-                  className="flex-1 bg-black/60 border border-white/10 rounded-lg px-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-rose-400"
-                />
-              </div>
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+                  try {
+                    const dataUrl = await resizeToJpegDataUrl(file, 1024);
+                    setTwinData((prev) => ({ ...prev, photoUrl: dataUrl }));
+                  } catch {
+                    alert('Could not read that photo. Try a JPG or PNG.');
+                  }
+                }}
+                className="block w-full text-xs text-zinc-300 file:mr-3 file:rounded-lg file:border-0 file:bg-rose-500 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-white"
+              />
+              <p className="mt-2 text-[11px] text-zinc-500">
+                Stand straight, full body, plain background, fitted clothes. The photo is never shown to sellers or other shoppers.
+              </p>
             </div>
           </div>
         )}

@@ -6,6 +6,8 @@ import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { mountApi } from './server/routes';
+import { renderTryOn } from './server/tryon';
+import { ApiError } from './server/store';
 
 dotenv.config();
 
@@ -249,54 +251,28 @@ Generate:
 });
 
 // -------------------------------------------------------------
-// 3. VIRTUAL TRY-ON & ANATOMICAL FIT ANALYSIS (gemini-3.8-flash)
+// 3. VIRTUAL TRY-ON (RunPod FASHN VTON worker)
+// Signed-in only (enforced in mountApi). The twin photo and garment are read
+// from the server's own records; only the garment id comes from the client.
 // -------------------------------------------------------------
 app.post('/api/generate-try-on', async (req: Request, res: Response) => {
   try {
-    const {
-      shopperName,
-      digitalTwinImage,
-      bodyMeasurements,
-      garment,
-      boutiqueName,
-    } = req.body;
-
-    let commentary = `Exact anatomical fit confirmed: Chest ${bodyMeasurements?.chestInches || 35}", Waist ${bodyMeasurements?.waistInches || 27}", Hips ${bodyMeasurements?.hipsInches || 37}". The drape contours naturally to your silhouette without tension points.`;
-
-    // Use gemini-3.8-flash for intelligent tailoring and drape analysis (Free Tier compliant)
-    if (ai) {
-      try {
-        const critiquePrompt = `You are a master haute couture tailor and fit director for Virdrobe.
-Analyze the exact anatomical fit of this garment on ${shopperName || 'the shopper'}:
-Garment: "${garment?.title}" by ${garment?.brand} (${garment?.color}, ${garment?.fabric}, ${garment?.fitType} silhouette).
-Shopper Measurements: Chest ${bodyMeasurements?.chestInches || 35}", Waist ${bodyMeasurements?.waistInches || 27}", Hips ${bodyMeasurements?.hipsInches || 37}".
-In 2 concise sentences, describe how the shoulders sit, the fabric tension across the chest/waist, and how the drape complements their proportions.`;
-
-        const critiqueResponse = await ai.models.generateContent({
-          model: 'gemini-3.8-flash',
-          contents: critiquePrompt,
-        });
-
-        if (critiqueResponse.text) {
-          commentary = critiqueResponse.text.trim();
-        }
-      } catch (critiqueError) {
-        // Graceful fallback to verified fit commentary without logging raw stacks
-      }
-    }
-
+    const userId = (req as any).user.id as string;
+    const r = await renderTryOn(userId, req.body?.garmentId);
     return res.json({
       success: true,
-      generatedImageUrl: garment?.imageUrl || digitalTwinImage || 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1000&q=90',
-      source: 'virdrobe-virtual-fit-engine',
-      commentary,
+      generatedImageUrl: r.imageUrl,
+      commentary: r.commentary,
+      cached: r.cached,
+      remainingToday: r.remainingToday,
+      source: 'fashn-vton',
     });
-  } catch (error: any) {
-    return res.json({
-      success: true,
-      generatedImageUrl: req.body?.garment?.imageUrl || 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1000&q=90',
-      source: 'virdrobe-virtual-fit-engine',
-      commentary: `Fit verified against anatomical scan (${req.body?.bodyMeasurements?.chestInches || 35}" chest, ${req.body?.bodyMeasurements?.waistInches || 27}" waist). Fabric tension is realistic at the shoulders with flawless drape.`,
+  } catch (e: any) {
+    const status = e instanceof ApiError ? e.status : 500;
+    if (status === 500) console.error('try-on error:', e);
+    return res.status(status).json({
+      success: false,
+      error: status === 500 ? 'Something went wrong.' : e.message,
     });
   }
 });
@@ -379,8 +355,9 @@ async function startServer() {
     app.use(vite.middlewares);
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`[Virdrobe] Server running on http://0.0.0.0:${PORT}`);
+  const HOST = process.env.HOST || '0.0.0.0'; // set HOST=127.0.0.1 behind nginx
+  app.listen(PORT, HOST, () => {
+    console.log(`[Virdrobe] Server running on http://${HOST}:${PORT}`);
   });
 }
 
