@@ -74,34 +74,30 @@ export const VirtualTryOnModal: React.FC<Props> = ({
       try {
         const res = await fetch('/api/generate-try-on', {
           method: 'POST',
+          credentials: 'same-origin',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            shopperName: userProfile.name,
-            digitalTwinImage: digitalTwin.photoUrl,
-            bodyMeasurements: {
-              chestInches: userProfile.chestInches,
-              waistInches: userProfile.waistInches,
-              hipsInches: userProfile.hipsInches,
-              inseamInches: userProfile.inseamInches,
-              shoeSizeUS: userProfile.shoeSizeUS,
-            },
-            garment: cover.garment,
-            boutiqueName: cover.sellerName,
-          }),
+          // Only the garment id is sent: the server uses your private twin and its own garment record.
+          body: JSON.stringify({ garmentId: cover.garment.id }),
         });
 
-        const data = await res.json();
-        if (data.success && data.generatedImageUrl) {
+        let data: any = null;
+        try {
+          data = await res.json();
+        } catch {
+          /* non-JSON error */
+        }
+        if (res.ok && data?.success && data.generatedImageUrl) {
           setTryOnImage(data.generatedImageUrl);
-          setStylistCommentary(data.commentary || 'Garment draped naturally to anatomical scan.');
+          setStylistCommentary(data.commentary || 'Preview generated on your digital twin.');
         } else {
+          // Show the seller's photo and tell the truth about why there is no personal render.
           setTryOnImage(cover.coverImageUrl);
-          setStylistCommentary('Drape matched with 98% precision to your 35-27-37 measurements.');
+          setStylistCommentary(data?.error || 'We could not render this on your twin right now. Showing the seller photo.');
         }
       } catch (err) {
         console.error(err);
         setTryOnImage(cover.coverImageUrl);
-        setStylistCommentary('Drape matched with 98% precision to your 35-27-37 measurements.');
+        setStylistCommentary('We could not reach the try-on service. Showing the seller photo.');
       } finally {
         setGenerating(false);
       }

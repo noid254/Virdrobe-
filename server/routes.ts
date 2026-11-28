@@ -7,6 +7,7 @@
 import type { Express, Request, Response, NextFunction } from 'express';
 import * as store from './store';
 import { ApiError } from './store';
+import { renderPath } from './tryon';
 
 const COOKIE = 'vd_session';
 
@@ -165,6 +166,16 @@ export function mountApi(app: Express) {
   app.get('/api/feed', wrap(() => store.feed()));
   app.get('/api/profiles/:handle', wrap((req) => store.publicProfile(String(req.params.handle))));
   app.get('/api/tryons/:id', wrap((req) => store.getTryOn(String(req.params.id), true)));
+
+  // ---- Rendered try-on images: only the owner can fetch them ----
+  app.get('/api/renders/:key', requireUser, (req, res) => {
+    const file = renderPath(uid(req), String(req.params.key));
+    if (!file) return res.status(404).json({ success: false, error: 'Not found.' });
+    res.setHeader('Cache-Control', 'private, max-age=3600');
+    res.setHeader('Content-Type', 'image/jpeg');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.sendFile(file);
+  });
 
   // ---- Try-ons & orders (signed in) ----
   app.post('/api/tryons', requireUser, wrap((req) => store.createTryOn(uid(req), req.body)));
