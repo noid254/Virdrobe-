@@ -2,9 +2,9 @@ import React from 'react';
 import { AccountUser, Role } from '../types/account';
 import { UserFitProfile } from '../types/schema';
 import { UserMenu } from './UserMenu';
-import { Coins, Compass, Shirt, SlidersHorizontal, Store, Tag } from 'lucide-react';
+import { Coins, Compass, Home, ScanLine, Shirt, SlidersHorizontal, Sparkles, Store, Tag } from 'lucide-react';
 
-export type TabId = 'discover' | 'closet' | 'affiliate' | 'studio';
+export type TabId = 'home' | 'discover' | 'closet' | 'match' | 'affiliate' | 'studio';
 
 interface Props {
   activeTab: TabId;
@@ -12,6 +12,7 @@ interface Props {
   user: AccountUser;
   userProfile: UserFitProfile;
   onOpenCalibration: () => void;
+  onScan: () => void;
   onSwitchRole: (r: Role) => void;
   onBecomeAffiliate: () => void;
   onBecomeSeller: () => void;
@@ -19,11 +20,20 @@ interface Props {
 }
 
 export const tabsForRole = (role: Role): { id: TabId; label: string; Icon: React.ElementType; color: string }[] => {
-  const base = [{ id: 'discover' as TabId, label: 'Discover', Icon: Compass, color: 'text-rose-500' }];
-  if (role === 'seller') return [...base, { id: 'studio', label: 'My Shop', Icon: Store, color: 'text-purple-400' }];
-  const withCloset = [...base, { id: 'closet' as TabId, label: 'My Virdrobe', Icon: Shirt, color: 'text-amber-500' }];
-  if (role === 'affiliate') return [...withCloset, { id: 'affiliate', label: 'Earnings', Icon: Tag, color: 'text-emerald-400' }];
-  return withCloset;
+  if (role === 'seller') {
+    return [
+      { id: 'discover', label: 'Discover', Icon: Compass, color: 'text-rose-500' },
+      { id: 'studio', label: 'My Shop', Icon: Store, color: 'text-purple-400' },
+    ];
+  }
+  const tabs = [
+    { id: 'home' as TabId, label: 'Home', Icon: Home, color: 'text-[#c9a27e]' },
+    { id: 'discover' as TabId, label: 'Discover', Icon: Compass, color: 'text-rose-500' },
+    { id: 'closet' as TabId, label: 'Closet', Icon: Shirt, color: 'text-amber-500' },
+    { id: 'match' as TabId, label: 'Match', Icon: Sparkles, color: 'text-[#c9a27e]' },
+  ];
+  if (role === 'affiliate') tabs.push({ id: 'affiliate' as TabId, label: 'Earnings', Icon: Tag, color: 'text-emerald-400' });
+  return tabs;
 };
 
 export const Navbar: React.FC<Props> = ({
@@ -32,6 +42,7 @@ export const Navbar: React.FC<Props> = ({
   user,
   userProfile,
   onOpenCalibration,
+  onScan,
   onSwitchRole,
   onBecomeAffiliate,
   onBecomeSeller,
@@ -47,19 +58,19 @@ export const Navbar: React.FC<Props> = ({
           <button
             onClick={() => {
               window.location.hash = '#/';
-              onSelectTab('discover');
+              onSelectTab(user.activeRole === 'seller' ? 'studio' : 'home');
             }}
             className="flex items-center gap-2 group shrink-0"
-            aria-label="Virdrobe home"
+            aria-label="Fiti Closet home"
           >
             <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-tr from-rose-500 via-amber-500 to-rose-400 p-[1px] shadow-lg shadow-rose-500/20 group-hover:scale-105 transition">
               <div className="w-full h-full bg-[#0c0d10] rounded-[11px] flex items-center justify-center">
-                <span className="font-masthead text-rose-300 font-black text-sm">V</span>
+                <span className="font-masthead text-rose-300 font-black text-sm">F</span>
               </div>
             </div>
             <div className="text-left">
               <span className="font-masthead text-base sm:text-xl font-black text-white tracking-[0.14em] uppercase block leading-none">
-                VIRDROBE
+                FITI CLOSET
               </span>
               <p className="text-[9px] font-mono text-zinc-400 tracking-wider hidden md:block mt-1">
                 WHERE IT FITS — SHOP • FIT • THRIFT
@@ -131,20 +142,32 @@ export const Navbar: React.FC<Props> = ({
         className="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-[#0c0d10]/95 backdrop-blur-xl border-t border-white/10 flex"
         style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       >
-        {tabs.map(({ id, label, Icon, color }) => (
-          <button
-            key={id}
-            onClick={() => {
-              window.location.hash = '#/';
-              onSelectTab(id);
-            }}
-            className={`flex-1 flex flex-col items-center gap-0.5 py-2 text-[10px] font-medium ${
-              activeTab === id ? 'text-white' : 'text-zinc-500'
-            }`}
-          >
-            <Icon className={`w-5 h-5 ${activeTab === id ? color : ''}`} />
-            {label}
-          </button>
+        {tabs.map(({ id, label, Icon, color }, i) => (
+          <React.Fragment key={id}>
+            {i === 2 && user.activeRole !== 'seller' && (
+              <div className="flex-1 flex justify-center">
+                <button
+                  onClick={onScan}
+                  aria-label="Add a piece to your closet"
+                  className="-mt-5 w-14 h-14 rounded-full bg-white text-black shadow-xl shadow-black/60 border-4 border-[#0c0d10] flex items-center justify-center"
+                >
+                  <ScanLine className="w-6 h-6" />
+                </button>
+              </div>
+            )}
+            <button
+              onClick={() => {
+                window.location.hash = '#/';
+                onSelectTab(id);
+              }}
+              className={`flex-1 flex flex-col items-center gap-0.5 py-2 text-[10px] font-medium ${
+                activeTab === id ? 'text-white' : 'text-zinc-500'
+              }`}
+            >
+              <Icon className={`w-5 h-5 ${activeTab === id ? color : ''}`} />
+              {label}
+            </button>
+          </React.Fragment>
         ))}
       </nav>
     </>

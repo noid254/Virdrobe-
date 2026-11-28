@@ -266,6 +266,178 @@ export async function renderTryOn(userId: string, garmentId: unknown): Promise<R
   }
 }
 
+// ---------------------------------------------------------------------------
+// Outfit try-on (Fiti Closet): up to two passes on one photo (bottom, then top or one-piece)
+// ---------------------------------------------------------------------------
+export interface OutfitRenderResult {
+  imageKey: string;
+  imageUrl: string;
+  cached: boolean;
+  passes: number;
+  remainingToday: number;
+  rendered: { id: string; title: string }[];
+  skipped: { id: string; title: string; reason: string }[];
+  notes: string[];
+}
+
+interface Resolved {
+  id: string;
+  garment: any;
+  own: boolean;
+}
+
+/**
+ * Decide which pieces the model can actually draw. FASHN VTON dresses the person with ONE
+ * upper-body garment, ONE lower-body garment or ONE one-piece per pass, so a jacket plus a top
+ * cannot both be shown and shoes are not supported. Everything else is listed, not rendered.
+ */
+export function planOutfitPasses(items: Resolved[]): {
+  passes: { item: Resolved; category: WorkerCategory }[];
+  skipped: { id: string; title: string; reason: string }[];
+} {
+  const skipped: { id: string; title: string; reason: string }[] = [];
+  const skip = (r: Resolved, reason: string) => skipped.push({ id: r.id, title: String(r.garment.title || ''), reason });
+  const cat = (r: Resolved) => String(r.garment.category);
+  const dress = items.find((r) => cat(r) === 'dresses');
+  const outer = items.find((r) => cat(r) === 'outerwear');
+  const top = items.find((r) => cat(r) === 'tops');
+  const bottom = items.find((r) => cat(r) === 'bottoms');
+  const passes: { item: Resolved; category: WorkerCategory }[] = [];
+
+  if (dress) {
+    passes.push({ item: dress, category: 'one-pieces' });
+    for (const r of items) {
+      if (r === dress) continue;
+      skip(r, cat(r) === 'shoes' ? 'Shoes are not shown in the preview yet.' : 'The preview shows the dress on its own.');
+    }
+    return { passes, skipped };
+  }
+  if (bottom) passes.push({ item: bottom, category: 'bottoms' });
+  const upper = outer || top;
+  if (upper) passes.push({ item: upper, category: 'tops' });
+  for (const r of items) {
+    if (passes.some((p) => p.item === r)) continue;
+    if (cat(r) === 'shoes') skip(r, 'Shoes are not shown in the preview yet.');
+    else if (r === top && outer) skip(r, 'The preview shows one top layer: the jacket.');
+    else if (!workerCategory(cat(r))) skip(r, 'The preview supports clothing only.');
+    else skip(r, 'Only one piece per body area is shown.');
+  }
+  return { passes, skipped };
+}
+
+export async function renderOutfit(userId: string, garmentIds: unknown): Promise<OutfitRenderResult> {
+  if (!isConfigured()) throw new ApiError(503, 'Try-on is not switched on yet.');
+  if (!Array.isArray(garmentIds) || garmentIds.length < 1 || garmentIds.length > 6) {
+    throw new ApiError(400, 'Choose between one and six pieces.');
+  }
+  const ids = [...new Set(garmentIds.map((x) => (typeof x === 'string' ? x : '')))];
+  if (ids.some((x) => !x || x.length > 120)) throw new ApiError(400, 'Bad garment id.');
+
+  const user = getUser(userId);
+  if (!user) throw new ApiError(401, 'Please sign in.');
+  const photo = (user.twin as any)?.photoUrl;
+  if (!photo) throw new ApiError(400, 'Create your digital twin first.');
+
+  const closet = Array.isArray(user.closet) ? (user.closet as any[]) : [];
+  const fitProfile = user.fit as any;
+  const resolved: Resolved[] = [];
+  for (const id of ids) {
+    const mine = closet.find((g) => g && g.id === id);
+    if (mine) {
+      resolved.push({ id, garment: mine, own: true });
+      continue;
+    }
+    const info = lookupGarment(id);
+    if (!info) throw new ApiError(404, 'One of those pieces is no longer available.');
+    resolved.push({ id, garment: info.garment, own: false });
+  }
+
+  const { passes, skipped } = planOutfitPasses(resolved);
+  if (!passes.length) throw new ApiError(422, 'Try-on is available for clothing (tops, bottoms, dresses) only.');
+
+  // Shop items are fit-gated and paid for by their seller; the person's own clothes are not.
+  const shop = passes.filter((p) => !p.item.own);
+  if (shop.length) {
+    if (!fitProfile || typeof fitProfile.chestInches !== 'number') {
+      throw new ApiError(400, 'Add your measurements first so we can check the fit.');
+    }
+    for (const p of shop) {
+      const fit = evaluateGarmentFit(fitProfile, p.item.garment);
+      if (!fit.isMatch) throw new ApiError(409, fit.failReason || 'This item does not fit your measurements.');
+    }
+  }
+
+  const sources = passes.map((p) => {
+    const g = p.item.garment;
+    const src = g.cutoutImageUrl || g.imageUrl;
+    const type = p.item.own ? (g.photoKind === 'model' ? 'model' : 'flat-lay') : g.cutoutImageUrl ? 'flat-lay' : 'model';
+    return { src, type, category: p.category, id: p.item.id, own: p.item.own, ownerId: p.item.own ? userId : String(g.sellerId || '') };
+  });
+
+  const personB64 = await loadImageBase64(photo, userId);
+  const hash = crypto.createHash('sha256').update(personB64);
+  for (const s of sources) hash.update(`|${s.id}|${String(s.src).length}|${s.category}|${s.type}`);
+  const key = hash.digest('hex');
+  const dir = rendersDir(userId);
+  const file = path.join(dir, `${key}.jpg`);
+  const limit = dailyLimit();
+
+  const notes: string[] = [];
+  if (skipped.length) notes.push('Some pieces are listed but not drawn on the preview.');
+  notes.push('The preview is an AI image: fabric drape and exact length are approximate.');
+  const rendered = passes.map((p) => ({ id: p.item.id, title: String(p.item.garment.title || '') }));
+  const result = (cached: boolean): OutfitRenderResult => ({
+    imageKey: key,
+    imageUrl: `/api/renders/${key}`,
+    cached,
+    passes: passes.length,
+    remainingToday: Math.max(0, limit - rendersUsedToday(userId)),
+    rendered,
+    skipped,
+    notes,
+  });
+
+  if (fs.existsSync(file)) return result(true);
+
+  for (const p of shop) {
+    const sellerId = (lookupGarment(p.item.id) || ({} as any)).sellerId;
+    if (sellerId && sellerId !== userId && !sellerHasCredit(sellerId)) {
+      throw new ApiError(402, 'A boutique in this outfit has no try-on credits right now. Try it without that piece.');
+    }
+  }
+  if (rendersUsedToday(userId) + passes.length > limit) {
+    throw new ApiError(429, `This look needs ${passes.length} try-ons and you have ${Math.max(0, limit - rendersUsedToday(userId))} left today.`);
+  }
+  if (inFlight.has(userId)) throw new ApiError(429, 'Your previous try-on is still rendering.');
+  inFlight.add(userId);
+  const charges: ReturnType<typeof chargeTryOn>[] = [];
+  try {
+    const garmentB64 = await Promise.all(sources.map((s) => loadImageBase64(s.src, s.ownerId)));
+    let current = personB64;
+    for (let i = 0; i < sources.length; i++) {
+      if (!sources[i].own) charges.push(chargeTryOn(userId, sources[i].id)); // before the GPU runs
+      current = await callWorker({
+        person_image: current,
+        garment_image: garmentB64[i],
+        category: sources[i].category,
+        garment_photo_type: sources[i].type,
+        num_timesteps: 20,
+      });
+    }
+    const bytes = Buffer.from(current, 'base64');
+    if (bytes.length < 1000 || bytes.length > 20 * 1024 * 1024) throw new ApiError(502, 'The try-on service returned a bad image.');
+    fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
+    fs.writeFileSync(file, bytes, { mode: 0o600 });
+    for (let i = 0; i < passes.length; i++) addUsage(userId);
+    return result(false);
+  } catch (e) {
+    for (const c of charges) refundTryOn(c); // the shopper got nothing: give every credit back
+    throw e;
+  } finally {
+    inFlight.delete(userId);
+  }
+}
+
 /** Absolute path of a rendered image owned by this user, or null. */
 export function renderPath(userId: string, key: string): string | null {
   if (!/^[a-f0-9]{64}$/.test(key)) return null;

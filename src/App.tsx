@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { UserFitProfile, DigitalTwin, Garment, MagazineCover } from './types/schema';
-import { Role } from './types/account';
-import { initialUserProfile, initialDigitalTwin, initialMagazineCovers } from './data/mockDatabase';
+import { Role, SavedLook } from './types/account';
+import { initialUserProfile, initialDigitalTwin, initialMagazineCovers, evaluateGarmentFit } from './data/mockDatabase';
 import { useAuth } from './auth/AuthContext';
 import { api, pct } from './lib/api';
 import { useHashRoute } from './lib/useHashRoute';
@@ -19,8 +19,20 @@ import { DigitalTwinOnboardingModal } from './components/DigitalTwinOnboardingMo
 import { VirtualTryOnModal } from './components/VirtualTryOnModal';
 import { NoLongerFitsModal } from './components/NoLongerFitsModal';
 import { AddGarmentModal } from './components/AddGarmentModal';
+import { FitiHome } from './components/FitiHome';
+import { OutfitMatcher } from './components/OutfitMatcher';
+import { SavedLookSheet } from './components/SavedLookSheet';
+import { Outfit, outfitItems } from './lib/stylist';
+import { Weather, loadWeather } from './lib/weather';
 import { QRCodeBadge } from './components/QRCodeBadge';
 import { Copy, Loader2, Share2, ShieldCheck, Sparkles, Tag } from 'lucide-react';
+
+/** A short, stable id for a saved look (the server keeps ids to letters, digits, _ and -). */
+const lookKey = (outfitId: string) => {
+  let h = 5381;
+  for (let i = 0; i < outfitId.length; i++) h = ((h * 33) ^ outfitId.charCodeAt(i)) >>> 0;
+  return 'l' + h.toString(36);
+};
 
 const isTryOnCover = (c: MagazineCover) => c.id.startsWith('cover_try_');
 const tryOnIdOf = (c: MagazineCover) => c.id.slice('cover_'.length);
@@ -29,7 +41,7 @@ export default function App() {
   const { user, loading, logOut, switchRole, saveAccount } = useAuth();
   const [route] = useHashRoute();
 
-  const [activeTab, setActiveTab] = useState<TabId>('discover');
+  const [activeTab, setActiveTab] = useState<TabId>('home');
   const [digitalTwin, setDigitalTwin] = useState<DigitalTwin>(initialDigitalTwin);
   const [triedOnGarmentIds, setTriedOnGarmentIds] = useState<string[]>([]);
   const [feed, setFeed] = useState<{ listingCovers: MagazineCover[]; tryOnCovers: MagazineCover[] }>({
@@ -37,6 +49,9 @@ export default function App() {
     tryOnCovers: [],
   });
   const [sessionCovers, setSessionCovers] = useState<MagazineCover[]>([]);
+  const [weather, setWeather] = useState<Weather | null>(null);
+  const [matchSeed, setMatchSeed] = useState<{ nonce: number; outfit?: Outfit | null; focusPrompt?: boolean }>({ nonce: 0 });
+  const [openLook, setOpenLook] = useState<SavedLook | null>(null);
 
   const [isCalibrationOpen, setIsCalibrationOpen] = useState(false);
   const [selectedTryOnCover, setSelectedTryOnCover] = useState<MagazineCover | null>(null);
@@ -77,6 +92,12 @@ export default function App() {
   }, [user]);
 
   const closetGarments: Garment[] = useMemo(() => (user?.closet as Garment[]) || [], [user?.closet]);
+  const looks: SavedLook[] = useMemo(() => user?.looks || [], [user?.looks]);
+  const hasTwin = !!(user?.twin as any)?.photoUrl;
+
+  useEffect(() => {
+    if (user && user.activeRole !== 'seller') loadWeather().then(setWeather);
+  }, [user?.id, user?.activeRole]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (user?.twin) setDigitalTwin({ ...initialDigitalTwin, ...user.twin, userId: user.id });
@@ -94,8 +115,24 @@ export default function App() {
   useEffect(() => {
     if (!user) return;
     const allowed = tabsForRole(user.activeRole).map((t) => t.id);
-    if (!allowed.includes(activeTab)) setActiveTab(user.activeRole === 'seller' ? 'studio' : 'discover');
+    if (!allowed.includes(activeTab)) setActiveTab(user.activeRole === 'seller' ? 'studio' : 'home');
   }, [user?.activeRole]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Shop pieces that already fit this person: what "mix with new items" may use.
+  const shopGarments: Garment[] = useMemo(() => {
+    if (!user?.fit) return [];
+    const mine = new Set(closetGarments.map((g) => g.id));
+    const seen = new Set<string>();
+    const out: Garment[] = [];
+    for (const c of [...feed.listingCovers, ...initialMagazineCovers]) {
+      const g = c.garment;
+      if (!g || mine.has(g.id) || seen.has(g.id)) continue;
+      seen.add(g.id);
+      if (evaluateGarmentFit(userProfile, g).isMatch) out.push(g);
+      if (out.length >= 60) break;
+    }
+    return out;
+  }, [user?.fit, closetGarments, feed.listingCovers, userProfile]);
 
   const covers = useMemo(
     () => [...sessionCovers, ...feed.tryOnCovers, ...feed.listingCovers, ...initialMagazineCovers],
@@ -173,7 +210,7 @@ export default function App() {
     try {
       await switchRole(r);
       window.location.hash = '#/';
-      setActiveTab(r === 'seller' ? 'studio' : 'discover');
+      setActiveTab(r === 'seller' ? 'studio' : 'home');
     } catch (e: any) {
       showToast(e.message);
     }
@@ -206,6 +243,43 @@ export default function App() {
       setSessionCovers((p) => [resaleCover, ...p]);
     }
     showToast(`Listed for $${resalePrice}. (Resale listings are shown to you this session; open a seller shop to publish permanently.)`);
+  };
+
+  const goMatch = (opts: { outfit?: Outfit | null; focusPrompt?: boolean } = {}) => {
+    setMatchSeed((m) => ({ nonce: m.nonce + 1, ...opts }));
+    window.location.hash = '#/';
+    setActiveTab('match');
+  };
+
+  const handleSaveLook = async (outfit: Outfit, renderUrl: string, occasion: string, name: string) => {
+    const id = lookKey(outfit.id);
+    const rest = looks.filter((l) => l.id !== id);
+    const look: SavedLook = {
+      id,
+      name: (occasion ? `${name}: ${occasion}` : name).slice(0, 80),
+      occasion,
+      createdAt: new Date().toISOString(),
+      renderUrl,
+      items: outfitItems(outfit).map((g) => ({
+        id: g.id, title: g.title, category: g.category, color: g.color, price: g.price,
+        imageUrl: g.cutoutImageUrl || g.imageUrl, owned: closetGarments.some((c) => c.id === g.id),
+      })),
+    };
+    try {
+      await saveAccount({ looks: [look, ...rest] });
+      showToast('Look saved.');
+    } catch (e: any) {
+      showToast(e.message);
+    }
+  };
+
+  const handleDeleteLook = async (id: string) => {
+    try {
+      await saveAccount({ looks: looks.filter((l) => l.id !== id) });
+      setOpenLook(null);
+    } catch (e: any) {
+      showToast(e.message);
+    }
   };
 
   const handleAddNewGarment = (garment: Garment) => {
@@ -244,7 +318,7 @@ export default function App() {
       <div className="min-h-screen bg-[#0c0d10] text-[#f2f2f3]">
         {toast}
         <header className="sticky top-0 z-40 bg-[#0c0d10]/90 backdrop-blur-xl border-b border-white/10 h-14 px-3 sm:px-4 flex items-center justify-between">
-          <a href="#/" className="font-masthead text-lg font-black tracking-[0.14em] uppercase">VIRDROBE</a>
+          <a href="#/" className="font-masthead text-lg font-black tracking-[0.14em] uppercase">FITI CLOSET</a>
           <button onClick={requireSignIn} className="px-4 py-2 rounded-full bg-white text-black text-xs font-semibold">Sign in</button>
         </header>
         {route.name === 'profile' && <ProfileView handle={route.handle} onTryOn={requireSignIn} onBuy={requireSignIn} />}
@@ -265,6 +339,7 @@ export default function App() {
         user={user}
         userProfile={userProfile}
         onOpenCalibration={() => setIsCalibrationOpen(true)}
+        onScan={() => setIsAddGarmentOpen(true)}
         onSwitchRole={handleSwitchRole}
         onBecomeAffiliate={() => setRoleSetup('affiliate')}
         onBecomeSeller={() => setRoleSetup('seller')}
@@ -287,6 +362,39 @@ export default function App() {
 
         {route.name === 'home' && (
           <>
+            {activeTab === 'home' && (
+              <FitiHome
+                name={userProfile.name}
+                closet={closetGarments}
+                weather={weather}
+                looks={looks}
+                onAdd={() => setIsAddGarmentOpen(true)}
+                onMatch={(o) => goMatch({ focusPrompt: o?.focusPrompt })}
+                onWearToday={(outfit) => goMatch({ outfit })}
+                onExploreCloset={() => setActiveTab('closet')}
+                onDiscover={() => setActiveTab('discover')}
+                onOpenLook={setOpenLook}
+              />
+            )}
+
+            {activeTab === 'match' && (
+              <OutfitMatcher
+                key={matchSeed.nonce}
+                closet={closetGarments}
+                shop={shopGarments}
+                weather={weather}
+                twinPhoto={hasTwin ? digitalTwin.photoUrl : undefined}
+                hasTwin={hasTwin}
+                isSaved={(o) => looks.some((l) => l.id === lookKey(o.id))}
+                seedOutfit={matchSeed.outfit}
+                autoFocusPrompt={matchSeed.focusPrompt}
+                onAddItem={() => setIsAddGarmentOpen(true)}
+                onSave={handleSaveLook}
+                onBuy={(g) => handleBuy(g.id)}
+                onCreateTwin={() => setIsCalibrationOpen(true)}
+              />
+            )}
+
             {activeTab === 'discover' && (
               <SwipeableDiscoverFeed
                 covers={covers}
@@ -318,7 +426,7 @@ export default function App() {
 
       <footer className="hidden sm:block border-t border-white/10 py-6 px-4 bg-zinc-950/80 text-center text-xs text-zinc-500 font-mono">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
-          <span className="font-masthead tracking-widest text-white uppercase font-bold">VIRDROBE · Where it fits</span>
+          <span className="font-masthead tracking-widest text-white uppercase font-bold">FITI CLOSET · Where it fits</span>
           <span className="flex items-center gap-1 text-emerald-400">
             <ShieldCheck className="w-3.5 h-3.5" /> Exact-fit matching
           </span>
@@ -358,7 +466,10 @@ export default function App() {
         onClose={() => setIsAddGarmentOpen(false)}
         userProfile={userProfile}
         onSaveGarment={handleAddNewGarment}
+        wardrobe={user.wardrobe}
       />
+
+      <SavedLookSheet look={openLook} onClose={() => setOpenLook(null)} onDelete={handleDeleteLook} />
 
       {roleSetup && <RoleSetupModal kind={roleSetup} onClose={() => setRoleSetup(null)} onDone={showToast} />}
 

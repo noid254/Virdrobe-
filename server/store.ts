@@ -70,10 +70,32 @@ export interface UserRecord {
   fit?: unknown; // private measurements (UserFitProfile)
   twin?: unknown; // private digital twin
   closet?: unknown[]; // private wardrobe
+  looks?: SavedLook[]; // private saved outfits (Fiti Closet)
   affiliate?: AffiliateInfo;
   seller?: SellerInfo;
   wardrobeExtra?: number; // extra wardrobe slots bought (bundles of 50)
 }
+
+export interface SavedLookItem {
+  id: string;
+  title: string;
+  category: string;
+  color: string;
+  price: number;
+  imageUrl: string;
+  owned: boolean;
+}
+
+export interface SavedLook {
+  id: string;
+  name: string;
+  occasion: string;
+  createdAt: string;
+  items: SavedLookItem[];
+  renderUrl: string; // the owner-only try-on image, if one was made
+}
+
+export const MAX_LOOKS = 60;
 
 export interface ListingRecord {
   id: string; // garment id
@@ -480,6 +502,7 @@ export function privateUser(u: UserRecord) {
     fit: u.fit ?? null,
     twin: u.twin ?? null,
     closet: u.closet ?? [],
+    looks: u.looks ?? [],
     wardrobe: { used: (u.closet ?? []).length, cap: wardrobeCap(u) },
     affiliate: u.affiliate ?? null,
     seller: u.seller ? { ...u.seller, tokenBalance: credits.balanceOf(u.id) } : null,
@@ -538,6 +561,8 @@ export function updateProfile(userId: string, input: any): UserRecord {
     u.closet = sanitizeBlob(media.externalize(input.closet, 'private', u.id));
   }
 
+  if (Array.isArray(input?.looks)) u.looks = cleanLooks(input.looks);
+
   const s = input?.seller;
   if (s && typeof s === 'object') {
     if (!u.seller) throw new ApiError(400, 'Enable the seller role first.');
@@ -575,6 +600,45 @@ export function updateProfile(userId: string, input: any): UserRecord {
   }
   save();
   return u;
+}
+
+/** An image address that is safe to keep inside a small record: never an inline data: image. */
+function smallUrl(v: unknown): string {
+  const u = url(v);
+  return u && !u.startsWith('data:') && u.length <= 500 ? u : '';
+}
+
+/** Saved outfits: small snapshots only, capped, every field re-validated. */
+export function cleanLooks(input: unknown[]): SavedLook[] {
+  if (input.length > MAX_LOOKS) throw new ApiError(413, `You can keep up to ${MAX_LOOKS} saved looks. Delete one to save another.`);
+  const seen = new Set<string>();
+  const out: SavedLook[] = [];
+  for (const raw of input) {
+    const l = raw as any;
+    if (!l || typeof l !== 'object') continue;
+    const id = text(l.id, 60).replace(/[^A-Za-z0-9_-]/g, '');
+    if (!id || seen.has(id)) continue;
+    seen.add(id);
+    const items: SavedLookItem[] = (Array.isArray(l.items) ? l.items : []).slice(0, 6).map((i: any) => ({
+      id: text(i?.id, 80),
+      title: text(i?.title, 120),
+      category: text(i?.category, 20),
+      color: text(i?.color, 40),
+      price: Math.max(0, Math.min(10_000_000, Number(i?.price) || 0)),
+      imageUrl: smallUrl(i?.imageUrl),
+      owned: !!i?.owned,
+    })).filter((i: SavedLookItem) => i.id && i.title);
+    if (!items.length) continue;
+    out.push({
+      id,
+      name: text(l.name, 80) || 'My look',
+      occasion: text(l.occasion, 120),
+      createdAt: new Date(Date.parse(l.createdAt) || Date.now()).toISOString(),
+      items,
+      renderUrl: /^\/api\/renders\/[a-f0-9]{64}$/.test(String(l.renderUrl || '')) ? String(l.renderUrl) : '',
+    });
+  }
+  return out;
 }
 
 function sanitizeBlob(o: any) {

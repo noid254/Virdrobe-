@@ -107,7 +107,7 @@ export const MyVirdrobeCloset: React.FC<Props> = ({
             <span>Digital Twin Wardrobe Rack</span>
           </div>
           <h2 className="text-2xl font-serif-editorial text-white tracking-tight">
-            My Virdrobe Studio
+            My Closet
           </h2>
           <p className="text-xs text-zinc-400">
             Interactive wardrobe rack standing beside your Digital Twin. Tap items to mix and match live outfits or trigger resale for outgrown pieces.
@@ -129,7 +129,7 @@ export const MyVirdrobeCloset: React.FC<Props> = ({
             className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-amber-500 text-white text-xs font-semibold tracking-wide shadow-lg shadow-rose-500/20 hover:opacity-95 transition flex items-center gap-2"
           >
             <Plus className="w-4 h-4" />
-            <span>Add Item via AI Scan</span>
+            <span>Add item</span>
           </button>
         </div>
       </div>

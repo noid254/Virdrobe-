@@ -44,6 +44,15 @@ export interface AffiliateInfo {
   payoutDetails: string;
 }
 
+export interface SavedLook {
+  id: string;
+  name: string;
+  occasion: string;
+  createdAt: string;
+  items: { id: string; title: string; category: string; color: string; price: number; imageUrl: string; owned: boolean }[];
+  renderUrl: string;
+}
+
 /** The signed-in person's OWN account (private fields included). */
 export interface AccountUser {
   id: string;
@@ -55,6 +64,7 @@ export interface AccountUser {
   fit: any | null;
   twin: any | null;
   closet: any[];
+  looks?: SavedLook[];
   wardrobe?: { used: number; cap: number };
   affiliate: AffiliateInfo | null;
   seller: SellerInfo | null;

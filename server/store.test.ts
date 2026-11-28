@@ -265,6 +265,120 @@ test('wardrobe: 50 free, bundle adds 50, receipt applied once', () => {
   assert.equal((store.privateUser(store.getUser(u.id)!) as any).wardrobe.cap, 100, 'persisted');
 });
 
+// ---------------------------------------------------------------------------
+// Fiti Closet: outfits and saved looks
+// ---------------------------------------------------------------------------
+const closetItem = (id: string, category: string, title = id) => ({
+  id, title, category, color: 'black', brand: '', fabric: 'cotton', fitType: 'regular', condition: 'mint',
+  price: 0, originalRetailPrice: 0, imageUrl: PNG, inStock: true, isOwnedByUser: true, tags: [], sellerId: 'x', sellerName: 'x',
+  measurements: { chestMin: 0, chestMax: 99, waistMin: 0, waistMax: 99, hipsMin: 0, hipsMax: 99, labelSize: 'M' },
+});
+
+test('outfit plan: one piece per body area; dress alone; shoes listed, not drawn', () => {
+  const r = (id: string, category: string) => ({ id, own: true, garment: { id, title: id, category } });
+  const a = tryon.planOutfitPasses([r('jacket', 'outerwear'), r('top', 'tops'), r('pants', 'bottoms'), r('shoe', 'shoes')]);
+  assert.deepEqual(a.passes.map((p) => [p.item.id, p.category]), [['pants', 'bottoms'], ['jacket', 'tops']]);
+  assert.deepEqual(a.skipped.map((x) => x.id).sort(), ['shoe', 'top']);
+  const b = tryon.planOutfitPasses([r('d', 'dresses'), r('pants', 'bottoms'), r('shoe', 'shoes')]);
+  assert.deepEqual(b.passes.map((p) => p.category), ['one-pieces']);
+  assert.equal(b.skipped.length, 2);
+  assert.equal(tryon.planOutfitPasses([r('shoe', 'shoes')]).passes.length, 0);
+});
+
+test('outfit try-on: own clothes are free, take two passes, cache, and respect the daily cap', async () => {
+  freshDir();
+  store._resetForTests();
+  process.env.RUNPOD_API_KEY = 'k';
+  process.env.RUNPOD_ENDPOINT_ID = 'e';
+  process.env.TRYON_DAILY_LIMIT = '3';
+  workerMode = 'ok';
+  const u = mkShopper('of@x.com');
+  store.updateProfile(u.id, { closet: [closetItem('c_top', 'tops'), closetItem('c_bot', 'bottoms'), closetItem('c_shoe', 'shoes')] });
+
+  const calls = workerCalls;
+  const r1 = await tryon.renderOutfit(u.id, ['c_top', 'c_bot', 'c_shoe']);
+  assert.equal(workerCalls, calls + 2, 'bottom then top = two GPU passes');
+  assert.equal(r1.passes, 2);
+  assert.equal(r1.cached, false);
+  assert.deepEqual(r1.skipped.map((x) => x.id), ['c_shoe']);
+  assert.ok(tryon.renderPath(u.id, r1.imageKey));
+  assert.equal(tryon.rendersUsedToday(u.id), 2);
+
+  const r2 = await tryon.renderOutfit(u.id, ['c_top', 'c_bot', 'c_shoe']);
+  assert.equal(r2.cached, true);
+  assert.equal(workerCalls, calls + 2, 'repeat is free');
+
+  // 2 used of 3: a second 2-pass look must be refused BEFORE any GPU work
+  store.updateProfile(u.id, { closet: [closetItem('c_top', 'tops'), closetItem('c_bot', 'bottoms'), closetItem('c_top2', 'tops'), closetItem('c_bot2', 'bottoms')] });
+  const before = workerCalls;
+  await assert.rejects(() => tryon.renderOutfit(u.id, ['c_top2', 'c_bot2']), (e: any) => e.status === 429);
+  assert.equal(workerCalls, before);
+  process.env.TRYON_DAILY_LIMIT = '30';
+});
+
+test('outfit try-on: cannot use someone else\'s closet, bad input is refused', async () => {
+  freshDir();
+  store._resetForTests();
+  workerMode = 'ok';
+  const owner = mkShopper('o1@x.com');
+  const thief = mkShopper('o2@x.com');
+  store.updateProfile(owner.id, { closet: [closetItem('secret_top', 'tops'), closetItem('secret_bot', 'bottoms')] });
+  await assert.rejects(() => tryon.renderOutfit(thief.id, ['secret_top', 'secret_bot']), (e: any) => e.status === 404);
+  await assert.rejects(() => tryon.renderOutfit(thief.id, []), (e: any) => e.status === 400);
+  await assert.rejects(() => tryon.renderOutfit(thief.id, 'x'), (e: any) => e.status === 400);
+  await assert.rejects(() => tryon.renderOutfit(thief.id, [1, 2]), (e: any) => e.status === 400);
+  const noTwin = store.signUp({ email: 'o3@x.com', password: 'password123', name: 'No Twin' });
+  await assert.rejects(() => tryon.renderOutfit(noTwin.id, ['a']), (e: any) => e.status === 400);
+});
+
+test('outfit try-on: shop pieces charge the seller once each, refund everything on failure', async () => {
+  freshDir();
+  store._resetForTests();
+  process.env.TRYON_DAILY_LIMIT = '30';
+  const seller = mkSeller('os@x.com', 'OutShop');
+  const shopTop = mkListing(seller.id, 'Shop Tee', 'tops');
+  const shopper = mkShopper('osh@x.com');
+  store.updateProfile(shopper.id, { closet: [closetItem('mine_bot', 'bottoms')] });
+  const bal = credits.balanceOf(seller.id);
+
+  workerMode = 'fail';
+  await assert.rejects(() => tryon.renderOutfit(shopper.id, ['mine_bot', shopTop.id]), (e: any) => e.status === 502);
+  assert.equal(credits.balanceOf(seller.id), bal, 'failed: every credit returned');
+  assert.equal(tryon.rendersUsedToday(shopper.id), 0, 'failed: no daily try-on used');
+
+  workerMode = 'ok';
+  const r = await tryon.renderOutfit(shopper.id, ['mine_bot', shopTop.id]);
+  assert.equal(r.cached, false);
+  assert.equal(credits.balanceOf(seller.id), bal - 1, 'one shop piece = one credit; own piece free');
+  assert.equal((await tryon.renderOutfit(shopper.id, ['mine_bot', shopTop.id])).cached, true);
+  assert.equal(credits.balanceOf(seller.id), bal - 1);
+});
+
+test('saved looks: kept per user, validated, capped, no inline images', () => {
+  freshDir();
+  store._resetForTests();
+  const u = store.signUp({ email: 'l@x.com', password: 'password123', name: 'Looks' });
+  const look = (id: string, extra: any = {}) => ({
+    id, name: 'Friday', occasion: 'meeting', createdAt: new Date().toISOString(),
+    items: [{ id: 'a', title: 'Tee', category: 'tops', color: 'white', price: 5, imageUrl: 'https://images.unsplash.com/x.jpg', owned: true }],
+    renderUrl: '', ...extra,
+  });
+  store.updateProfile(u.id, { looks: [look('l1'), look('l1'), { id: 'bad', items: [] }, look('l2', { renderUrl: '/api/renders/' + 'a'.repeat(64) })] });
+  const saved = (store.privateUser(store.getUser(u.id)!) as any).looks;
+  assert.deepEqual(saved.map((l: any) => l.id), ['l1', 'l2'], 'duplicates and empty looks dropped');
+  assert.equal(saved[1].renderUrl, '/api/renders/' + 'a'.repeat(64));
+
+  store.updateProfile(u.id, { looks: [look('l3', { renderUrl: 'https://evil.example/x.jpg', items: [{ id: 'a', title: 'T', imageUrl: PNG, price: -5 }] })] });
+  const l3 = (store.privateUser(store.getUser(u.id)!) as any).looks[0];
+  assert.equal(l3.renderUrl, '', 'only our own render addresses are kept');
+  assert.equal(l3.items[0].imageUrl, '', 'inline data images are never stored in a look');
+  assert.equal(l3.items[0].price, 0);
+
+  assert.throws(() => store.updateProfile(u.id, { looks: Array.from({ length: 61 }, (_, i) => look('x' + i)) }), (e: any) => e.status === 413);
+  store._resetForTests();
+  assert.equal((store.privateUser(store.getUser(u.id)!) as any).looks[0].id, 'l3', 'persisted');
+});
+
 test.after(() => {
   globalThis.fetch = realFetch;
   store._resetForTests();

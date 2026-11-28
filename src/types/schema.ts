@@ -78,6 +78,8 @@ export interface Garment {
   fitType: 'slim' | 'tailored' | 'regular' | 'relaxed' | 'oversized';
   imageUrl: string;
   cutoutImageUrl?: string;
+  /** How the photo was taken: laid out / on a hanger ('flat-lay') or worn by someone ('model'). */
+  photoKind?: 'flat-lay' | 'model';
   inStock: boolean;
   isOwnedByUser?: boolean;
   resaleStatus?: 'not_listed' | 'listed' | 'sold';
