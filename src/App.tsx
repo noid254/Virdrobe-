@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { UserFitProfile, DigitalTwin, Garment, MagazineCover } from './types/schema';
 import { Role, SavedLook } from './types/account';
-import { initialUserProfile, initialDigitalTwin, initialMagazineCovers, evaluateGarmentFit } from './data/mockDatabase';
+import { initialUserProfile, initialDigitalTwin, initialMagazineCovers, initialClosetGarments, discoverMarketGarments, evaluateGarmentFit } from './data/mockDatabase';
 import { useAuth } from './auth/AuthContext';
 import { api, pct } from './lib/api';
 import { useHashRoute } from './lib/useHashRoute';
@@ -20,6 +20,8 @@ import { VirtualTryOnModal } from './components/VirtualTryOnModal';
 import { NoLongerFitsModal } from './components/NoLongerFitsModal';
 import { AddGarmentModal } from './components/AddGarmentModal';
 import { FitiHome } from './components/FitiHome';
+import { FitiSetup, SetupResult } from './components/FitiSetup';
+import { starterCloset } from './lib/starter';
 import { OutfitMatcher } from './components/OutfitMatcher';
 import { SavedLookSheet } from './components/SavedLookSheet';
 import { Outfit, outfitItems } from './lib/stylist';
@@ -54,6 +56,9 @@ export default function App() {
   const [openLook, setOpenLook] = useState<SavedLook | null>(null);
 
   const [isCalibrationOpen, setIsCalibrationOpen] = useState(false);
+  const [showSetup, setShowSetup] = useState(false);
+  const [setupSaving, setSetupSaving] = useState(false);
+  const [setupError, setSetupError] = useState('');
   const [selectedTryOnCover, setSelectedTryOnCover] = useState<MagazineCover | null>(null);
   const [selectedResaleGarment, setSelectedResaleGarment] = useState<Garment | null>(null);
   const [isAddGarmentOpen, setIsAddGarmentOpen] = useState(false);
@@ -116,7 +121,7 @@ export default function App() {
   useEffect(() => {
     if (user && !user.fit && user.activeRole !== 'seller' && !askedCalibration.current) {
       askedCalibration.current = true;
-      setIsCalibrationOpen(true);
+      setShowSetup(true);
     }
   }, [user]);
 
@@ -166,6 +171,37 @@ export default function App() {
       showToast(e.message);
     }
   };
+
+  const handleFinishSetup = async (r: SetupResult) => {
+    if (!user) return;
+    setSetupSaving(true);
+    setSetupError('');
+    try {
+      const fit: UserFitProfile = {
+        ...userProfile,
+        gender: r.gender,
+        ...r.measurements,
+        fitPreference: 'tailored',
+      };
+      const twin: DigitalTwin = { ...digitalTwin, userId: user.id, photoUrl: r.photo, createdWithAi: false };
+      const samples = starterCloset(
+        [...initialClosetGarments, ...discoverMarketGarments],
+        r.interests, r.gender,
+        { userId: user.id, name: userProfile.name, city: userProfile.location.city, chest: fit.chestInches, waist: fit.waistInches, hips: fit.hipsInches }
+      );
+      await saveAccount({ fit, twin, closet: [...samples, ...closetGarments] });
+      setDigitalTwin(twin);
+      setShowSetup(false);
+      setActiveTab('home');
+      showToast('You are set. Try on a sample piece, then add your own clothes.');
+    } catch (e: any) {
+      setSetupError(e.message || 'Could not save. Please try again.');
+    } finally {
+      setSetupSaving(false);
+    }
+  };
+
+  const handleClearSamples = () => saveCloset(closetGarments.filter((g) => !g.demo));
 
   const handleTryOnCover = (cover: MagazineCover) => {
     if (!user) return requireSignIn();
@@ -377,6 +413,9 @@ export default function App() {
                 closet={closetGarments}
                 weather={weather}
                 looks={looks}
+                needsSetup={!user.fit || !hasTwin}
+                onSetup={() => setShowSetup(true)}
+                onClearSamples={handleClearSamples}
                 onAdd={() => setIsAddGarmentOpen(true)}
                 onMatch={(o) => goMatch({ focusPrompt: o?.focusPrompt })}
                 onWearToday={(outfit) => goMatch({ outfit })}
@@ -477,6 +516,10 @@ export default function App() {
         onSaveGarment={handleAddNewGarment}
         wardrobe={user.wardrobe}
       />
+
+      {showSetup && (
+        <FitiSetup name={userProfile.name} saving={setupSaving} error={setupError} onFinish={handleFinishSetup} onSkip={() => setShowSetup(false)} />
+      )}
 
       <SavedLookSheet look={openLook} onClose={() => setOpenLook(null)} onDelete={handleDeleteLook} />
 

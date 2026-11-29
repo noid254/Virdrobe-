@@ -80,6 +80,8 @@ export interface Garment {
   cutoutImageUrl?: string;
   /** How the photo was taken: laid out / on a hanger ('flat-lay') or worn by someone ('model'). */
   photoKind?: 'flat-lay' | 'model';
+  /** A sample piece shown to new people before they add real clothes. Not counted toward the wardrobe limit. */
+  demo?: boolean;
   inStock: boolean;
   isOwnedByUser?: boolean;
   resaleStatus?: 'not_listed' | 'listed' | 'sold';

@@ -36,10 +36,10 @@ export const AuthPage: React.FC<{ note?: string }> = ({ note }) => {
         <div className="text-center mb-6">
           <div className="inline-flex w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#b8895c] via-amber-500 to-[#b8895c] p-[1px] mb-3">
             <div className="w-full h-full bg-[#f4f2ee] rounded-[15px] flex items-center justify-center">
-              <span className="font-masthead text-[#8a6038] font-black text-lg">V</span>
+              <span className="font-masthead text-[#8a6038] font-black text-lg">F</span>
             </div>
           </div>
-          <h1 className="font-masthead text-2xl font-black tracking-[0.16em] uppercase">Virdrobe</h1>
+          <h1 className="font-masthead text-2xl font-black tracking-[0.16em] uppercase">Fiti Closet</h1>
           <p className="text-xs text-zinc-500 mt-1">Where it fits. Shop, try on, share.</p>
         </div>
 

@@ -167,3 +167,39 @@ test('weather: parses Open-Meteo, suggests a chip, survives junk', () => {
   assert.equal(suggestVibe(null), null);
   assert.equal(describeCode(95), 'Thunderstorm');
 });
+
+import { measurementsFromSizes, cmToInches } from '../src/lib/sizes';
+import { starterCloset } from '../src/lib/starter';
+import { realPieces } from './store';
+
+test('sizes: letters and height become measurements', () => {
+  const m = measurementsFromSizes({ gender: 'women', heightCm: 165, topSize: 'M', bottomSize: 'L' });
+  assert.deepEqual(m, { heightInches: 65, chestInches: 36, waistInches: 31, hipsInches: 41, inseamInches: 29 });
+  assert.equal(measurementsFromSizes({ gender: 'men', heightCm: 999, topSize: 'XL', bottomSize: 'XL' }).heightInches, cmToInches(220), 'height is clamped');
+  assert.equal(measurementsFromSizes({ gender: 'men', heightCm: NaN, topSize: 'S', bottomSize: 'S' }).heightInches, cmToInches(165), 'junk height falls back');
+});
+
+test('starter closet: follows choices, always completes an outfit, men get no dresses, flagged as samples', () => {
+  const cat = [
+    g('tops', 'T1', 'white'), g('tops', 'T2', 'black'), g('tops', 'T3', 'cream'),
+    g('bottoms', 'B1', 'blue'), g('dresses', 'D1', 'green'), g('dresses', 'D2', 'red'), g('shoes', 'S1', 'black'),
+    g('tops', 'Out of Stock Silk Blouse', 'white'), g('bottoms', 'Gone', 'black', { inStock: false }),
+  ];
+  const owner = { userId: 'u1', name: 'Amina', city: 'Nairobi', chest: 36, waist: 29, hips: 39 };
+  const dresses = starterCloset(cat, ['dresses'], 'women', owner);
+  assert.deepEqual(dresses.map((x) => x.category), ['dresses', 'dresses']);
+  assert.ok(dresses.every((x) => x.demo && x.id.startsWith('demo_') && x.price === 0 && x.sellerId === 'u1'));
+  const tops = starterCloset(cat, ['tops'], 'women', owner);
+  assert.ok(tops.some((x) => x.category === 'bottoms'), 'tops alone also brings a bottom, so a look is possible');
+  assert.ok(tops.every((x) => !/out of stock/i.test(x.title) && x.inStock !== false));
+  assert.equal(starterCloset(cat, ['dresses'], 'men', owner).length, 0, 'no dresses for men');
+  assert.ok(starterCloset(cat, ['tops', 'bottoms', 'dresses', 'shoes'], 'women', owner, 5, 3).length <= 3, 'max respected');
+});
+
+test('wardrobe count: samples are free, but the flag cannot be abused', () => {
+  const sample = (i: number) => ({ id: `demo_x${i}`, demo: true, imageUrl: 'https://images.unsplash.com/a.jpg' });
+  assert.equal(realPieces([sample(1), sample(2), { id: 'mine', imageUrl: 'data:image/jpeg;base64,AA' }]), 1);
+  assert.equal(realPieces([{ id: 'fake', demo: true, imageUrl: 'data:image/jpeg;base64,AA' }]), 1, 'demo flag on a real photo still counts');
+  assert.equal(realPieces([{ id: 'demo_y', demo: true, imageUrl: 'https://evil.example/x.jpg' }]), 1, 'only our stock host');
+  assert.equal(realPieces(Array.from({ length: 20 }, (_, i) => sample(i))), 8, 'more than 12 samples: the rest count');
+});

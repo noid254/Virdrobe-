@@ -10,6 +10,9 @@ interface Props {
   closet: Garment[];
   weather: Weather | null;
   looks: SavedLook[];
+  needsSetup: boolean;
+  onSetup: () => void;
+  onClearSamples: () => void;
   onAdd: () => void;
   onMatch: (opts?: { focusPrompt?: boolean }) => void;
   onWearToday: (outfit: Outfit) => void;
@@ -23,7 +26,7 @@ const greeting = () => {
   return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
 };
 
-export const FitiHome: React.FC<Props> = ({ name, closet, weather, looks, onAdd, onMatch, onWearToday, onExploreCloset, onDiscover, onOpenLook }) => {
+export const FitiHome: React.FC<Props> = ({ name, closet, weather, looks, needsSetup, onSetup, onClearSamples, onAdd, onMatch, onWearToday, onExploreCloset, onDiscover, onOpenLook }) => {
   const [why, setWhy] = useState(false);
   const ctx = useMemo(
     () => ({ tempC: weather?.tempC ?? null, rain: weather?.rain, vibe: suggestVibe(weather) }),
@@ -37,7 +40,7 @@ export const FitiHome: React.FC<Props> = ({ name, closet, weather, looks, onAdd,
     { label: 'Add new clothing', sub: 'Photo to closet', Icon: Plus, dark: true, go: onAdd },
     { label: 'Match an item', sub: 'Create new pairings', Icon: WandSparkles, go: () => onMatch() },
     { label: 'Plan an event look', sub: 'Work, date, wedding', Icon: CalendarDays, go: () => onMatch({ focusPrompt: true }) },
-    { label: 'Explore closet', sub: `${closet.length} piece${closet.length === 1 ? '' : 's'}`, Icon: Shirt, go: onExploreCloset },
+    { label: 'Explore closet', sub: `${closet.filter((g) => !g.demo).length} of your own`, Icon: Shirt, go: onExploreCloset },
   ];
 
   return (
@@ -53,6 +56,13 @@ export const FitiHome: React.FC<Props> = ({ name, closet, weather, looks, onAdd,
           <Compass className="w-5 h-5" />
         </button>
       </div>
+
+      {needsSetup && (
+        <button onClick={onSetup} className="mt-4 w-full text-left rounded-2xl bg-black text-white p-4 flex items-center justify-between">
+          <span><span className="block text-sm font-semibold">Finish setting up</span><span className="block text-[11px] text-zinc-400">Add your photo and sizes to see clothes on you</span></span>
+          <span className="text-lg">→</span>
+        </button>
+      )}
 
       {/* Look of the day */}
       <div className="mt-4 rounded-3xl overflow-hidden border border-black/5 bg-gradient-to-br from-white to-[#f4f2ee]">
@@ -98,6 +108,17 @@ export const FitiHome: React.FC<Props> = ({ name, closet, weather, looks, onAdd,
           </div>
         )}
       </div>
+
+      {closet.some((g) => g.demo) && (
+        <div className="mt-4 rounded-2xl bg-[#b8895c]/10 border border-[#b8895c]/30 p-4">
+          <p className="text-sm font-semibold text-zinc-900">You are using a sample closet</p>
+          <p className="mt-1 text-xs text-zinc-600">These are stock photos so you can try the app. Add photos of your real clothes for outfits that are truly yours.</p>
+          <div className="mt-3 flex gap-2">
+            <button onClick={onAdd} className="px-4 py-2 rounded-full bg-black text-white text-xs font-semibold">Add my clothes</button>
+            <button onClick={onClearSamples} className="px-4 py-2 rounded-full bg-white border border-black/10 text-xs font-semibold text-zinc-700">Remove samples</button>
+          </div>
+        </div>
+      )}
 
       <p className="mt-6 text-sm text-zinc-700">What do you want to do?</p>
       <div className="mt-2 grid grid-cols-2 gap-3">

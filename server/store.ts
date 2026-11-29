@@ -503,7 +503,7 @@ export function privateUser(u: UserRecord) {
     twin: u.twin ?? null,
     closet: u.closet ?? [],
     looks: u.looks ?? [],
-    wardrobe: { used: (u.closet ?? []).length, cap: wardrobeCap(u) },
+    wardrobe: { used: realPieces(u.closet), cap: wardrobeCap(u) },
     affiliate: u.affiliate ?? null,
     seller: u.seller ? { ...u.seller, tokenBalance: credits.balanceOf(u.id) } : null,
     createdAt: u.createdAt,
@@ -555,7 +555,7 @@ export function updateProfile(userId: string, input: any): UserRecord {
   if (input?.twin && typeof input.twin === 'object') u.twin = sanitizeBlob(media.externalize(input.twin, 'private', u.id));
   if (Array.isArray(input?.closet)) {
     const cap = wardrobeCap(u);
-    if (input.closet.length > cap) {
+    if (realPieces(input.closet) > cap) {
       throw new ApiError(402, `Your wardrobe is full (${cap} items). Get 50 more slots for KES 1,000.`);
     }
     u.closet = sanitizeBlob(media.externalize(input.closet, 'private', u.id));
@@ -1049,6 +1049,22 @@ export function adminAddCredits(handle: string, amount: number, receipt: string,
     note: (note || `Credits added after payment (${receipt})`).slice(0, 200),
   });
 }
+
+/**
+ * Sample pieces never count toward the wardrobe limit, but only genuine ones: id starts with `demo_`,
+ * a stock image from our allowed host, and at most 12 of them (so the flag cannot be used to dodge the cap).
+ */
+const MAX_SAMPLES = 12;
+export const realPieces = (closet: unknown[] | undefined) => {
+  let samples = 0;
+  let real = 0;
+  for (const g of (closet ?? []) as any[]) {
+    const isSample = !!g?.demo && String(g?.id || '').startsWith('demo_') && /^https:\/\/images\.unsplash\.com\//.test(String(g?.imageUrl || ''));
+    if (isSample && samples < MAX_SAMPLES) samples++;
+    else real++;
+  }
+  return real;
+};
 
 export const wardrobeCap = (u: UserRecord) => FREE_WARDROBE_SLOTS + Math.max(0, Math.floor(u.wardrobeExtra || 0));
 
