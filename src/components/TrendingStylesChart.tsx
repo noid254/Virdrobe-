@@ -161,7 +161,7 @@ export const TrendingStylesChart: React.FC<Props> = ({
   const currentHoveredPoint = hoverIndex !== null ? chartPoints[hoverIndex] : chartPoints[chartPoints.length - 1];
 
   return (
-    <div className="w-full bg-gradient-to-b from-[#11131a] to-[#0c0d12] border border-white/10 rounded-3xl p-4 sm:p-6 shadow-2xl relative overflow-hidden mb-6">
+    <div className="w-full bg-gradient-to-b from-[#11131a] to-[#f4f2ee] border border-black/5 rounded-3xl p-4 sm:p-6 shadow-2xl relative overflow-hidden mb-6">
       {/* Background Subtle Ambient Glow */}
       <div
         className="absolute top-0 right-0 w-96 h-64 rounded-full blur-3xl opacity-15 pointer-events-none transition-colors duration-700"
@@ -169,37 +169,37 @@ export const TrendingStylesChart: React.FC<Props> = ({
       />
 
       {/* Header Row: Title, Live Trend Badge, and Time Range Selector */}
-      <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-white/5">
+      <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-black/5">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-2xl bg-rose-500/20 border border-rose-500/40 text-rose-400 flex items-center justify-center shrink-0">
-            <Flame className="w-5 h-5 text-rose-500" />
+          <div className="w-9 h-9 rounded-2xl bg-[#b8895c]/20 border border-[#b8895c]/40 text-[#8a6038] flex items-center justify-center shrink-0">
+            <Flame className="w-5 h-5 text-[#8a6038]" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-mono uppercase tracking-widest text-zinc-400">
+              <span className="text-[10px] font-mono uppercase tracking-widest text-zinc-500">
                 Live Try-On Velocity Tracker
               </span>
-              <span className="inline-flex items-center gap-1 text-[10px] font-mono font-semibold text-emerald-400 bg-emerald-950/60 px-2 py-0.5 rounded-full border border-emerald-800/40">
+              <span className="inline-flex items-center gap-1 text-[10px] font-mono font-semibold text-emerald-600 bg-emerald-950/60 px-2 py-0.5 rounded-full border border-emerald-800/40">
                 <ArrowUpRight className="w-3 h-3" />
                 +{activeStyle.growthPct}% This Week
               </span>
             </div>
-            <h3 className="text-xl sm:text-2xl font-serif-editorial text-white tracking-tight">
+            <h3 className="text-xl sm:text-2xl font-serif-editorial text-zinc-900 tracking-tight">
               Trending Silhouettes on Virdrobe
             </h3>
           </div>
         </div>
 
         {/* Time Range Pills: 7D / 30D / 90D */}
-        <div className="flex items-center gap-1 bg-black/50 border border-white/10 rounded-full p-1 text-xs font-mono">
+        <div className="flex items-center gap-1 bg-black/50 border border-black/5 rounded-full p-1 text-xs font-mono">
           {(['7D', '30D', '90D'] as const).map((range) => (
             <button
               key={range}
               onClick={() => setTimeRange(range)}
               className={`px-3 py-1 rounded-full transition ${
                 timeRange === range
-                  ? 'bg-white text-black font-bold shadow-md'
-                  : 'text-zinc-400 hover:text-white'
+                  ? 'bg-black text-white font-bold shadow-md'
+                  : 'text-zinc-500 hover:text-zinc-900'
               }`}
             >
               {range}
@@ -209,7 +209,7 @@ export const TrendingStylesChart: React.FC<Props> = ({
       </div>
 
       {/* Style Tabs: Select which silhouette's velocity to chart */}
-      <div className="flex items-center gap-2 overflow-x-auto py-3 scrollbar-none border-b border-white/5">
+      <div className="flex items-center gap-2 overflow-x-auto py-3 scrollbar-none border-b border-black/5">
         {TREND_STYLES_DATA.map((style) => {
           const isActive = style.id === activeStyleId;
           return (
@@ -221,15 +221,15 @@ export const TrendingStylesChart: React.FC<Props> = ({
               }}
               className={`flex items-center gap-2.5 px-3.5 py-2 rounded-2xl text-xs whitespace-nowrap transition border ${
                 isActive
-                  ? 'bg-zinc-900 border-white/20 text-white shadow-lg'
-                  : 'bg-black/30 border-white/5 text-zinc-400 hover:text-zinc-200 hover:border-white/10'
+                  ? 'bg-white border-black/10 text-zinc-900 shadow-lg'
+                  : 'bg-black/30 border-black/5 text-zinc-500 hover:text-zinc-700 hover:border-black/5'
               }`}
             >
               <span
                 className="w-2.5 h-2.5 rounded-full"
                 style={{ backgroundColor: style.color }}
               />
-              <span className="font-medium text-white">{style.name}</span>
+              <span className="font-medium text-zinc-900">{style.name}</span>
               <span
                 className="text-[10px] font-mono px-1.5 py-0.2 rounded"
                 style={{
@@ -249,25 +249,25 @@ export const TrendingStylesChart: React.FC<Props> = ({
         {/* Metric Inspector Callout on Top of Chart */}
         <div className="flex flex-wrap items-baseline justify-between gap-4 mb-2 px-2">
           <div>
-            <span className="text-[10px] font-mono uppercase tracking-widest text-zinc-400 block">
+            <span className="text-[10px] font-mono uppercase tracking-widest text-zinc-500 block">
               Virtual Try-On Frequency ({currentHoveredPoint.label})
             </span>
             <div className="flex items-baseline gap-2 mt-0.5">
-              <span className="text-3xl font-black font-serif-editorial text-white">
+              <span className="text-3xl font-black font-serif-editorial text-zinc-900">
                 {currentHoveredPoint.value.toLocaleString()}
               </span>
-              <span className="text-xs text-zinc-400 font-mono">digital fits recorded</span>
+              <span className="text-xs text-zinc-500 font-mono">digital fits recorded</span>
             </div>
           </div>
 
           <div className="text-right">
-            <span className="text-[10px] font-mono uppercase tracking-widest text-zinc-400 block">
+            <span className="text-[10px] font-mono uppercase tracking-widest text-zinc-500 block">
               Featured Boutique Hub
             </span>
-            <span className="text-sm font-semibold text-rose-300 font-mono">
+            <span className="text-sm font-semibold text-[#8a6038] font-mono">
               {activeStyle.topBoutique}
             </span>
-            <span className="text-[11px] text-zinc-400 block truncate max-w-xs">
+            <span className="text-[11px] text-zinc-500 block truncate max-w-xs">
               {activeStyle.keyFeature}
             </span>
           </div>
@@ -392,12 +392,12 @@ export const TrendingStylesChart: React.FC<Props> = ({
       </div>
 
       {/* Footer Action Strip: Direct Filter Action */}
-      <div className="mt-3 pt-3 border-t border-white/5 flex flex-wrap items-center justify-between gap-3 text-xs">
-        <div className="flex items-center gap-2 text-zinc-400">
-          <Sparkles className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+      <div className="mt-3 pt-3 border-t border-black/5 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div className="flex items-center gap-2 text-zinc-500">
+          <Sparkles className="w-3.5 h-3.5 text-amber-600 shrink-0" />
           <span>
             Shoppers with exact 27" waist and 35" bust are trying on{' '}
-            <strong className="text-white">{activeStyle.name}</strong> 3.4x more this week.
+            <strong className="text-zinc-900">{activeStyle.name}</strong> 3.4x more this week.
           </span>
         </div>
 
@@ -406,7 +406,7 @@ export const TrendingStylesChart: React.FC<Props> = ({
             if (onSelectTrendCategory) onSelectTrendCategory(activeStyle.category);
             if (onSelectSearchQuery) onSelectSearchQuery(activeStyle.name.split(' ')[0]);
           }}
-          className="px-4 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white font-medium text-xs transition flex items-center gap-1.5 border border-white/10"
+          className="px-4 py-1.5 rounded-full bg-zinc-100 hover:bg-white/20 text-zinc-900 font-medium text-xs transition flex items-center gap-1.5 border border-black/5"
         >
           <span>Explore Trending {activeStyle.name.split(' ')[0]} Pins</span>
           <ChevronRight className="w-3.5 h-3.5" />

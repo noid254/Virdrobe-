@@ -202,10 +202,10 @@ export const AddGarmentModal: React.FC<Props> = ({ isOpen, onClose, userProfile,
           )}
           <input ref={camera} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { onPick(e.target.files?.[0]); e.target.value = ''; }} />
           <input ref={gallery} type="file" accept="image/*" hidden onChange={(e) => { onPick(e.target.files?.[0]); e.target.value = ''; }} />
-          {error && <p className="mt-2 text-xs text-rose-600">{error}</p>}
+          {error && <p className="mt-2 text-xs text-[#8a6038]">{error}</p>}
           {photo && (
             <label className="mt-3 flex items-center justify-center gap-2 text-xs text-zinc-700">
-              <input type="checkbox" checked={worn} onChange={(e) => setWorn(e.target.checked)} className="accent-[#c9a27e]" />
+              <input type="checkbox" checked={worn} onChange={(e) => setWorn(e.target.checked)} className="accent-[#b8895c]" />
               Someone is wearing it in this photo
             </label>
           )}
@@ -233,7 +233,7 @@ export const AddGarmentModal: React.FC<Props> = ({ isOpen, onClose, userProfile,
               aria-pressed={colour === c.name}
               title={c.name}
               style={{ background: c.hex }}
-              className={`w-9 h-9 rounded-full border-2 transition ${colour === c.name ? 'border-[#c9a27e] scale-110 ring-2 ring-[#c9a27e]/40' : 'border-zinc-300'}`}
+              className={`w-9 h-9 rounded-full border-2 transition ${colour === c.name ? 'border-[#b8895c] scale-110 ring-2 ring-[#b8895c]/40' : 'border-zinc-300'}`}
             />
           ))}
         </div>
@@ -264,7 +264,7 @@ export const AddGarmentModal: React.FC<Props> = ({ isOpen, onClose, userProfile,
               value={name}
               onChange={(e) => setName(e.target.value.slice(0, 60))}
               placeholder="e.g. Church blazer"
-              className="mt-1 w-full bg-white border border-black/5 rounded-xl px-3 py-2.5 text-sm text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-[#c9a27e]"
+              className="mt-1 w-full bg-white border border-black/5 rounded-xl px-3 py-2.5 text-sm text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-[#b8895c]"
             />
           </div>
           <div>
@@ -274,7 +274,7 @@ export const AddGarmentModal: React.FC<Props> = ({ isOpen, onClose, userProfile,
               inputMode="numeric"
               onChange={(e) => setCost(e.target.value.replace(/[^0-9]/g, '').slice(0, 8))}
               placeholder="0"
-              className="mt-1 w-full bg-white border border-black/5 rounded-xl px-3 py-2.5 text-sm text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-[#c9a27e]"
+              className="mt-1 w-full bg-white border border-black/5 rounded-xl px-3 py-2.5 text-sm text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-[#b8895c]"
             />
           </div>
         </div>

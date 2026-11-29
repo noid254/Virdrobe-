@@ -76,7 +76,7 @@ export const FitiHome: React.FC<Props> = ({ name, closet, weather, looks, onAdd,
                 </ul>
               )}
               <div className="mt-4 grid grid-cols-2 gap-2.5">
-                <button onClick={() => onWearToday(look)} className="py-3 rounded-full bg-[#c9a27e] text-white text-sm font-semibold flex items-center justify-center gap-1.5">
+                <button onClick={() => onWearToday(look)} className="py-3 rounded-full bg-[#b8895c] text-white text-sm font-semibold flex items-center justify-center gap-1.5">
                   <Sparkles className="w-4 h-4" /> Wear today
                 </button>
                 <button onClick={() => setWhy((v) => !v)} className="py-3 rounded-full bg-black text-white text-sm font-semibold flex items-center justify-center gap-1.5">
@@ -110,7 +110,7 @@ export const FitiHome: React.FC<Props> = ({ name, closet, weather, looks, onAdd,
             <Icon className="w-6 h-6" />
             <span>
               <span className="block text-sm font-semibold">{label}</span>
-              <span className={`block text-[11px] ${dark ? 'text-zinc-400' : 'text-zinc-500'}`}>{sub}</span>
+              <span className={`block text-[11px] ${dark ? 'text-zinc-500' : 'text-zinc-500'}`}>{sub}</span>
             </span>
           </button>
         ))}

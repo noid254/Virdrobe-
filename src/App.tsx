@@ -290,7 +290,7 @@ export default function App() {
   // ---- Screens ----
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#0c0d10] flex items-center justify-center text-zinc-400">
+      <div className="min-h-screen bg-[#f4f2ee] flex items-center justify-center text-zinc-500">
         <Loader2 className="w-6 h-6 animate-spin" />
       </div>
     );
@@ -305,9 +305,9 @@ export default function App() {
   const toast = toastMessage && (
     <div
       role="status"
-      className="fixed top-16 sm:top-20 inset-x-3 sm:inset-x-auto sm:right-6 z-[60] bg-zinc-900 border border-white/20 text-white px-4 py-3 rounded-2xl shadow-2xl flex items-start gap-2.5 text-xs font-semibold sm:max-w-sm"
+      className="fixed top-16 sm:top-20 inset-x-3 sm:inset-x-auto sm:right-6 z-[60] bg-white border border-black/10 text-zinc-900 px-4 py-3 rounded-2xl shadow-2xl flex items-start gap-2.5 text-xs font-semibold sm:max-w-sm"
     >
-      <Sparkles className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+      <Sparkles className="w-4 h-4 text-[#8a6038] shrink-0 mt-0.5" />
       <span>{toastMessage}</span>
     </div>
   );
@@ -315,11 +315,11 @@ export default function App() {
   // Signed-out visitor following a shared link or a public profile
   if (!user) {
     return (
-      <div className="min-h-screen bg-[#0c0d10] text-[#f2f2f3]">
+      <div className="min-h-screen bg-[#f4f2ee] text-zinc-900">
         {toast}
-        <header className="sticky top-0 z-40 bg-[#0c0d10]/90 backdrop-blur-xl border-b border-white/10 h-14 px-3 sm:px-4 flex items-center justify-between">
+        <header className="sticky top-0 z-40 bg-[#f4f2ee]/90 backdrop-blur-xl border-b border-black/5 h-14 px-3 sm:px-4 flex items-center justify-between">
           <a href="#/" className="font-masthead text-lg font-black tracking-[0.14em] uppercase">FITI CLOSET</a>
-          <button onClick={requireSignIn} className="px-4 py-2 rounded-full bg-white text-black text-xs font-semibold">Sign in</button>
+          <button onClick={requireSignIn} className="px-4 py-2 rounded-full bg-black text-white text-xs font-semibold">Sign in</button>
         </header>
         {route.name === 'profile' && <ProfileView handle={route.handle} onTryOn={requireSignIn} onBuy={requireSignIn} />}
         {route.name === 'tryon' && <SharedTryOnPage id={route.id} signedIn={false} onTryOn={requireSignIn} onBuy={requireSignIn} />}
@@ -330,7 +330,7 @@ export default function App() {
   const isAffiliate = !!user.affiliate;
 
   return (
-    <div className="min-h-screen bg-[#0c0d10] text-[#f2f2f3] flex flex-col selection:bg-rose-500/30">
+    <div className="min-h-screen bg-[#f4f2ee] text-zinc-900 flex flex-col selection:bg-[#b8895c]/30">
       {toast}
 
       <Navbar
@@ -339,7 +339,6 @@ export default function App() {
         user={user}
         userProfile={userProfile}
         onOpenCalibration={() => setIsCalibrationOpen(true)}
-        light={activeTab === 'home' || activeTab === 'match'}
         onScan={() => setIsAddGarmentOpen(true)}
         onSwitchRole={handleSwitchRole}
         onBecomeAffiliate={() => setRoleSetup('affiliate')}
@@ -347,7 +346,7 @@ export default function App() {
         onLogOut={logOut}
       />
 
-      <main className={`flex-1 pb-24 sm:pb-16 ${activeTab === 'home' || activeTab === 'match' ? 'bg-[#f4f2ee] text-zinc-900' : ''}`}>
+      <main className={`flex-1 pb-24 sm:pb-16 bg-[#f4f2ee] text-zinc-900`}>
         {route.name === 'profile' && (
           <ProfileView
             handle={route.handle}
@@ -425,10 +424,10 @@ export default function App() {
         )}
       </main>
 
-      <footer className="hidden sm:block border-t border-white/10 py-6 px-4 bg-zinc-950/80 text-center text-xs text-zinc-500 font-mono">
+      <footer className="hidden sm:block border-t border-black/5 py-6 px-4 bg-white/80 text-center text-xs text-zinc-500 font-mono">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
-          <span className="font-masthead tracking-widest text-white uppercase font-bold">FITI CLOSET · Where it fits</span>
-          <span className="flex items-center gap-1 text-emerald-400">
+          <span className="font-masthead tracking-widest text-zinc-900 uppercase font-bold">FITI CLOSET · Where it fits</span>
+          <span className="flex items-center gap-1 text-emerald-600">
             <ShieldCheck className="w-3.5 h-3.5" /> Exact-fit matching
           </span>
         </div>
@@ -477,27 +476,27 @@ export default function App() {
       {/* Share dialog: tracked link for this try-on */}
       {shareCover && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/85 backdrop-blur-md sm:p-4" onClick={() => setShareCover(null)}>
-          <div onClick={(e) => e.stopPropagation()} className="relative w-full sm:max-w-md bg-[#12141a] border border-amber-500/30 rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl text-zinc-100 max-h-[92vh] overflow-y-auto">
-            <div className="flex items-start justify-between border-b border-white/10 pb-3 mb-3">
+          <div onClick={(e) => e.stopPropagation()} className="relative w-full sm:max-w-md bg-[#f4f2ee] border border-amber-500/30 rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl text-zinc-800 max-h-[92vh] overflow-y-auto">
+            <div className="flex items-start justify-between border-b border-black/5 pb-3 mb-3">
               <div className="flex items-center gap-2">
-                <Tag className="w-5 h-5 text-amber-400" />
-                <h3 className="text-lg font-serif-editorial text-white">Share this look</h3>
+                <Tag className="w-5 h-5 text-amber-600" />
+                <h3 className="text-lg font-serif-editorial text-zinc-900">Share this look</h3>
               </div>
-              <button onClick={() => setShareCover(null)} className="p-2 text-zinc-400 hover:text-white" aria-label="Close">✕</button>
+              <button onClick={() => setShareCover(null)} className="p-2 text-zinc-500 hover:text-zinc-900" aria-label="Close">✕</button>
             </div>
 
             <div className="flex flex-col items-center text-center">
               <QRCodeBadge data={shareCover.link} size={120} label="SCAN TO SHOP" showScanEffect />
-              <h4 className="font-semibold text-white mt-3 text-sm">{shareCover.cover.garment.title}</h4>
-              <p className="text-xs text-zinc-400 mt-0.5">{shareCover.cover.garment.brand} · ${shareCover.cover.garment.price}</p>
+              <h4 className="font-semibold text-zinc-900 mt-3 text-sm">{shareCover.cover.garment.title}</h4>
+              <p className="text-xs text-zinc-500 mt-0.5">{shareCover.cover.garment.brand} · ${shareCover.cover.garment.price}</p>
 
               {isAffiliate ? (
                 <div className="mt-3 p-3 bg-amber-950/30 border border-amber-500/20 rounded-xl w-full text-xs">
-                  <span className="text-amber-300 font-bold block mb-1">You earn {pct(shareCover.cover.affiliateCommissionRate ?? 0.1)} when someone buys through this link</span>
-                  <span className="text-xl font-bold font-mono text-white">+${(shareCover.cover.garment.price * (shareCover.cover.affiliateCommissionRate ?? 0.1)).toFixed(2)}</span>
+                  <span className="text-amber-700 font-bold block mb-1">You earn {pct(shareCover.cover.affiliateCommissionRate ?? 0.1)} when someone buys through this link</span>
+                  <span className="text-xl font-bold font-mono text-zinc-900">+${(shareCover.cover.garment.price * (shareCover.cover.affiliateCommissionRate ?? 0.1)).toFixed(2)}</span>
                 </div>
               ) : (
-                <div className="mt-3 p-3 bg-white/5 border border-white/10 rounded-xl w-full text-xs text-zinc-300">
+                <div className="mt-3 p-3 bg-white border border-black/5 rounded-xl w-full text-xs text-zinc-700">
                   You can share this link, but you will not earn from it.
                   <button
                     onClick={() => {
@@ -511,7 +510,7 @@ export default function App() {
                 </div>
               )}
 
-              <input readOnly value={shareCover.link} onFocus={(e) => e.currentTarget.select()} className="mt-3 w-full bg-black/60 border border-white/10 rounded-xl px-3 py-2.5 text-xs text-zinc-300 font-mono" />
+              <input readOnly value={shareCover.link} onFocus={(e) => e.currentTarget.select()} className="mt-3 w-full bg-zinc-100 border border-black/5 rounded-xl px-3 py-2.5 text-xs text-zinc-700 font-mono" />
 
               <div className="mt-3 flex gap-2 w-full">
                 <button
@@ -523,14 +522,14 @@ export default function App() {
                       showToast('Press and hold the link above to copy it.');
                     }
                   }}
-                  className="flex-1 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/10 text-xs font-semibold text-white flex items-center justify-center gap-1.5"
+                  className="flex-1 py-3 rounded-xl bg-zinc-100 hover:bg-white/20 border border-black/5 text-xs font-semibold text-zinc-900 flex items-center justify-center gap-1.5"
                 >
                   <Copy className="w-4 h-4" /> Copy link
                 </button>
                 {typeof navigator !== 'undefined' && 'share' in navigator && (
                   <button
                     onClick={() => navigator.share({ title: shareCover.cover.garment.title, url: shareCover.link }).catch(() => undefined)}
-                    className="flex-1 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-rose-500 text-xs font-semibold text-white flex items-center justify-center gap-1.5"
+                    className="flex-1 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-[#b8895c] text-xs font-semibold text-white flex items-center justify-center gap-1.5"
                   >
                     <Share2 className="w-4 h-4" /> Share
                   </button>

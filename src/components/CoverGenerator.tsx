@@ -155,16 +155,16 @@ export const CoverGenerator: React.FC<Props> = ({
     <div className="w-full">
       {/* TAB 3: BOUTIQUE MAGAZINE COVER GENERATOR */}
       {(
-        <div className="bg-zinc-950/70 border border-white/10 rounded-3xl p-4 sm:p-6 shadow-2xl">
-          <div className="flex items-center gap-3 mb-6 pb-4 border-b border-white/10">
-            <div className="w-10 h-10 rounded-2xl bg-purple-500/20 border border-purple-500/30 text-purple-400 flex items-center justify-center">
+        <div className="bg-white/70 border border-black/5 rounded-3xl p-4 sm:p-6 shadow-2xl">
+          <div className="flex items-center gap-3 mb-6 pb-4 border-b border-black/5">
+            <div className="w-10 h-10 rounded-2xl bg-purple-500/20 border border-purple-500/30 text-purple-600 flex items-center justify-center">
               <Sparkles className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-lg font-serif-editorial text-white">
+              <h3 className="text-lg font-serif-editorial text-zinc-900">
                 Boutique Editorial Magazine Cover Generator
               </h3>
-              <p className="text-xs text-zinc-400">
+              <p className="text-xs text-zinc-500">
                 Upload raw garment details and exact anatomical dimensions. Gemini AI generates an Editorial Masthead, issue headline, styling advice, and stamps a unique product QR code.
               </p>
             </div>
@@ -175,50 +175,50 @@ export const CoverGenerator: React.FC<Props> = ({
             <div className="md:col-span-7 space-y-4">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-mono uppercase tracking-wider text-zinc-400 block mb-1">
+                  <label className="text-xs font-mono uppercase tracking-wider text-zinc-500 block mb-1">
                     Boutique / Masthead Name
                   </label>
                   <input
                     type="text"
                     value={boutiqueName}
                     onChange={(e) => setBoutiqueName(e.target.value)}
-                    className="w-full bg-black/60 border border-white/10 rounded-xl px-3 py-2 text-xs text-white uppercase font-bold tracking-wider"
+                    className="w-full bg-zinc-100 border border-black/5 rounded-xl px-3 py-2 text-xs text-zinc-900 uppercase font-bold tracking-wider"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-mono uppercase tracking-wider text-zinc-400 block mb-1">
+                  <label className="text-xs font-mono uppercase tracking-wider text-zinc-500 block mb-1">
                     Designer Brand
                   </label>
                   <input
                     type="text"
                     value={brand}
                     onChange={(e) => setBrand(e.target.value)}
-                    className="w-full bg-black/60 border border-white/10 rounded-xl px-3 py-2 text-xs text-white"
+                    className="w-full bg-zinc-100 border border-black/5 rounded-xl px-3 py-2 text-xs text-zinc-900"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="text-xs font-mono uppercase tracking-wider text-zinc-400 block mb-1">
+                <label className="text-xs font-mono uppercase tracking-wider text-zinc-500 block mb-1">
                   Garment Title
                 </label>
                 <input
                   type="text"
                   value={garmentTitle}
                   onChange={(e) => setGarmentTitle(e.target.value)}
-                  className="w-full bg-black/60 border border-white/10 rounded-xl px-3 py-2 text-xs text-white"
+                  className="w-full bg-zinc-100 border border-black/5 rounded-xl px-3 py-2 text-xs text-zinc-900"
                 />
               </div>
 
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="text-xs font-mono uppercase tracking-wider text-zinc-400 block mb-1">
+                  <label className="text-xs font-mono uppercase tracking-wider text-zinc-500 block mb-1">
                     Category
                   </label>
                   <select
                     value={category}
                     onChange={(e) => setCategory(e.target.value as any)}
-                    className="w-full bg-black/60 border border-white/10 rounded-xl px-3 py-2 text-xs text-white"
+                    className="w-full bg-zinc-100 border border-black/5 rounded-xl px-3 py-2 text-xs text-zinc-900"
                   >
                     <option value="tops">Tops</option>
                     <option value="bottoms">Bottoms</option>
@@ -228,37 +228,37 @@ export const CoverGenerator: React.FC<Props> = ({
                   </select>
                 </div>
                 <div>
-                  <label className="text-xs font-mono uppercase tracking-wider text-zinc-400 block mb-1">
+                  <label className="text-xs font-mono uppercase tracking-wider text-zinc-500 block mb-1">
                     Price ($)
                   </label>
                   <input
                     type="number"
                     value={price}
                     onChange={(e) => setPrice(Number(e.target.value))}
-                    className="w-full bg-black/60 border border-white/10 rounded-xl px-3 py-2 text-xs text-white font-bold"
+                    className="w-full bg-zinc-100 border border-black/5 rounded-xl px-3 py-2 text-xs text-zinc-900 font-bold"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-mono uppercase tracking-wider text-zinc-400 block mb-1">
+                  <label className="text-xs font-mono uppercase tracking-wider text-zinc-500 block mb-1">
                     Retail ($)
                   </label>
                   <input
                     type="number"
                     value={retailPrice}
                     onChange={(e) => setRetailPrice(Number(e.target.value))}
-                    className="w-full bg-black/60 border border-white/10 rounded-xl px-3 py-2 text-xs text-zinc-400"
+                    className="w-full bg-zinc-100 border border-black/5 rounded-xl px-3 py-2 text-xs text-zinc-500"
                   />
                 </div>
               </div>
 
               {/* Exact Measurements Section */}
-              <div className="p-4 bg-zinc-900/50 rounded-2xl border border-white/10 space-y-3">
-                <span className="text-xs font-mono uppercase tracking-wider text-rose-300 font-bold block">
+              <div className="p-4 bg-white0 rounded-2xl border border-black/5 space-y-3">
+                <span className="text-xs font-mono uppercase tracking-wider text-[#8a6038] font-bold block">
                   Exact Anatomical Measurement Fit Bounds
                 </span>
                 <div className="grid grid-cols-2 gap-3 text-xs">
                   <div>
-                    <label className="text-[10px] font-mono text-zinc-400 uppercase block">
+                    <label className="text-[10px] font-mono text-zinc-500 uppercase block">
                       Chest Min / Max (in)
                     </label>
                     <div className="flex gap-2">
@@ -267,20 +267,20 @@ export const CoverGenerator: React.FC<Props> = ({
                         step="0.5"
                         value={chestMin}
                         onChange={(e) => setChestMin(Number(e.target.value))}
-                        className="w-1/2 bg-black/60 border border-white/10 rounded-lg p-1.5 text-center text-white"
+                        className="w-1/2 bg-zinc-100 border border-black/5 rounded-lg p-1.5 text-center text-zinc-900"
                       />
                       <input
                         type="number"
                         step="0.5"
                         value={chestMax}
                         onChange={(e) => setChestMax(Number(e.target.value))}
-                        className="w-1/2 bg-black/60 border border-white/10 rounded-lg p-1.5 text-center text-white"
+                        className="w-1/2 bg-zinc-100 border border-black/5 rounded-lg p-1.5 text-center text-zinc-900"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="text-[10px] font-mono text-zinc-400 uppercase block">
+                    <label className="text-[10px] font-mono text-zinc-500 uppercase block">
                       Waist Min / Max (in)
                     </label>
                     <div className="flex gap-2">
@@ -289,54 +289,54 @@ export const CoverGenerator: React.FC<Props> = ({
                         step="0.5"
                         value={waistMin}
                         onChange={(e) => setWaistMin(Number(e.target.value))}
-                        className="w-1/2 bg-black/60 border border-white/10 rounded-lg p-1.5 text-center text-white"
+                        className="w-1/2 bg-zinc-100 border border-black/5 rounded-lg p-1.5 text-center text-zinc-900"
                       />
                       <input
                         type="number"
                         step="0.5"
                         value={waistMax}
                         onChange={(e) => setWaistMax(Number(e.target.value))}
-                        className="w-1/2 bg-black/60 border border-white/10 rounded-lg p-1.5 text-center text-white"
+                        className="w-1/2 bg-zinc-100 border border-black/5 rounded-lg p-1.5 text-center text-zinc-900"
                       />
                     </div>
                   </div>
                 </div>
 
                 <div>
-                  <label className="text-[10px] font-mono text-zinc-400 uppercase block">
+                  <label className="text-[10px] font-mono text-zinc-500 uppercase block">
                     Garment Label Size
                   </label>
                   <input
                     type="text"
                     value={labelSize}
                     onChange={(e) => setLabelSize(e.target.value)}
-                    className="w-full bg-black/60 border border-white/10 rounded-lg p-2 text-xs text-white"
+                    className="w-full bg-zinc-100 border border-black/5 rounded-lg p-2 text-xs text-zinc-900"
                     placeholder="e.g. US 4 / FR 36"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="text-xs font-mono uppercase tracking-wider text-zinc-400 block mb-1">
+                <label className="text-xs font-mono uppercase tracking-wider text-zinc-500 block mb-1">
                   Garment Editorial Image URL
                 </label>
                 <input
                   type="text"
                   value={garmentImage}
                   onChange={(e) => setGarmentImage(e.target.value)}
-                  className="w-full bg-black/60 border border-white/10 rounded-xl px-3 py-2 text-xs text-white"
+                  className="w-full bg-zinc-100 border border-black/5 rounded-xl px-3 py-2 text-xs text-zinc-900"
                 />
               </div>
 
               {formError && (
-                <p role="alert" className="text-xs text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded-xl px-3 py-2 mb-3">
+                <p role="alert" className="text-xs text-[#8a6038] bg-[#b8895c]/10 border border-[#b8895c]/30 rounded-xl px-3 py-2 mb-3">
                   {formError}
                 </p>
               )}
               <button
                 type="submit"
                 disabled={isGeneratingCover}
-                className="w-full py-3 rounded-xl bg-gradient-to-r from-purple-500 to-rose-500 text-white font-semibold text-xs tracking-wider uppercase transition shadow-lg flex items-center justify-center gap-2 disabled:opacity-50"
+                className="w-full py-3 rounded-xl bg-gradient-to-r from-purple-500 to-[#b8895c] text-white font-semibold text-xs tracking-wider uppercase transition shadow-lg flex items-center justify-center gap-2 disabled:opacity-50"
               >
                 <Sparkles className="w-4 h-4" />
                 <span>{isGeneratingCover ? 'Generating Editorial Cover...' : 'Generate Magazine Cover with Gemini'}</span>
@@ -345,11 +345,11 @@ export const CoverGenerator: React.FC<Props> = ({
 
             {/* Right Preview */}
             <div className="md:col-span-5 flex flex-col items-center">
-              <span className="text-xs font-mono uppercase tracking-wider text-zinc-400 mb-2">
+              <span className="text-xs font-mono uppercase tracking-wider text-zinc-500 mb-2">
                 Live Magazine Cover Preview
               </span>
 
-              <div className="relative aspect-[3/4.2] w-full max-w-[280px] rounded-2xl overflow-hidden bg-black border border-white/20 shadow-2xl">
+              <div className="relative aspect-[3/4.2] w-full max-w-[280px] rounded-2xl overflow-hidden bg-black border border-black/10 shadow-2xl">
                 <img
                   src={garmentImage}
                   alt="Preview"
@@ -358,19 +358,19 @@ export const CoverGenerator: React.FC<Props> = ({
                 <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-black/60 pointer-events-none" />
 
                 <div className="absolute top-0 inset-x-0 p-3 text-center z-10 pointer-events-none">
-                  <span className="text-[8px] font-mono tracking-widest text-zinc-400 uppercase block border-b border-white/20 pb-0.5">
+                  <span className="text-[8px] font-mono tracking-widest text-zinc-500 uppercase block border-b border-black/10 pb-0.5">
                     {generatedPreviewCover?.issueTag || 'AUTUMN EDITION • NOIR'}
                   </span>
-                  <h4 className="font-masthead text-xl text-white font-black tracking-widest uppercase mt-0.5">
+                  <h4 className="font-masthead text-xl text-zinc-900 font-black tracking-widest uppercase mt-0.5">
                     {generatedPreviewCover?.masthead || boutiqueName.toUpperCase()}
                   </h4>
                 </div>
 
                 <div className="absolute bottom-16 left-3 right-16 z-10 pointer-events-none">
-                  <h5 className="font-serif-editorial text-base font-bold text-white leading-tight drop-shadow">
+                  <h5 className="font-serif-editorial text-base font-bold text-zinc-900 leading-tight drop-shadow">
                     {generatedPreviewCover?.headline || garmentTitle}
                   </h5>
-                  <p className="text-[10px] text-zinc-300 line-clamp-1 mt-0.5">
+                  <p className="text-[10px] text-zinc-700 line-clamp-1 mt-0.5">
                     {brand} • ${price}
                   </p>
                 </div>

@@ -59,10 +59,10 @@ export const PinterestPinCard: React.FC<Props> = ({
   return (
     <div
       onClick={() => onOpenDetail(cover)}
-      className="break-inside-avoid mb-4 group relative rounded-2xl overflow-hidden bg-zinc-950 border border-white/5 hover:border-white/20 transition-all duration-300 shadow-md hover:shadow-xl cursor-pointer"
+      className="break-inside-avoid mb-4 group relative rounded-2xl overflow-hidden bg-[#f4f2ee] border border-black/5 hover:border-black/10 transition-all duration-300 shadow-md hover:shadow-xl cursor-pointer"
     >
       {/* 1. Pristine Hero Image (NO cluttered text overlays on resting state!) */}
-      <div className={`relative w-full ${getAspectRatioClass()} overflow-hidden bg-zinc-900`}>
+      <div className={`relative w-full ${getAspectRatioClass()} overflow-hidden bg-white`}>
         <img
           src={cover.coverImageUrl}
           alt={cover.headline}
@@ -94,7 +94,7 @@ export const PinterestPinCard: React.FC<Props> = ({
               className={`px-3.5 py-1.5 rounded-full font-semibold text-xs tracking-wider transition-transform hover:scale-105 shadow-lg flex items-center gap-1.5 ${
                 isTriedOn
                   ? 'bg-emerald-600 text-white'
-                  : 'bg-rose-600 hover:bg-rose-500 text-white'
+                  : 'bg-[#b8895c] hover:bg-[#b8895c] text-white'
               }`}
             >
               <Sparkles className="w-3 h-3" />
@@ -109,7 +109,7 @@ export const PinterestPinCard: React.FC<Props> = ({
                 e.stopPropagation();
                 onShareAffiliate(cover);
               }}
-              className="w-8 h-8 rounded-full bg-black/70 hover:bg-black text-amber-300 flex items-center justify-center shadow-md transition"
+              className="w-8 h-8 rounded-full bg-black/70 hover:bg-black text-amber-700 flex items-center justify-center shadow-md transition"
               title="10% Creator Affiliate Link"
             >
               <Share2 className="w-3.5 h-3.5" />
@@ -122,24 +122,24 @@ export const PinterestPinCard: React.FC<Props> = ({
       <div className="p-3 space-y-1">
         {/* Title and Price */}
         <div className="flex items-baseline justify-between gap-2">
-          <h3 className="text-xs font-semibold text-white tracking-tight truncate group-hover:text-rose-200 transition">
+          <h3 className="text-xs font-semibold text-zinc-900 tracking-tight truncate group-hover:text-[#8a6038] transition">
             {garment.title}
           </h3>
-          <span className="text-xs font-bold font-mono text-zinc-100 shrink-0">
+          <span className="text-xs font-bold font-mono text-zinc-800 shrink-0">
             ${garment.price}
           </span>
         </div>
 
         {/* Brand and Boutique Origin */}
-        <div className="flex items-center justify-between text-[11px] text-zinc-400">
+        <div className="flex items-center justify-between text-[11px] text-zinc-500">
           <span className="truncate">
-            <strong className="text-zinc-300 font-medium">{garment.brand}</strong> • {cover.sellerName}
+            <strong className="text-zinc-700 font-medium">{garment.brand}</strong> • {cover.sellerName}
           </span>
 
           <button
             onClick={handleLike}
             className={`flex items-center gap-1 shrink-0 transition ${
-              isLiked ? 'text-rose-400' : 'text-zinc-500 hover:text-zinc-300'
+              isLiked ? 'text-[#8a6038]' : 'text-zinc-500 hover:text-zinc-700'
             }`}
           >
             <Heart className={`w-3 h-3 ${isLiked ? 'fill-current' : ''}`} />

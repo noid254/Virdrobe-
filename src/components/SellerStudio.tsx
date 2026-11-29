@@ -23,11 +23,11 @@ interface Dash {
   defaultCommissionRate: number;
 }
 
-const inputCls = 'w-full bg-black/60 border border-white/15 rounded-xl px-3 py-2.5 text-base sm:text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-rose-400';
+const inputCls = 'w-full bg-white border border-black/10 rounded-xl px-3 py-2.5 text-base sm:text-sm text-zinc-900 placeholder:text-zinc-600 focus:outline-none focus:border-[#b8895c]';
 
-const Stat: React.FC<{ label: string; value: string; sub?: string; accent?: string; icon: React.ElementType }> = ({ label, value, sub, accent = 'text-white', icon: Icon }) => (
-  <div className="bg-zinc-950/70 border border-white/10 rounded-2xl p-4">
-    <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-zinc-400">
+const Stat: React.FC<{ label: string; value: string; sub?: string; accent?: string; icon: React.ElementType }> = ({ label, value, sub, accent = 'text-zinc-900', icon: Icon }) => (
+  <div className="bg-white/70 border border-black/5 rounded-2xl p-4">
+    <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-zinc-500">
       <span>{label}</span>
       <Icon className="w-4 h-4" />
     </div>
@@ -116,8 +116,8 @@ export const SellerStudio: React.FC<{ user: AccountUser; onToast: (m: string) =>
     setTab('items');
   };
 
-  if (error) return <p className="text-center text-rose-300 py-16">{error}</p>;
-  if (!d) return <div className="flex justify-center py-24 text-zinc-400"><Loader2 className="w-6 h-6 animate-spin" /></div>;
+  if (error) return <p className="text-center text-[#8a6038] py-16">{error}</p>;
+  if (!d) return <div className="flex justify-center py-24 text-zinc-500"><Loader2 className="w-6 h-6 animate-spin" /></div>;
 
   const tabs = [
     ['overview', 'Overview'], ['items', `Items (${d.listings.length})`],
@@ -128,33 +128,33 @@ export const SellerStudio: React.FC<{ user: AccountUser; onToast: (m: string) =>
     <div className="max-w-5xl mx-auto px-3 sm:px-4 py-4 sm:py-8">
       <div className="flex items-start justify-between gap-3 mb-4">
         <div className="min-w-0">
-          <p className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-purple-500/10 border border-purple-500/30 text-purple-200 text-[11px] mb-1.5">
+          <p className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-purple-500/10 border border-purple-500/30 text-purple-700 text-[11px] mb-1.5">
             <Store className="w-3.5 h-3.5" /> Private seller studio
           </p>
-          <h1 className="text-2xl font-serif-editorial text-white truncate">{user.seller!.shopName}</h1>
-          <p className="text-xs text-zinc-400">Balances and performance are only visible to you.</p>
+          <h1 className="text-2xl font-serif-editorial text-zinc-900 truncate">{user.seller!.shopName}</h1>
+          <p className="text-xs text-zinc-500">Balances and performance are only visible to you.</p>
         </div>
-        <a href={`#/u/${user.handle}`} className="shrink-0 text-xs px-3 py-2 rounded-full bg-white/10 border border-white/15 text-white">Public shop</a>
+        <a href={`#/u/${user.handle}`} className="shrink-0 text-xs px-3 py-2 rounded-full bg-zinc-100 border border-black/10 text-zinc-900">Public shop</a>
       </div>
 
-      <div className="flex gap-1 bg-zinc-900 border border-white/10 rounded-xl p-1 text-sm mb-5 overflow-x-auto">
+      <div className="flex gap-1 bg-white border border-black/5 rounded-xl p-1 text-sm mb-5 overflow-x-auto">
         {tabs.map(([id, label]) => (
-          <button key={id} onClick={() => setTab(id)} className={`flex-1 whitespace-nowrap px-3 py-2 rounded-lg font-medium ${tab === id ? 'bg-white text-black' : 'text-zinc-400'}`}>{label}</button>
+          <button key={id} onClick={() => setTab(id)} className={`flex-1 whitespace-nowrap px-3 py-2 rounded-lg font-medium ${tab === id ? 'bg-black text-white' : 'text-zinc-500'}`}>{label}</button>
         ))}
       </div>
 
       {tab === 'overview' && (
         <div className="space-y-4">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <Stat label="Try-on tokens" value={String(d.ledger.balance)} sub="1 used per shopper try-on" accent="text-amber-300" icon={Coins} />
+            <Stat label="Try-on tokens" value={String(d.ledger.balance)} sub="1 used per shopper try-on" accent="text-amber-700" icon={Coins} />
             <Stat label="Try-ons served" value={String(d.ledger.totalTryOnsServed)} icon={TrendingUp} />
             <Stat label="Orders" value={String(d.performance.orders)} sub={`${d.performance.conversionRate}% of try-ons`} icon={PackageCheck} />
             <Stat label="Sales" value={money(d.performance.revenue)} sub={`${money(d.performance.commissionsOwed)} owed to resellers`} icon={Wallet} />
           </div>
 
-          <div className="bg-zinc-950/70 border border-white/10 rounded-2xl p-4">
-            <h2 className="text-sm font-semibold text-white mb-1">Get try-on credits</h2>
-            <p className="text-[11px] text-zinc-400 mb-3">
+          <div className="bg-white/70 border border-black/5 rounded-2xl p-4">
+            <h2 className="text-sm font-semibold text-zinc-900 mb-1">Get try-on credits</h2>
+            <p className="text-[11px] text-zinc-500 mb-3">
               1 credit = 1 shopper try-on (KES 10). Without credits your catalogue is still visible when someone scans your QR,
               but shoppers cannot try items on and you do not appear in Discover.
             </p>
@@ -165,8 +165,8 @@ export const SellerStudio: React.FC<{ user: AccountUser; onToast: (m: string) =>
                 { n: 250, kes: '2,500' },
               ].map((p) => (
                 <div key={p.n} className="py-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30">
-                  <div className="text-sm font-semibold text-amber-300">{p.n} credits</div>
-                  <div className="text-[11px] text-zinc-400">KES {p.kes}</div>
+                  <div className="text-sm font-semibold text-amber-700">{p.n} credits</div>
+                  <div className="text-[11px] text-zinc-500">KES {p.kes}</div>
                 </div>
               ))}
             </div>
@@ -175,7 +175,7 @@ export const SellerStudio: React.FC<{ user: AccountUser; onToast: (m: string) =>
               {(import.meta as any).env?.VITE_SUPPORT_WHATSAPP ? (
                 <>
                   {' '}on{' '}
-                  <a className="text-amber-300 underline" href={`https://wa.me/${(import.meta as any).env.VITE_SUPPORT_WHATSAPP}`}>WhatsApp</a>
+                  <a className="text-amber-700 underline" href={`https://wa.me/${(import.meta as any).env.VITE_SUPPORT_WHATSAPP}`}>WhatsApp</a>
                 </>
               ) : null}
               . Credits are added within the hour. Automatic top-up is coming soon.
@@ -183,27 +183,27 @@ export const SellerStudio: React.FC<{ user: AccountUser; onToast: (m: string) =>
           </div>
 
           {d.performance.topGarments.length > 0 && (
-            <div className="bg-zinc-950/70 border border-white/10 rounded-2xl p-4">
-              <h2 className="text-sm font-semibold text-white mb-2">Best sellers</h2>
+            <div className="bg-white/70 border border-black/5 rounded-2xl p-4">
+              <h2 className="text-sm font-semibold text-zinc-900 mb-2">Best sellers</h2>
               {d.performance.topGarments.map((g) => (
-                <div key={g.id} className="flex justify-between text-sm py-1.5 border-t border-white/5 first:border-0">
-                  <span className="text-zinc-200 truncate pr-3">{g.title}</span>
-                  <span className="text-zinc-400 shrink-0">{g.orders} · {money(g.revenue)}</span>
+                <div key={g.id} className="flex justify-between text-sm py-1.5 border-t border-black/5 first:border-0">
+                  <span className="text-zinc-700 truncate pr-3">{g.title}</span>
+                  <span className="text-zinc-500 shrink-0">{g.orders} · {money(g.revenue)}</span>
                 </div>
               ))}
             </div>
           )}
 
-          <div className="bg-zinc-950/70 border border-white/10 rounded-2xl p-4">
-            <h2 className="text-sm font-semibold text-white mb-2">Token activity</h2>
+          <div className="bg-white/70 border border-black/5 rounded-2xl p-4">
+            <h2 className="text-sm font-semibold text-zinc-900 mb-2">Token activity</h2>
             {d.ledger.transactions.length === 0 && <p className="text-sm text-zinc-500">No activity yet.</p>}
             {d.ledger.transactions.map((t) => (
-              <div key={t.id} className="flex items-center justify-between gap-3 text-xs py-2 border-t border-white/5 first:border-0">
+              <div key={t.id} className="flex items-center justify-between gap-3 text-xs py-2 border-t border-black/5 first:border-0">
                 <div className="min-w-0">
-                  <p className="text-zinc-200 truncate">{t.description}</p>
+                  <p className="text-zinc-700 truncate">{t.description}</p>
                   <p className="text-zinc-500">{new Date(t.createdAt).toLocaleString()}</p>
                 </div>
-                <span className={`font-mono font-bold ${t.amount < 0 ? 'text-rose-400' : 'text-emerald-400'}`}>{t.amount > 0 ? `+${t.amount}` : t.amount}</span>
+                <span className={`font-mono font-bold ${t.amount < 0 ? 'text-[#8a6038]' : 'text-emerald-600'}`}>{t.amount > 0 ? `+${t.amount}` : t.amount}</span>
               </div>
             ))}
           </div>
@@ -212,8 +212,8 @@ export const SellerStudio: React.FC<{ user: AccountUser; onToast: (m: string) =>
 
       {tab === 'items' && (
         <div className="space-y-4">
-          <form onSubmit={addItem} className="bg-zinc-950/70 border border-white/10 rounded-2xl p-4 space-y-3">
-            <h2 className="text-sm font-semibold text-white">Add an item</h2>
+          <form onSubmit={addItem} className="bg-white/70 border border-black/5 rounded-2xl p-4 space-y-3">
+            <h2 className="text-sm font-semibold text-zinc-900">Add an item</h2>
             <div className="grid sm:grid-cols-2 gap-3">
               <input required className={inputCls} placeholder="Title" value={item.title} onChange={(e) => setItem({ ...item, title: e.target.value })} />
               <input className={inputCls} placeholder="Brand (optional)" value={item.brand} onChange={(e) => setItem({ ...item, brand: e.target.value })} />
@@ -227,7 +227,7 @@ export const SellerStudio: React.FC<{ user: AccountUser; onToast: (m: string) =>
               <input className={inputCls} placeholder="Label size (e.g. M, UK 10)" value={item.labelSize} onChange={(e) => setItem({ ...item, labelSize: e.target.value })} />
               <input className={inputCls} type="number" inputMode="decimal" step="0.1" placeholder={`Commission % (default ${pct(d.defaultCommissionRate)})`} value={item.commission} onChange={(e) => setItem({ ...item, commission: e.target.value })} />
             </div>
-            <p className="text-[11px] text-zinc-400">Garment measurements in inches (min and max) so shoppers see only what fits them:</p>
+            <p className="text-[11px] text-zinc-500">Garment measurements in inches (min and max) so shoppers see only what fits them:</p>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               {(['chest', 'waist', 'hips'] as const).map((k) => (
                 <React.Fragment key={k}>
@@ -236,20 +236,20 @@ export const SellerStudio: React.FC<{ user: AccountUser; onToast: (m: string) =>
                 </React.Fragment>
               ))}
             </div>
-            <button disabled={busy} className="w-full py-3 rounded-xl bg-gradient-to-r from-rose-500 to-amber-500 text-white font-semibold text-sm disabled:opacity-60">Publish item</button>
+            <button disabled={busy} className="w-full py-3 rounded-xl bg-gradient-to-r from-[#b8895c] to-amber-500 text-white font-semibold text-sm disabled:opacity-60">Publish item</button>
           </form>
 
-          {d.listings.length === 0 && <p className="text-sm text-zinc-400 text-center py-6">No items yet. Add your first item above.</p>}
+          {d.listings.length === 0 && <p className="text-sm text-zinc-500 text-center py-6">No items yet. Add your first item above.</p>}
           {d.listings.map((l) => (
-            <div key={l.id} className="flex gap-3 bg-zinc-950/70 border border-white/10 rounded-2xl p-3">
-              <img src={l.imageUrl} alt="" className="w-16 h-20 sm:w-20 sm:h-24 rounded-lg object-cover bg-zinc-900 shrink-0" referrerPolicy="no-referrer" />
+            <div key={l.id} className="flex gap-3 bg-white/70 border border-black/5 rounded-2xl p-3">
+              <img src={l.imageUrl} alt="" className="w-16 h-20 sm:w-20 sm:h-24 rounded-lg object-cover bg-white shrink-0" referrerPolicy="no-referrer" />
               <div className="flex-1 min-w-0">
-                <p className="text-sm text-white font-semibold truncate">{l.title}</p>
-                <p className="text-xs text-zinc-400">{money(l.price)} · reseller earns {pct(l.commissionRate)}</p>
+                <p className="text-sm text-zinc-900 font-semibold truncate">{l.title}</p>
+                <p className="text-xs text-zinc-500">{money(l.price)} · reseller earns {pct(l.commissionRate)}</p>
                 <button
                   disabled={busy}
                   onClick={() => act(() => api(`/api/seller/listings/${l.id}`, { method: 'PATCH', body: { inStock: !l.inStock } }), l.inStock ? 'Marked out of stock. Reseller shops hide it.' : 'Back in stock.')}
-                  className={`mt-2 px-3 py-1.5 rounded-full text-xs font-semibold ${l.inStock ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30' : 'bg-rose-500/15 text-rose-300 border border-rose-500/30'}`}
+                  className={`mt-2 px-3 py-1.5 rounded-full text-xs font-semibold ${l.inStock ? 'bg-emerald-500/15 text-emerald-700 border border-emerald-500/30' : 'bg-[#b8895c]/15 text-[#8a6038] border border-[#b8895c]/30'}`}
                 >
                   {l.inStock ? 'In stock · tap to mark sold out' : 'Sold out · tap to restock'}
                 </button>
@@ -261,18 +261,18 @@ export const SellerStudio: React.FC<{ user: AccountUser; onToast: (m: string) =>
 
       {tab === 'orders' && (
         <div className="space-y-2">
-          {d.orders.length === 0 && <p className="text-sm text-zinc-400 text-center py-10">No orders yet.</p>}
+          {d.orders.length === 0 && <p className="text-sm text-zinc-500 text-center py-10">No orders yet.</p>}
           {d.orders.map((o) => (
-            <div key={o.id} className="bg-zinc-950/70 border border-white/10 rounded-2xl p-3 flex items-center gap-3">
+            <div key={o.id} className="bg-white/70 border border-black/5 rounded-2xl p-3 flex items-center gap-3">
               <div className="flex-1 min-w-0">
-                <p className="text-sm text-white font-semibold truncate">{o.garmentTitle}</p>
-                <p className="text-xs text-zinc-400">{money(o.orderTotal)} · {o.shopperCity} · {new Date(o.timestamp).toLocaleDateString()}</p>
-                {o.hasAffiliate && <p className="text-[11px] text-amber-300">Reseller commission {money(o.commissionEarned)} ({pct(o.commissionRate)})</p>}
+                <p className="text-sm text-zinc-900 font-semibold truncate">{o.garmentTitle}</p>
+                <p className="text-xs text-zinc-500">{money(o.orderTotal)} · {o.shopperCity} · {new Date(o.timestamp).toLocaleDateString()}</p>
+                {o.hasAffiliate && <p className="text-[11px] text-amber-700">Reseller commission {money(o.commissionEarned)} ({pct(o.commissionRate)})</p>}
               </div>
               {o.status === 'pending' ? (
                 <button disabled={busy} onClick={() => act(() => api(`/api/seller/orders/${o.id}/confirm`, { body: {} }), 'Order confirmed.')} className="shrink-0 px-3 py-2 rounded-xl bg-emerald-500 text-black text-xs font-bold">Confirm paid</button>
               ) : (
-                <span className="shrink-0 text-xs text-emerald-300">Confirmed</span>
+                <span className="shrink-0 text-xs text-emerald-700">Confirmed</span>
               )}
             </div>
           ))}

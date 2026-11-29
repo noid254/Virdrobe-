@@ -18,10 +18,10 @@ interface Props {
 
 export const Avatar: React.FC<{ src?: string; name: string; className?: string }> = ({ src, name, className = 'w-8 h-8' }) =>
   src ? (
-    <img src={src} alt="" className={`${className} rounded-full object-cover bg-zinc-800`} referrerPolicy="no-referrer" />
+    <img src={src} alt="" className={`${className} rounded-full object-cover bg-zinc-100`} referrerPolicy="no-referrer" />
   ) : (
     <span
-      className={`${className} rounded-full bg-gradient-to-tr from-rose-500 to-amber-500 text-white font-bold flex items-center justify-center text-xs shrink-0`}
+      className={`${className} rounded-full bg-gradient-to-tr from-[#b8895c] to-amber-500 text-white font-bold flex items-center justify-center text-xs shrink-0`}
     >
       {(name || '?').trim().charAt(0).toUpperCase()}
     </span>
@@ -53,25 +53,25 @@ export const UserMenu: React.FC<Props> = ({ user, onSwitchRole, onBecomeAffiliat
     <div className="relative" ref={ref}>
       <button
         onClick={() => setOpen((o) => !o)}
-        className="flex items-center gap-1.5 pl-1 pr-2 py-1 rounded-full bg-zinc-900/80 hover:bg-zinc-800 border border-white/15 transition"
+        className="flex items-center gap-1.5 pl-1 pr-2 py-1 rounded-full bg-white/80 hover:bg-zinc-100 border border-black/10 transition"
         aria-haspopup="menu"
         aria-expanded={open}
       >
         <Avatar src={user.profile.avatarUrl} name={user.profile.displayName} />
-        <span className="hidden sm:inline text-xs text-white font-medium max-w-[90px] truncate">
+        <span className="hidden sm:inline text-xs text-zinc-900 font-medium max-w-[90px] truncate">
           {roleLabel[user.activeRole]}
         </span>
-        <ChevronDown className="w-3.5 h-3.5 text-zinc-400" />
+        <ChevronDown className="w-3.5 h-3.5 text-zinc-500" />
       </button>
 
       {open && (
         <div
           role="menu"
-          className="absolute right-0 mt-2 w-[min(18rem,calc(100vw-1.5rem))] bg-zinc-950 border border-white/15 rounded-2xl shadow-2xl p-2 z-50"
+          className="absolute right-0 mt-2 w-[min(18rem,calc(100vw-1.5rem))] bg-[#f4f2ee] border border-black/10 rounded-2xl shadow-2xl p-2 z-50"
         >
-          <div className="px-3 py-2 border-b border-white/10 mb-1">
-            <p className="text-sm font-semibold text-white truncate">{user.profile.displayName}</p>
-            <p className="text-[11px] text-zinc-400 truncate">{user.email}</p>
+          <div className="px-3 py-2 border-b border-black/5 mb-1">
+            <p className="text-sm font-semibold text-zinc-900 truncate">{user.profile.displayName}</p>
+            <p className="text-[11px] text-zinc-500 truncate">{user.email}</p>
           </div>
 
           <p className="px-3 pt-1 pb-0.5 text-[10px] font-mono uppercase tracking-wider text-zinc-500">Switch role</p>
@@ -82,12 +82,12 @@ export const UserMenu: React.FC<Props> = ({ user, onSwitchRole, onBecomeAffiliat
                 setOpen(false);
                 onSwitchRole(r);
               }}
-              className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm hover:bg-white/10 ${
-                user.activeRole === r ? 'text-white' : 'text-zinc-300'
+              className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm hover:bg-zinc-100 ${
+                user.activeRole === r ? 'text-zinc-900' : 'text-zinc-700'
               }`}
             >
               <span>{roleLabel[r]}</span>
-              {user.activeRole === r && <Check className="w-4 h-4 text-emerald-400" />}
+              {user.activeRole === r && <Check className="w-4 h-4 text-emerald-600" />}
             </button>
           ))}
           {!user.affiliate && (
@@ -96,7 +96,7 @@ export const UserMenu: React.FC<Props> = ({ user, onSwitchRole, onBecomeAffiliat
                 setOpen(false);
                 onBecomeAffiliate();
               }}
-              className="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm text-amber-300 hover:bg-amber-500/10"
+              className="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm text-amber-700 hover:bg-amber-500/10"
             >
               <Tag className="w-4 h-4" /> Become a reseller (earn commission)
             </button>
@@ -107,22 +107,22 @@ export const UserMenu: React.FC<Props> = ({ user, onSwitchRole, onBecomeAffiliat
                 setOpen(false);
                 onBecomeSeller();
               }}
-              className="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm text-purple-300 hover:bg-purple-500/10"
+              className="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm text-purple-700 hover:bg-purple-500/10"
             >
               <Store className="w-4 h-4" /> Open a seller shop
             </button>
           )}
 
-          <div className="border-t border-white/10 mt-1 pt-1">
+          <div className="border-t border-black/5 mt-1 pt-1">
             <button
               onClick={() => go(`#/u/${user.handle}`)}
-              className="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm text-zinc-200 hover:bg-white/10"
+              className="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm text-zinc-700 hover:bg-zinc-100"
             >
               <User className="w-4 h-4" /> View my public profile
             </button>
             <button
               onClick={() => go('#/me')}
-              className="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm text-zinc-200 hover:bg-white/10"
+              className="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm text-zinc-700 hover:bg-zinc-100"
             >
               <Pencil className="w-4 h-4" /> Edit profile
             </button>
@@ -131,7 +131,7 @@ export const UserMenu: React.FC<Props> = ({ user, onSwitchRole, onBecomeAffiliat
                 setOpen(false);
                 onLogOut();
               }}
-              className="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm text-rose-300 hover:bg-rose-500/10"
+              className="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm text-[#8a6038] hover:bg-[#b8895c]/10"
             >
               <LogOut className="w-4 h-4" /> Sign out
             </button>

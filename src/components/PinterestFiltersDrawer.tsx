@@ -70,26 +70,26 @@ export const PinterestFiltersDrawer: React.FC<Props> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md">
-      <div className="relative w-full max-w-xl max-h-[94dvh] overflow-y-auto bg-[#12141a] border border-white/15 rounded-3xl p-5 sm:p-7 shadow-2xl text-zinc-100">
+      <div className="relative w-full max-w-xl max-h-[94dvh] overflow-y-auto bg-[#f4f2ee] border border-black/10 rounded-3xl p-5 sm:p-7 shadow-2xl text-zinc-800">
         {/* Header */}
-        <div className="flex items-center justify-between pb-4 border-b border-white/10">
+        <div className="flex items-center justify-between pb-4 border-b border-black/5">
           <div className="flex items-center gap-2">
-            <SlidersHorizontal className="w-5 h-5 text-rose-400" />
-            <h3 className="text-xl font-serif-editorial text-white">
+            <SlidersHorizontal className="w-5 h-5 text-[#8a6038]" />
+            <h3 className="text-xl font-serif-editorial text-zinc-900">
               Pinterest Discovery Filters
             </h3>
           </div>
           <div className="flex items-center gap-2">
             <button
               onClick={handleReset}
-              className="text-xs text-zinc-400 hover:text-white flex items-center gap-1 px-2.5 py-1 rounded-lg hover:bg-white/5 transition font-mono"
+              className="text-xs text-zinc-500 hover:text-zinc-900 flex items-center gap-1 px-2.5 py-1 rounded-lg hover:bg-white transition font-mono"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               Reset All
             </button>
             <button
               onClick={onClose}
-              className="text-zinc-400 hover:text-white p-1.5 rounded-lg hover:bg-white/5 transition"
+              className="text-zinc-500 hover:text-zinc-900 p-1.5 rounded-lg hover:bg-white transition"
             >
               <X className="w-5 h-5" />
             </button>
@@ -100,7 +100,7 @@ export const PinterestFiltersDrawer: React.FC<Props> = ({
         <div className="py-4 space-y-5 text-xs">
           {/* 1. Category */}
           <div>
-            <label className="text-[11px] font-mono uppercase tracking-wider text-zinc-400 block mb-2">
+            <label className="text-[11px] font-mono uppercase tracking-wider text-zinc-500 block mb-2">
               Garment Category
             </label>
             <div className="grid grid-cols-3 gap-2">
@@ -118,8 +118,8 @@ export const PinterestFiltersDrawer: React.FC<Props> = ({
                   onClick={() => handleUpdate('category', c.id)}
                   className={`py-2 px-3 rounded-xl font-medium transition border text-center ${
                     filters.category === c.id
-                      ? 'bg-rose-500/20 text-rose-300 border-rose-500 font-semibold'
-                      : 'bg-zinc-900 border-white/5 text-zinc-400 hover:text-white'
+                      ? 'bg-[#b8895c]/20 text-[#8a6038] border-[#b8895c] font-semibold'
+                      : 'bg-white border-black/5 text-zinc-500 hover:text-zinc-900'
                   }`}
                 >
                   {c.label}
@@ -131,10 +131,10 @@ export const PinterestFiltersDrawer: React.FC<Props> = ({
           {/* 2. Price Ceiling */}
           <div>
             <div className="flex justify-between items-center mb-1.5">
-              <label className="text-[11px] font-mono uppercase tracking-wider text-zinc-400">
+              <label className="text-[11px] font-mono uppercase tracking-wider text-zinc-500">
                 Max Price ($ USD)
               </label>
-              <span className="font-bold text-rose-300 font-mono text-sm">
+              <span className="font-bold text-[#8a6038] font-mono text-sm">
                 Up to ${filters.maxPrice}
               </span>
             </div>
@@ -145,7 +145,7 @@ export const PinterestFiltersDrawer: React.FC<Props> = ({
               step="25"
               value={filters.maxPrice}
               onChange={(e) => handleUpdate('maxPrice', Number(e.target.value))}
-              className="w-full accent-rose-500 cursor-pointer"
+              className="w-full accent-[#b8895c] cursor-pointer"
             />
             <div className="flex justify-between text-[10px] text-zinc-500 font-mono mt-1">
               <span>$100</span>
@@ -157,10 +157,10 @@ export const PinterestFiltersDrawer: React.FC<Props> = ({
           {/* 3. Distance Radius */}
           <div>
             <div className="flex justify-between items-center mb-1.5">
-              <label className="text-[11px] font-mono uppercase tracking-wider text-zinc-400">
+              <label className="text-[11px] font-mono uppercase tracking-wider text-zinc-500">
                 Boutique Geofence Radius
               </label>
-              <span className="font-bold text-rose-300 font-mono text-sm">
+              <span className="font-bold text-[#8a6038] font-mono text-sm">
                 Within {filters.maxDistance} miles
               </span>
             </div>
@@ -171,13 +171,13 @@ export const PinterestFiltersDrawer: React.FC<Props> = ({
               step="1"
               value={filters.maxDistance}
               onChange={(e) => handleUpdate('maxDistance', Number(e.target.value))}
-              className="w-full accent-rose-500 cursor-pointer"
+              className="w-full accent-[#b8895c] cursor-pointer"
             />
           </div>
 
           {/* 4. Condition */}
           <div>
-            <label className="text-[11px] font-mono uppercase tracking-wider text-zinc-400 block mb-2">
+            <label className="text-[11px] font-mono uppercase tracking-wider text-zinc-500 block mb-2">
               Curation Condition
             </label>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -193,8 +193,8 @@ export const PinterestFiltersDrawer: React.FC<Props> = ({
                   onClick={() => handleUpdate('condition', cond.id)}
                   className={`py-2 px-2.5 rounded-xl font-medium transition border text-center truncate ${
                     filters.condition === cond.id
-                      ? 'bg-rose-500/20 text-rose-300 border-rose-500 font-semibold'
-                      : 'bg-zinc-900 border-white/5 text-zinc-400 hover:text-white'
+                      ? 'bg-[#b8895c]/20 text-[#8a6038] border-[#b8895c] font-semibold'
+                      : 'bg-white border-black/5 text-zinc-500 hover:text-zinc-900'
                   }`}
                 >
                   {cond.label}
@@ -205,7 +205,7 @@ export const PinterestFiltersDrawer: React.FC<Props> = ({
 
           {/* 5. Silhouette / Fit Type */}
           <div>
-            <label className="text-[11px] font-mono uppercase tracking-wider text-zinc-400 block mb-2">
+            <label className="text-[11px] font-mono uppercase tracking-wider text-zinc-500 block mb-2">
               Fit Silhouette
             </label>
             <div className="grid grid-cols-4 gap-2">
@@ -221,8 +221,8 @@ export const PinterestFiltersDrawer: React.FC<Props> = ({
                   onClick={() => handleUpdate('fitType', f.id)}
                   className={`py-2 px-2.5 rounded-xl font-medium transition border text-center truncate ${
                     filters.fitType === f.id
-                      ? 'bg-rose-500/20 text-rose-300 border-rose-500 font-semibold'
-                      : 'bg-zinc-900 border-white/5 text-zinc-400 hover:text-white'
+                      ? 'bg-[#b8895c]/20 text-[#8a6038] border-[#b8895c] font-semibold'
+                      : 'bg-white border-black/5 text-zinc-500 hover:text-zinc-900'
                   }`}
                 >
                   {f.label}
@@ -233,13 +233,13 @@ export const PinterestFiltersDrawer: React.FC<Props> = ({
 
           {/* 6. Specific Boutique */}
           <div>
-            <label className="text-[11px] font-mono uppercase tracking-wider text-zinc-400 block mb-2">
+            <label className="text-[11px] font-mono uppercase tracking-wider text-zinc-500 block mb-2">
               Curator Atelier
             </label>
             <select
               value={filters.selectedBoutique}
               onChange={(e) => handleUpdate('selectedBoutique', e.target.value)}
-              className="w-full bg-black/60 border border-white/10 rounded-xl px-3 py-2 text-xs text-white"
+              className="w-full bg-zinc-100 border border-black/5 rounded-xl px-3 py-2 text-xs text-zinc-900"
             >
               <option value="all">All NYC Boutiques & Consignments</option>
               <option value="seller_atelier_soho">Atelier Soho (SoHo, Manhattan)</option>
@@ -252,11 +252,11 @@ export const PinterestFiltersDrawer: React.FC<Props> = ({
           {/* 7. Zero-Miss Fit Check Toggle */}
           <div className="p-3.5 bg-emerald-950/20 border border-emerald-500/30 rounded-2xl flex items-center justify-between">
             <div className="space-y-0.5 pr-2">
-              <span className="text-emerald-300 font-semibold flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-emerald-400" />
+              <span className="text-emerald-700 font-semibold flex items-center gap-1.5">
+                <ShieldCheck className="w-4 h-4 text-emerald-600" />
                 Zero-Miss Exact Fit Enforcement
               </span>
-              <p className="text-[11px] text-zinc-400">
+              <p className="text-[11px] text-zinc-500">
                 Hide any garment that does not fit your exact {userChest}" bust and {userWaist}" waist.
               </p>
             </div>
@@ -277,14 +277,14 @@ export const PinterestFiltersDrawer: React.FC<Props> = ({
         </div>
 
         {/* Footer Results Bar */}
-        <div className="pt-4 border-t border-white/10 flex items-center justify-between">
+        <div className="pt-4 border-t border-black/5 flex items-center justify-between">
           <div className="text-xs">
-            <span className="font-bold text-white">{totalMatches} Pins Matched</span>
+            <span className="font-bold text-zinc-900">{totalMatches} Pins Matched</span>
             <span className="text-zinc-500 ml-1.5 font-mono">({filteredOutCount} hidden)</span>
           </div>
           <button
             onClick={onClose}
-            className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-amber-500 text-white font-semibold text-xs tracking-wide shadow-lg shadow-rose-500/20 hover:opacity-95 transition"
+            className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#b8895c] to-amber-500 text-white font-semibold text-xs tracking-wide shadow-lg shadow-[#b8895c]/20 hover:opacity-95 transition"
           >
             Show {totalMatches} Results
           </button>

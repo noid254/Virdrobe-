@@ -50,11 +50,11 @@ export const PinDetailModal: React.FC<Props> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-5 bg-black/90 backdrop-blur-xl">
-      <div className="relative w-full max-w-4xl max-h-[96dvh] overflow-y-auto bg-[#101217] border border-white/15 rounded-3xl p-4 sm:p-7 shadow-2xl text-zinc-100">
+      <div className="relative w-full max-w-4xl max-h-[96dvh] overflow-y-auto bg-[#101217] border border-black/10 rounded-3xl p-4 sm:p-7 shadow-2xl text-zinc-800">
         {/* Top Dismiss Button */}
         <button
           onClick={onClose}
-          className="absolute top-5 right-5 text-zinc-400 hover:text-white p-2 rounded-xl hover:bg-white/10 transition z-20"
+          className="absolute top-5 right-5 text-zinc-500 hover:text-zinc-900 p-2 rounded-xl hover:bg-zinc-100 transition z-20"
         >
           ✕
         </button>
@@ -62,7 +62,7 @@ export const PinDetailModal: React.FC<Props> = ({
         {/* Modal Grid: Left Image, Right Details */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
           {/* Left Column: Full Editorial Cover Image */}
-          <div className="md:col-span-6 relative aspect-[3/4.2] w-full rounded-2xl overflow-hidden bg-black border border-white/15 shadow-2xl">
+          <div className="md:col-span-6 relative aspect-[3/4.2] w-full rounded-2xl overflow-hidden bg-black border border-black/10 shadow-2xl">
             <img
               src={cover.coverImageUrl}
               alt={cover.headline}
@@ -91,49 +91,49 @@ export const PinDetailModal: React.FC<Props> = ({
             {/* Header info */}
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono uppercase bg-rose-500/20 text-rose-300 border border-rose-500/30 font-semibold">
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono uppercase bg-[#b8895c]/20 text-[#8a6038] border border-[#b8895c]/30 font-semibold">
                   {garment.condition.replace(/_/g, ' ')}
                 </span>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono text-zinc-300 bg-black/60 border border-white/10 flex items-center gap-1">
-                  <MapPin className="w-3 h-3 text-rose-400" />
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono text-zinc-700 bg-zinc-100 border border-black/5 flex items-center gap-1">
+                  <MapPin className="w-3 h-3 text-[#8a6038]" />
                   {garment.sellerLocation.distanceMiles} mi • {garment.sellerLocation.city}
                 </span>
               </div>
 
-              <h2 className="text-2xl sm:text-3xl font-serif-editorial text-white font-bold leading-tight">
+              <h2 className="text-2xl sm:text-3xl font-serif-editorial text-zinc-900 font-bold leading-tight">
                 {cover.headline}
               </h2>
-              <p className="text-xs text-zinc-400 mt-1 font-mono">
-                <strong className="text-white">{garment.brand}</strong> — {garment.title}
+              <p className="text-xs text-zinc-500 mt-1 font-mono">
+                <strong className="text-zinc-900">{garment.brand}</strong> — {garment.title}
               </p>
             </div>
 
             {/* Pricing Card */}
-            <div className="p-4 bg-zinc-900/70 border border-white/10 rounded-2xl flex items-center justify-between">
+            <div className="p-4 bg-white/70 border border-black/5 rounded-2xl flex items-center justify-between">
               <div>
-                <span className="text-[10px] font-mono text-zinc-400 uppercase tracking-widest block">
+                <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest block">
                   Exact Fit Guaranteed
                 </span>
                 <div className="flex items-baseline gap-2">
-                  <span className="text-2xl font-black font-serif-editorial text-white">
+                  <span className="text-2xl font-black font-serif-editorial text-zinc-900">
                     ${garment.price}
                   </span>
                   {garment.originalRetailPrice > garment.price && (
-                    <span className="text-xs text-zinc-400 line-through">
+                    <span className="text-xs text-zinc-500 line-through">
                       ${garment.originalRetailPrice}
                     </span>
                   )}
-                  <span className="text-[11px] font-semibold text-emerald-400 font-mono">
+                  <span className="text-[11px] font-semibold text-emerald-600 font-mono">
                     {Math.round((1 - garment.price / garment.originalRetailPrice) * 100)}% Off
                   </span>
                 </div>
               </div>
 
               <div className="text-right text-xs">
-                <span className="text-[10px] font-mono text-zinc-400 uppercase tracking-widest block">
+                <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest block">
                   Label Size
                 </span>
-                <span className="text-sm font-bold text-white font-mono">
+                <span className="text-sm font-bold text-zinc-900 font-mono">
                   {garment.measurements.labelSize}
                 </span>
               </div>
@@ -141,30 +141,30 @@ export const PinDetailModal: React.FC<Props> = ({
 
             {/* Exact Anatomical Fit Breakdown */}
             <div className="p-4 bg-emerald-950/20 border border-emerald-500/30 rounded-2xl space-y-2 text-xs">
-              <div className="flex items-center justify-between font-semibold text-emerald-300">
+              <div className="flex items-center justify-between font-semibold text-emerald-700">
                 <span className="flex items-center gap-1.5">
-                  <ShieldCheck className="w-4 h-4 text-emerald-400" />
+                  <ShieldCheck className="w-4 h-4 text-emerald-600" />
                   Zero-Miss Fit Scan Verified
                 </span>
                 <span>Matches Claire's Proportions</span>
               </div>
-              <p className="text-[11px] text-zinc-300 leading-relaxed">
+              <p className="text-[11px] text-zinc-700 leading-relaxed">
                 Garment measurements ({garment.measurements.chestMin}"-{garment.measurements.chestMax}" chest, {garment.measurements.waistMin}"-{garment.measurements.waistMax}" waist) align with your active 35" bust and 27" waist.
               </p>
             </div>
 
             {/* Editorial Copy & Styling Advice */}
             <div className="space-y-2 text-xs">
-              <h4 className="font-mono text-[10px] uppercase tracking-wider text-zinc-400">
+              <h4 className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
                 Editorial Styling Curation
               </h4>
-              <p className="text-zinc-300 leading-relaxed bg-black/40 p-3 rounded-xl border border-white/5">
+              <p className="text-zinc-700 leading-relaxed bg-zinc-100 p-3 rounded-xl border border-black/5">
                 {cover.editorialCopy}
               </p>
-              <div className="p-3 bg-zinc-900/60 rounded-xl border border-white/5 flex items-start gap-2">
-                <Sparkles className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-                <p className="text-[11px] text-zinc-300">
-                  <strong className="text-amber-300 font-semibold">Closet Match:</strong> {cover.stylingTip}
+              <div className="p-3 bg-white/60 rounded-xl border border-black/5 flex items-start gap-2">
+                <Sparkles className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                <p className="text-[11px] text-zinc-700">
+                  <strong className="text-amber-700 font-semibold">Closet Match:</strong> {cover.stylingTip}
                 </p>
               </div>
             </div>
@@ -179,7 +179,7 @@ export const PinDetailModal: React.FC<Props> = ({
                 className={`flex-1 py-3 px-5 rounded-2xl font-semibold text-xs tracking-wider uppercase transition shadow-xl flex items-center justify-center gap-2 ${
                   isTriedOn
                     ? 'bg-emerald-600 text-white'
-                    : 'bg-rose-600 hover:bg-rose-500 text-white'
+                    : 'bg-[#b8895c] hover:bg-[#b8895c] text-white'
                 }`}
               >
                 <Sparkles className="w-4 h-4" />
@@ -189,7 +189,7 @@ export const PinDetailModal: React.FC<Props> = ({
               {onBuy && garment.inStock !== false && (
                 <button
                   onClick={() => onBuy(cover)}
-                  className="py-3 px-5 rounded-2xl bg-gradient-to-r from-amber-500 to-rose-500 text-white font-semibold text-xs tracking-wider uppercase shadow-xl flex items-center justify-center gap-2"
+                  className="py-3 px-5 rounded-2xl bg-gradient-to-r from-amber-500 to-[#b8895c] text-white font-semibold text-xs tracking-wider uppercase shadow-xl flex items-center justify-center gap-2"
                 >
                   <span>Buy · ${garment.price}</span>
                 </button>
@@ -197,9 +197,9 @@ export const PinDetailModal: React.FC<Props> = ({
 
               <button
                 onClick={handleCopyLink}
-                className="py-3 px-4 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs font-semibold uppercase tracking-wider transition flex items-center justify-center gap-1.5"
+                className="py-3 px-4 rounded-2xl bg-zinc-100 hover:bg-white/20 border border-black/10 text-zinc-900 text-xs font-semibold uppercase tracking-wider transition flex items-center justify-center gap-1.5"
               >
-                <Copy className="w-4 h-4 text-amber-400" />
+                <Copy className="w-4 h-4 text-amber-600" />
                 <span>Share link</span>
               </button>
 
@@ -208,7 +208,7 @@ export const PinDetailModal: React.FC<Props> = ({
                   onShareAffiliate(cover);
                   onClose();
                 }}
-                className="p-3 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-white/15 text-amber-300 transition flex items-center justify-center"
+                className="p-3 rounded-2xl bg-white hover:bg-zinc-100 border border-black/10 text-amber-700 transition flex items-center justify-center"
                 title="Share this look"
               >
                 <Share2 className="w-4 h-4" />

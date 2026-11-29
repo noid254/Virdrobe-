@@ -5,7 +5,7 @@ import { Avatar } from './UserMenu';
 import { ArrowLeft, CheckCircle2, Loader2, Lock } from 'lucide-react';
 
 const inputCls =
-  'w-full bg-black/60 border border-white/15 rounded-xl px-3.5 py-3 text-base sm:text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-rose-400';
+  'w-full bg-white border border-black/10 rounded-xl px-3.5 py-3 text-base sm:text-sm text-zinc-900 placeholder:text-zinc-600 focus:outline-none focus:border-[#b8895c]';
 
 const Field: React.FC<{
   label: string;
@@ -19,7 +19,7 @@ const Field: React.FC<{
   maxLength?: number;
 }> = ({ label, value, onChange, placeholder, hint, textarea, type = 'text', inputMode, maxLength }) => (
   <label className="block">
-    <span className="block text-[11px] font-mono uppercase tracking-wider text-zinc-400 mb-1.5">{label}</span>
+    <span className="block text-[11px] font-mono uppercase tracking-wider text-zinc-500 mb-1.5">{label}</span>
     {textarea ? (
       <textarea rows={3} className={inputCls} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} maxLength={maxLength} />
     ) : (
@@ -30,9 +30,9 @@ const Field: React.FC<{
 );
 
 const Section: React.FC<{ title: string; sub?: string; children: React.ReactNode }> = ({ title, sub, children }) => (
-  <section className="bg-zinc-950 border border-white/10 rounded-2xl p-4 sm:p-5">
-    <h2 className="text-base font-serif-editorial text-white">{title}</h2>
-    {sub && <p className="text-xs text-zinc-400 mt-0.5 mb-3">{sub}</p>}
+  <section className="bg-[#f4f2ee] border border-black/5 rounded-2xl p-4 sm:p-5">
+    <h2 className="text-base font-serif-editorial text-zinc-900">{title}</h2>
+    {sub && <p className="text-xs text-zinc-500 mt-0.5 mb-3">{sub}</p>}
     <div className="grid sm:grid-cols-2 gap-3 mt-3">{children}</div>
   </section>
 );
@@ -77,7 +77,7 @@ export const ProfileEditor: React.FC<{ user: AccountUser }> = ({ user }) => {
   return (
     <form onSubmit={save} className="max-w-3xl mx-auto px-3 sm:px-4 py-4 sm:py-8 space-y-4 pb-28">
       <div className="flex items-center justify-between">
-        <a href={`#/u/${user.handle}`} className="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-white">
+        <a href={`#/u/${user.handle}`} className="inline-flex items-center gap-1.5 text-xs text-zinc-500 hover:text-zinc-900">
           <ArrowLeft className="w-3.5 h-3.5" /> View public profile
         </a>
         <span className="text-[11px] text-zinc-500 flex items-center gap-1"><Lock className="w-3 h-3" /> {user.email}</span>
@@ -86,8 +86,8 @@ export const ProfileEditor: React.FC<{ user: AccountUser }> = ({ user }) => {
       <div className="flex items-center gap-3">
         <Avatar src={p.avatarUrl} name={p.displayName} className="w-16 h-16 text-xl" />
         <div>
-          <h1 className="text-2xl font-serif-editorial text-white">Edit profile</h1>
-          <p className="text-xs text-zinc-400">What others see on your public page.</p>
+          <h1 className="text-2xl font-serif-editorial text-zinc-900">Edit profile</h1>
+          <p className="text-xs text-zinc-500">What others see on your public page.</p>
         </div>
       </div>
 
@@ -110,12 +110,12 @@ export const ProfileEditor: React.FC<{ user: AccountUser }> = ({ user }) => {
           <div className="bg-purple-500/10 border border-purple-500/30 rounded-2xl p-4">
             <div className="flex items-center justify-between text-sm text-purple-100 mb-2">
               <span className="font-semibold">Shop profile {filled === SELLER_KEYS.length ? 'complete' : `${filled}/${SELLER_KEYS.length} filled`}</span>
-              {filled === SELLER_KEYS.length && <CheckCircle2 className="w-4 h-4 text-emerald-400" />}
+              {filled === SELLER_KEYS.length && <CheckCircle2 className="w-4 h-4 text-emerald-600" />}
             </div>
             <div className="h-1.5 bg-black/40 rounded-full overflow-hidden">
               <div className="h-full bg-purple-400" style={{ width: `${(filled / SELLER_KEYS.length) * 100}%` }} />
             </div>
-            {missing.length > 0 && <p className="text-[11px] text-purple-200/80 mt-2">Still missing: {missing.join(', ')}</p>}
+            {missing.length > 0 && <p className="text-[11px] text-purple-700/80 mt-2">Still missing: {missing.join(', ')}</p>}
           </div>
 
           <Section title="Shop details" sub="Shown on your public shop page.">
@@ -152,7 +152,7 @@ export const ProfileEditor: React.FC<{ user: AccountUser }> = ({ user }) => {
       {user.affiliate && (
         <Section title="Reseller payouts" sub="Private. Only you and Virdrobe can see this.">
           <label className="block">
-            <span className="block text-[11px] font-mono uppercase tracking-wider text-zinc-400 mb-1.5">Payout method</span>
+            <span className="block text-[11px] font-mono uppercase tracking-wider text-zinc-500 mb-1.5">Payout method</span>
             <select className={inputCls} value={payoutMethod} onChange={(e) => setPayoutMethod(e.target.value)}>
               <option value="mpesa">M-Pesa</option>
               <option value="bank">Bank transfer</option>
@@ -163,10 +163,10 @@ export const ProfileEditor: React.FC<{ user: AccountUser }> = ({ user }) => {
         </Section>
       )}
 
-      <div className="fixed bottom-14 sm:bottom-0 inset-x-0 z-30 bg-[#0c0d10]/95 backdrop-blur border-t border-white/10 px-3 py-3">
+      <div className="fixed bottom-14 sm:bottom-0 inset-x-0 z-30 bg-[#f4f2ee]/95 backdrop-blur border-t border-black/5 px-3 py-3">
         <div className="max-w-3xl mx-auto flex items-center gap-3">
-          <p role="status" className={`flex-1 text-xs ${msg ? (msg.ok ? 'text-emerald-300' : 'text-rose-300') : 'text-transparent'}`}>{msg?.text || '.'}</p>
-          <button disabled={busy} className="px-6 py-3 rounded-xl bg-gradient-to-r from-rose-500 to-amber-500 text-white font-semibold text-sm disabled:opacity-60 flex items-center gap-2">
+          <p role="status" className={`flex-1 text-xs ${msg ? (msg.ok ? 'text-emerald-700' : 'text-[#8a6038]') : 'text-transparent'}`}>{msg?.text || '.'}</p>
+          <button disabled={busy} className="px-6 py-3 rounded-xl bg-gradient-to-r from-[#b8895c] to-amber-500 text-white font-semibold text-sm disabled:opacity-60 flex items-center gap-2">
             {busy && <Loader2 className="w-4 h-4 animate-spin" />} Save
           </button>
         </div>

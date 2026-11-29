@@ -80,7 +80,7 @@ export const QRCodeBadge: React.FC<QRCodeProps> = ({
 
   return (
     <div
-      className={`relative inline-flex flex-col items-center bg-black/85 backdrop-blur-md p-1.5 rounded-lg border border-white/20 shadow-2xl ${className}`}
+      className={`relative inline-flex flex-col items-center bg-black/85 backdrop-blur-md p-1.5 rounded-lg border border-black/10 shadow-2xl ${className}`}
       title={`Scan to shop or affiliate share: ${data}`}
     >
       <div className="relative overflow-hidden rounded bg-white p-1">
@@ -108,12 +108,12 @@ export const QRCodeBadge: React.FC<QRCodeProps> = ({
 
         {/* Dynamic laser scanline effect when active */}
         {showScanEffect && (
-          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-rose-500/30 to-transparent animate-pulse pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#b8895c]/30 to-transparent animate-pulse pointer-events-none" />
         )}
       </div>
 
       {label && (
-        <span className="mt-1 text-[9px] font-mono tracking-wider uppercase text-zinc-300 font-bold text-center leading-none">
+        <span className="mt-1 text-[9px] font-mono tracking-wider uppercase text-zinc-700 font-bold text-center leading-none">
           {label}
         </span>
       )}

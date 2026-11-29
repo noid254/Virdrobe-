@@ -162,35 +162,35 @@ export const VirtualTryOnModal: React.FC<Props> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/90 backdrop-blur-lg">
-      <div className="relative w-full max-w-4xl max-h-[96dvh] overflow-y-auto bg-[#0d0e12] border border-white/15 rounded-3xl p-4 sm:p-7 shadow-2xl text-zinc-100">
+      <div className="relative w-full max-w-4xl max-h-[96dvh] overflow-y-auto bg-[#0d0e12] border border-black/10 rounded-3xl p-4 sm:p-7 shadow-2xl text-zinc-800">
         {/* Header */}
-        <div className="flex items-start justify-between border-b border-white/10 pb-4">
+        <div className="flex items-start justify-between border-b border-black/5 pb-4">
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-500/20 border border-rose-500/40 text-rose-300 text-xs font-semibold">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#b8895c]/20 border border-[#b8895c]/40 text-[#8a6038] text-xs font-semibold">
                 <Sparkles className="w-3.5 h-3.5" />
                 Digital Twin Try-On Render
               </span>
 
               {tokenDeducted && (
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-mono">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-700 text-xs font-mono">
                   <Coins className="w-3.5 h-3.5" />
                   -1 Boutique Token Deducted
                 </span>
               )}
             </div>
 
-            <h2 className="text-2xl font-serif-editorial text-white tracking-tight">
+            <h2 className="text-2xl font-serif-editorial text-zinc-900 tracking-tight">
               {userProfile.name} in {garment.brand}
             </h2>
-            <p className="text-xs text-zinc-400">
+            <p className="text-xs text-zinc-500">
               Anatomically calibrated to your 35" chest, 27" waist, and 37" hips.
             </p>
           </div>
 
           <button
             onClick={onClose}
-            className="text-zinc-400 hover:text-white p-2 rounded-xl hover:bg-white/5 transition"
+            className="text-zinc-500 hover:text-zinc-900 p-2 rounded-xl hover:bg-white transition"
           >
             ✕
           </button>
@@ -199,14 +199,14 @@ export const VirtualTryOnModal: React.FC<Props> = ({
         {/* Content Body: Split Left = Editorial Cover Composite, Right = Specs & Creator Affiliate Loop */}
         <div className="mt-5 grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
           {/* Left: Magazine Cover Rendering */}
-          <div className="md:col-span-6 relative aspect-[3/4.2] w-full rounded-2xl overflow-hidden bg-black border border-white/20 shadow-2xl group">
+          <div className="md:col-span-6 relative aspect-[3/4.2] w-full rounded-2xl overflow-hidden bg-black border border-black/10 shadow-2xl group">
             {generating ? (
-              <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-zinc-950">
-                <div className="w-12 h-12 rounded-full border-2 border-rose-500 border-t-transparent animate-spin mb-4" />
-                <p className="font-serif-editorial text-lg text-white">
+              <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-[#f4f2ee]">
+                <div className="w-12 h-12 rounded-full border-2 border-[#b8895c] border-t-transparent animate-spin mb-4" />
+                <p className="font-serif-editorial text-lg text-zinc-900">
                   Synthesizing Virtual Try-On
                 </p>
-                <p className="text-xs text-zinc-400 mt-1 max-w-xs font-sans">
+                <p className="text-xs text-zinc-500 mt-1 max-w-xs font-sans">
                   Gemini multimodal draping engine is mapping fabric tension and folds to {userProfile.name}’s 3D silhouette...
                 </p>
               </div>
@@ -223,7 +223,7 @@ export const VirtualTryOnModal: React.FC<Props> = ({
 
                 {/* Subtle Top Masthead Header */}
                 <div className="absolute top-0 inset-x-0 p-3 text-center z-10 pointer-events-none">
-                  <h3 className="font-masthead text-lg text-white font-black tracking-[0.2em] uppercase drop-shadow">
+                  <h3 className="font-masthead text-lg text-zinc-900 font-black tracking-[0.2em] uppercase drop-shadow">
                     {userProfile.name.toUpperCase()}
                   </h3>
                 </div>
@@ -246,13 +246,13 @@ export const VirtualTryOnModal: React.FC<Props> = ({
           {/* Right: Anatomical Fit Verification & Creator Monetization Loop */}
           <div className="md:col-span-6 space-y-4">
             {/* Anatomical Fit Breakdown */}
-            <div className="bg-zinc-900/60 border border-white/10 rounded-2xl p-4">
+            <div className="bg-white/60 border border-black/5 rounded-2xl p-4">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-mono uppercase tracking-wider text-zinc-300 flex items-center gap-1.5">
-                  <ShieldCheck className="w-4 h-4 text-emerald-400" />
+                <span className="text-xs font-mono uppercase tracking-wider text-zinc-700 flex items-center gap-1.5">
+                  <ShieldCheck className="w-4 h-4 text-emerald-600" />
                   Exact Fit Verification
                 </span>
-                <span className="text-xs font-bold text-emerald-400 bg-emerald-950/60 px-2 py-0.5 rounded-full border border-emerald-800/40">
+                <span className="text-xs font-bold text-emerald-600 bg-emerald-950/60 px-2 py-0.5 rounded-full border border-emerald-800/40">
                   100% Anatomical Match
                 </span>
               </div>
@@ -260,8 +260,8 @@ export const VirtualTryOnModal: React.FC<Props> = ({
               <div className="space-y-2 text-xs">
                 <div>
                   <div className="flex justify-between text-[11px] mb-1">
-                    <span className="text-zinc-400">Chest / Bust Dimension:</span>
-                    <span className="text-white font-medium">
+                    <span className="text-zinc-500">Chest / Bust Dimension:</span>
+                    <span className="text-zinc-900 font-medium">
                       User {userProfile.chestInches}" in {garment.measurements.chestMin}"-{garment.measurements.chestMax}" range
                     </span>
                   </div>
@@ -272,8 +272,8 @@ export const VirtualTryOnModal: React.FC<Props> = ({
 
                 <div>
                   <div className="flex justify-between text-[11px] mb-1">
-                    <span className="text-zinc-400">Waist Proportion:</span>
-                    <span className="text-white font-medium">
+                    <span className="text-zinc-500">Waist Proportion:</span>
+                    <span className="text-zinc-900 font-medium">
                       User {userProfile.waistInches}" in {garment.measurements.waistMin}"-{garment.measurements.waistMax}" range
                     </span>
                   </div>
@@ -284,8 +284,8 @@ export const VirtualTryOnModal: React.FC<Props> = ({
 
                 <div>
                   <div className="flex justify-between text-[11px] mb-1">
-                    <span className="text-zinc-400">Hips & Inseam:</span>
-                    <span className="text-white font-medium">
+                    <span className="text-zinc-500">Hips & Inseam:</span>
+                    <span className="text-zinc-900 font-medium">
                       User {userProfile.hipsInches}" in {garment.measurements.hipsMin}"-{garment.measurements.hipsMax}" range
                     </span>
                   </div>
@@ -296,8 +296,8 @@ export const VirtualTryOnModal: React.FC<Props> = ({
               </div>
 
               {stylistCommentary && (
-                <p className="text-[11px] text-zinc-300 bg-black/30 p-2.5 rounded-xl border border-white/5 mt-3 leading-relaxed">
-                  <strong className="text-rose-300 font-mono text-[10px] uppercase block">
+                <p className="text-[11px] text-zinc-700 bg-black/30 p-2.5 rounded-xl border border-black/5 mt-3 leading-relaxed">
+                  <strong className="text-[#8a6038] font-mono text-[10px] uppercase block">
                     Tailoring Note:
                   </strong>
                   {stylistCommentary}
@@ -308,27 +308,27 @@ export const VirtualTryOnModal: React.FC<Props> = ({
             {/* Reseller commission box */}
             <div className="bg-gradient-to-br from-amber-950/30 to-black/80 border border-amber-500/30 rounded-2xl p-4">
               <div className="flex items-center gap-2 mb-2">
-                <Tag className="w-4 h-4 text-amber-400" />
-                <h4 className="text-xs font-mono uppercase tracking-wider text-amber-300 font-bold">
+                <Tag className="w-4 h-4 text-amber-600" />
+                <h4 className="text-xs font-mono uppercase tracking-wider text-amber-700 font-bold">
                   {isAffiliate ? 'Reseller commission' : 'Earn when you share'}
                 </h4>
               </div>
 
               {isAffiliate ? (
                 <>
-                  <p className="text-xs text-zinc-300 leading-relaxed">
+                  <p className="text-xs text-zinc-700 leading-relaxed">
                     When you publish this try-on, you get a link. If someone buys through it, the seller pays you:
                   </p>
-                  <div className="mt-2.5 flex items-center justify-between p-2.5 bg-black/50 rounded-xl border border-white/10">
-                    <span className="text-xs text-zinc-300">Item price: ${garment.price}</span>
-                    <span className="text-sm font-bold text-amber-300 font-mono">
+                  <div className="mt-2.5 flex items-center justify-between p-2.5 bg-black/50 rounded-xl border border-black/5">
+                    <span className="text-xs text-zinc-700">Item price: ${garment.price}</span>
+                    <span className="text-sm font-bold text-amber-700 font-mono">
                       +${(garment.price * rate).toFixed(2)} ({Math.round(rate * 1000) / 10}%)
                     </span>
                   </div>
                 </>
               ) : (
                 <>
-                  <p className="text-xs text-zinc-300 leading-relaxed">
+                  <p className="text-xs text-zinc-700 leading-relaxed">
                     You can share this try-on, but you only earn commission ({Math.round(rate * 1000) / 10}% on this item) if you are registered as a reseller.
                   </p>
                   <button
@@ -344,33 +344,33 @@ export const VirtualTryOnModal: React.FC<Props> = ({
 
             {/* Styling Notes Input for Publishing */}
             <div className="space-y-2">
-              <label className="text-xs font-mono uppercase tracking-wider text-zinc-300 block">
+              <label className="text-xs font-mono uppercase tracking-wider text-zinc-700 block">
                 Your Editorial Styling Quote
               </label>
               <input
                 type="text"
                 value={userStylingHeadline}
                 onChange={(e) => setUserStylingHeadline(e.target.value)}
-                className="w-full bg-black/60 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-rose-400"
+                className="w-full bg-white border border-black/5 rounded-xl px-3 py-2 text-xs text-zinc-900 focus:outline-none focus:border-[#b8895c]"
                 placeholder="Editorial Cover Title"
               />
               <textarea
                 rows={2}
                 value={userStylingNote}
                 onChange={(e) => setUserStylingNote(e.target.value)}
-                className="w-full bg-black/60 border border-white/10 rounded-xl px-3 py-2 text-xs text-zinc-300 focus:outline-none focus:border-rose-400"
+                className="w-full bg-white border border-black/5 rounded-xl px-3 py-2 text-xs text-zinc-700 focus:outline-none focus:border-[#b8895c]"
                 placeholder="Styling advice for the community..."
               />
             </div>
 
             {publishError && (
-              <p role="alert" className="text-xs text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded-xl px-3 py-2">
+              <p role="alert" className="text-xs text-[#8a6038] bg-[#b8895c]/10 border border-[#b8895c]/30 rounded-xl px-3 py-2">
                 {publishError}
               </p>
             )}
             {shareLink && (
               <div className="flex items-center gap-2 bg-black/50 border border-emerald-500/30 rounded-xl p-2.5">
-                <input readOnly value={shareLink} onFocus={(e) => e.currentTarget.select()} className="flex-1 min-w-0 bg-transparent text-xs text-emerald-200 font-mono outline-none" />
+                <input readOnly value={shareLink} onFocus={(e) => e.currentTarget.select()} className="flex-1 min-w-0 bg-transparent text-xs text-emerald-700 font-mono outline-none" />
                 <button
                   type="button"
                   onClick={() => navigator.clipboard?.writeText(shareLink)}
@@ -390,7 +390,7 @@ export const VirtualTryOnModal: React.FC<Props> = ({
                 className={`flex-1 py-3 px-4 rounded-xl text-xs font-semibold tracking-wider uppercase transition flex items-center justify-center gap-2 ${
                   published
                     ? 'bg-emerald-600 text-white cursor-default'
-                    : 'bg-gradient-to-r from-rose-500 to-amber-500 hover:opacity-95 text-white shadow-lg shadow-rose-500/20'
+                    : 'bg-gradient-to-r from-[#b8895c] to-amber-500 hover:opacity-95 text-white shadow-lg shadow-[#b8895c]/20'
                 }`}
               >
                 {published ? (
@@ -409,10 +409,10 @@ export const VirtualTryOnModal: React.FC<Props> = ({
               {/* Download Image with Affiliate QR */}
               <button
                 onClick={handleDownloadCover}
-                className="py-3 px-4 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold uppercase tracking-wider transition flex items-center justify-center gap-2"
+                className="py-3 px-4 rounded-xl bg-zinc-100 hover:bg-white/20 border border-black/10 text-zinc-900 text-xs font-semibold uppercase tracking-wider transition flex items-center justify-center gap-2"
                 title="Download Magazine Cover with Embedded Affiliate QR"
               >
-                <Download className="w-4 h-4 text-amber-300" />
+                <Download className="w-4 h-4 text-amber-700" />
                 <span>Save Cover + QR</span>
               </button>
             </div>

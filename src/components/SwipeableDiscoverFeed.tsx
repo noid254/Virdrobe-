@@ -167,7 +167,7 @@ export const SwipeableDiscoverFeed: React.FC<Props> = ({
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mb-4">
         {/* Search Input Bar (Pinterest Rounded Pill Style) */}
         <div className="relative flex-1">
-          <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-400">
+          <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-500">
             <Search className="w-4 h-4" />
           </div>
           <input
@@ -175,12 +175,12 @@ export const SwipeableDiscoverFeed: React.FC<Props> = ({
             value={filters.searchQuery}
             onChange={(e) => setFilters((prev) => ({ ...prev, searchQuery: e.target.value }))}
             placeholder="Search clothes, brands, styles"
-            className="w-full pl-10 pr-10 py-2.5 rounded-full bg-zinc-900/90 border border-white/10 hover:border-white/25 focus:border-rose-500 text-xs text-white placeholder-zinc-500 shadow-inner focus:outline-none transition"
+            className="w-full pl-10 pr-10 py-2.5 rounded-full bg-white/90 border border-black/5 hover:border-zinc-300 focus:border-[#b8895c] text-xs text-zinc-900 placeholder-zinc-400 shadow-inner focus:outline-none transition"
           />
           {filters.searchQuery && (
             <button
               onClick={() => setFilters((prev) => ({ ...prev, searchQuery: '' }))}
-              className="absolute inset-y-0 right-0 pr-3 flex items-center text-zinc-400 hover:text-white"
+              className="absolute inset-y-0 right-0 pr-3 flex items-center text-zinc-500 hover:text-zinc-900"
             >
               <X className="w-4 h-4" />
             </button>
@@ -194,14 +194,14 @@ export const SwipeableDiscoverFeed: React.FC<Props> = ({
             onClick={() => setIsFilterDrawerOpen(true)}
             className={`px-4 py-2.5 rounded-full text-xs font-semibold flex items-center gap-2 transition border ${
               activeFilterCount > 0
-                ? 'bg-rose-500/20 text-rose-300 border-rose-500 shadow-md shadow-rose-500/20'
-                : 'bg-zinc-900 border-white/10 text-zinc-300 hover:text-white hover:border-white/20'
+                ? 'bg-[#b8895c]/20 text-[#8a6038] border-[#b8895c] shadow-md shadow-[#b8895c]/20'
+                : 'bg-white border-black/5 text-zinc-700 hover:text-zinc-900 hover:border-black/10'
             }`}
           >
-            <SlidersHorizontal className="w-3.5 h-3.5 text-rose-400" />
+            <SlidersHorizontal className="w-3.5 h-3.5 text-[#8a6038]" />
             <span>Filters</span>
             {activeFilterCount > 0 && (
-              <span className="w-5 h-5 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">
+              <span className="w-5 h-5 rounded-full bg-[#b8895c] text-white text-[10px] font-bold flex items-center justify-center">
                 {activeFilterCount}
               </span>
             )}
@@ -212,24 +212,24 @@ export const SwipeableDiscoverFeed: React.FC<Props> = ({
             onClick={() => setShowTrendsChart((prev) => !prev)}
             className={`px-3.5 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5 transition border ${
               showTrendsChart
-                ? 'bg-rose-500/20 text-rose-300 border-rose-500/50 shadow-md shadow-rose-500/10'
-                : 'bg-zinc-900 border-white/10 text-zinc-400 hover:text-white hover:border-white/20'
+                ? 'bg-[#b8895c]/20 text-[#8a6038] border-[#b8895c]/50 shadow-md shadow-[#b8895c]/10'
+                : 'bg-white border-black/5 text-zinc-500 hover:text-zinc-900 hover:border-black/10'
             }`}
             title="Toggle Live Try-On Frequency Line Graph & Trends"
           >
-            <TrendingUp className="w-3.5 h-3.5 text-rose-400" />
+            <TrendingUp className="w-3.5 h-3.5 text-[#8a6038]" />
             <span className="hidden sm:inline">Trends Chart</span>
-            <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" />
+            <span className="w-1.5 h-1.5 rounded-full bg-[#b8895c] animate-pulse" />
           </button>
 
           {/* Mode Switcher: Pinterest Masonry vs Single Deck */}
-          <div className="flex items-center bg-zinc-900 border border-white/10 rounded-full p-1 text-xs">
+          <div className="flex items-center bg-white border border-black/5 rounded-full p-1 text-xs">
             <button
               onClick={() => setViewMode('pinterest_masonry')}
               className={`p-1.5 px-3 rounded-full flex items-center gap-1.5 transition ${
                 viewMode === 'pinterest_masonry'
-                  ? 'bg-white/20 text-white font-semibold'
-                  : 'text-zinc-400 hover:text-white'
+                  ? 'bg-white/20 text-zinc-900 font-semibold'
+                  : 'text-zinc-500 hover:text-zinc-900'
               }`}
               title="Pinterest Masonry Feed"
             >
@@ -241,8 +241,8 @@ export const SwipeableDiscoverFeed: React.FC<Props> = ({
               onClick={() => setViewMode('cover_deck')}
               className={`p-1.5 px-3 rounded-full flex items-center gap-1.5 transition ${
                 viewMode === 'cover_deck'
-                  ? 'bg-white/20 text-white font-semibold'
-                  : 'text-zinc-400 hover:text-white'
+                  ? 'bg-white/20 text-zinc-900 font-semibold'
+                  : 'text-zinc-500 hover:text-zinc-900'
               }`}
               title="Editorial Cover Deck (Swipeable)"
             >
@@ -289,8 +289,8 @@ export const SwipeableDiscoverFeed: React.FC<Props> = ({
               }}
               className={`px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition border ${
                 isActive
-                  ? 'bg-white text-black font-semibold border-white shadow-md'
-                  : 'bg-zinc-900/80 text-zinc-300 hover:text-white border-white/5 hover:border-white/15'
+                  ? 'bg-black text-white font-semibold border-white shadow-md'
+                  : 'bg-white/80 text-zinc-700 hover:text-zinc-900 border-black/5 hover:border-black/10'
               }`}
             >
               {chip.label}
@@ -300,10 +300,10 @@ export const SwipeableDiscoverFeed: React.FC<Props> = ({
       </div>
 
       {/* 3. Streamlined Status Bar */}
-      <div className="flex items-center justify-between text-xs text-zinc-400 mb-4 px-1">
+      <div className="flex items-center justify-between text-xs text-zinc-500 mb-4 px-1">
         <div className="flex items-center gap-2">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-          <span className="text-zinc-300 font-medium">
+          <span className="text-zinc-700 font-medium">
             {filteredCovers.length} pins for {userProfile.name.split(' ')[0]} ({userProfile.waistInches}"W • {userProfile.chestInches}"B)
           </span>
           {filteredOutCount > 0 && (
@@ -315,7 +315,7 @@ export const SwipeableDiscoverFeed: React.FC<Props> = ({
 
         <button
           onClick={onOpenCalibration}
-          className="text-[11px] font-mono text-zinc-400 hover:text-white underline underline-offset-2"
+          className="text-[11px] font-mono text-zinc-500 hover:text-zinc-900 underline underline-offset-2"
         >
           Edit Size
         </button>
@@ -341,12 +341,12 @@ export const SwipeableDiscoverFeed: React.FC<Props> = ({
 
       {/* 4. MAIN FEED DISPLAY: PINTEREST MASONRY vs SINGLE DECK */}
       {filteredCovers.length === 0 ? (
-        <div className="text-center py-20 bg-zinc-950/50 rounded-3xl border border-white/10 p-8">
-          <Sparkles className="w-12 h-12 text-rose-400 mx-auto mb-3" />
-          <h3 className="text-xl font-serif-editorial text-white">
+        <div className="text-center py-20 bg-white0 rounded-3xl border border-black/5 p-8">
+          <Sparkles className="w-12 h-12 text-[#8a6038] mx-auto mb-3" />
+          <h3 className="text-xl font-serif-editorial text-zinc-900">
             No Pins Match Active Filters
           </h3>
-          <p className="text-xs text-zinc-400 max-w-md mx-auto mt-1 mb-5">
+          <p className="text-xs text-zinc-500 max-w-md mx-auto mt-1 mb-5">
             Your Zero-Miss filter hid non-fitting sizes. Try relaxing the search keywords or broadening the price/distance filters.
           </p>
           <button
@@ -363,7 +363,7 @@ export const SwipeableDiscoverFeed: React.FC<Props> = ({
                 onlyStrictFit: true,
               });
             }}
-            className="px-5 py-2.5 rounded-full bg-white text-black text-xs font-semibold hover:bg-zinc-200 transition"
+            className="px-5 py-2.5 rounded-full bg-black text-white text-xs font-semibold hover:bg-zinc-200 transition"
           >
             Reset Filters
           </button>
@@ -389,7 +389,7 @@ export const SwipeableDiscoverFeed: React.FC<Props> = ({
           <div className="relative w-full max-w-[440px] flex items-center justify-center">
             <button
               onClick={handlePrevDeck}
-              className="absolute -left-4 sm:-left-14 top-1/2 -translate-y-1/2 z-30 w-11 h-11 rounded-full bg-black/70 hover:bg-black border border-white/20 text-white flex items-center justify-center backdrop-blur-md transition shadow-2xl hover:scale-105"
+              className="absolute -left-4 sm:-left-14 top-1/2 -translate-y-1/2 z-30 w-11 h-11 rounded-full bg-black/70 hover:bg-black border border-black/10 text-white flex items-center justify-center backdrop-blur-md transition shadow-2xl hover:scale-105"
             >
               <ChevronLeft className="w-6 h-6" />
             </button>
@@ -406,13 +406,13 @@ export const SwipeableDiscoverFeed: React.FC<Props> = ({
 
             <button
               onClick={handleNextDeck}
-              className="absolute -right-4 sm:-right-14 top-1/2 -translate-y-1/2 z-30 w-11 h-11 rounded-full bg-black/70 hover:bg-black border border-white/20 text-white flex items-center justify-center backdrop-blur-md transition shadow-2xl hover:scale-105"
+              className="absolute -right-4 sm:-right-14 top-1/2 -translate-y-1/2 z-30 w-11 h-11 rounded-full bg-black/70 hover:bg-black border border-black/10 text-white flex items-center justify-center backdrop-blur-md transition shadow-2xl hover:scale-105"
             >
               <ChevronRight className="w-6 h-6" />
             </button>
           </div>
 
-          <div className="mt-5 flex items-center gap-3 text-xs font-mono text-zinc-400">
+          <div className="mt-5 flex items-center gap-3 text-xs font-mono text-zinc-500">
             <span>
               COVER {deckIndex + 1} OF {filteredCovers.length}
             </span>

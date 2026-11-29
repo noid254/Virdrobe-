@@ -105,7 +105,7 @@ export const OutfitMatcher: React.FC<Props> = ({
 
         <div className="mt-3">
           {anchor ? (
-            <div className="flex items-center gap-3 rounded-2xl bg-white p-2 pr-3 text-black">
+            <div className="flex items-center gap-3 rounded-2xl bg-black p-2 pr-3 text-white">
               <img src={anchor.cutoutImageUrl || anchor.imageUrl} alt="" className="w-14 h-14 rounded-xl object-contain bg-white" />
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold truncate">{anchor.title}</p>
@@ -138,21 +138,21 @@ export const OutfitMatcher: React.FC<Props> = ({
         {weather && <p className="mt-2 text-center text-[11px] text-zinc-500">{weather.place}: {weather.tempC}°C, {weather.label.toLowerCase()}{weather.rain ? ', rain likely' : ''}</p>}
 
         <div className="mt-3 grid grid-cols-2 gap-2">
-          <button onClick={() => setMix(false)} aria-pressed={!mix} className={`rounded-2xl p-3 text-left text-xs font-semibold ${!mix ? 'bg-[#c9a27e] text-white' : 'bg-white text-zinc-700'}`}>
+          <button onClick={() => setMix(false)} aria-pressed={!mix} className={`rounded-2xl p-3 text-left text-xs font-semibold ${!mix ? 'bg-[#b8895c] text-white' : 'bg-white text-zinc-700'}`}>
             <Shirt className="w-5 h-5 mb-2" /> Use my closet
           </button>
           <button
             onClick={() => canMix && setMix(true)}
             aria-pressed={mix}
             disabled={!canMix}
-            className={`rounded-2xl p-3 text-left text-xs font-semibold ${mix ? 'bg-[#c9a27e] text-white' : 'bg-white text-zinc-700'} disabled:opacity-40`}
+            className={`rounded-2xl p-3 text-left text-xs font-semibold ${mix ? 'bg-[#b8895c] text-white' : 'bg-white text-zinc-700'} disabled:opacity-40`}
           >
             <Shuffle className="w-5 h-5 mb-2" /> Mix with new items
             {!canMix && <span className="block mt-1 font-normal text-[10px]">Nothing in the shops fits you yet</span>}
           </button>
         </div>
 
-        <button onClick={generate} className="mt-3 w-full py-3.5 rounded-full bg-[#c9a27e] text-white font-semibold text-sm flex items-center justify-center gap-2">
+        <button onClick={generate} className="mt-3 w-full py-3.5 rounded-full bg-[#b8895c] text-white font-semibold text-sm flex items-center justify-center gap-2">
           <Sparkles className="w-4 h-4" /> Create outfits
         </button>
       </div>

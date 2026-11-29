@@ -26,7 +26,7 @@ export const SavedLookSheet: React.FC<{ look: SavedLook | null; onClose: () => v
             </li>
           ))}
         </ul>
-        <button onClick={() => onDelete(look.id)} className="mt-4 w-full py-3 rounded-full bg-white border border-black/10 text-rose-600 text-sm font-semibold flex items-center justify-center gap-2">
+        <button onClick={() => onDelete(look.id)} className="mt-4 w-full py-3 rounded-full bg-white border border-black/10 text-[#8a6038] text-sm font-semibold flex items-center justify-center gap-2">
           <Trash2 className="w-4 h-4" /> Delete look
         </button>
       </div>
