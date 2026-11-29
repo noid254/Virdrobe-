@@ -137,30 +137,30 @@ export const AddGarmentModal: React.FC<Props> = ({ isOpen, onClose, userProfile,
 
   const chip = (on: boolean) =>
     `px-3 py-2 rounded-full text-xs font-semibold border transition ${
-      on ? 'bg-white text-black border-white' : 'bg-white/5 text-zinc-300 border-white/15 hover:border-white/40'
+      on ? 'bg-black text-white border-white' : 'bg-white text-zinc-700 border-black/10 hover:border-white/40'
     }`;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/85 backdrop-blur-md sm:p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-md sm:p-4" onClick={onClose}>
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full sm:max-w-lg bg-[#12141a] border border-white/15 rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl text-zinc-100 max-h-[94dvh] overflow-y-auto"
+        className="relative w-full sm:max-w-lg bg-[#f4f2ee] border border-black/10 rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl text-zinc-900 max-h-[94dvh] overflow-y-auto"
       >
-        <div className="flex items-start justify-between pb-3 border-b border-white/10">
+        <div className="flex items-start justify-between pb-3 border-b border-black/5">
           <div>
-            <h3 className="text-lg font-serif-editorial text-white">Add to your closet</h3>
-            <p className="text-xs text-zinc-400 mt-0.5">
+            <h3 className="text-lg font-serif-editorial text-zinc-900">Add to your closet</h3>
+            <p className="text-xs text-zinc-500 mt-0.5">
               A clear photo of one piece, laid flat or on a hanger.
               {wardrobe && <span className="ml-1 text-zinc-500">{wardrobe.used}/{wardrobe.cap} used</span>}
             </p>
           </div>
-          <button onClick={onClose} className="p-2 -mr-2 text-zinc-400 hover:text-white" aria-label="Close">
+          <button onClick={onClose} className="p-2 -mr-2 text-zinc-500 hover:text-zinc-900" aria-label="Close">
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {full && (
-          <p className="mt-3 text-xs rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 p-3">
+          <p className="mt-3 text-xs rounded-xl bg-amber-50 border border-amber-200 text-amber-800 p-3">
             Your wardrobe is full ({wardrobe!.cap} items). Remove one, or ask us for 50 more slots (KES 1,000).
           </p>
         )}
@@ -168,7 +168,7 @@ export const AddGarmentModal: React.FC<Props> = ({ isOpen, onClose, userProfile,
         {/* 1. Photo */}
         <div className="mt-4">
           {photo ? (
-            <div className="relative mx-auto w-44 aspect-[3/4] rounded-2xl overflow-hidden border border-white/15 bg-white">
+            <div className="relative mx-auto w-44 aspect-[3/4] rounded-2xl overflow-hidden border border-black/10 bg-white">
               <img src={photo} alt="Your garment" className="w-full h-full object-contain" />
               <button
                 onClick={() => setPhoto('')}
@@ -184,7 +184,7 @@ export const AddGarmentModal: React.FC<Props> = ({ isOpen, onClose, userProfile,
                 type="button"
                 disabled={busy}
                 onClick={() => camera.current?.click()}
-                className="aspect-[4/3] rounded-2xl bg-white text-black flex flex-col items-center justify-center gap-2 font-semibold text-sm"
+                className="aspect-[4/3] rounded-2xl bg-black text-white flex flex-col items-center justify-center gap-2 font-semibold text-sm"
               >
                 {busy ? <Loader2 className="w-6 h-6 animate-spin" /> : <Camera className="w-6 h-6" />}
                 Take photo
@@ -193,7 +193,7 @@ export const AddGarmentModal: React.FC<Props> = ({ isOpen, onClose, userProfile,
                 type="button"
                 disabled={busy}
                 onClick={() => gallery.current?.click()}
-                className="aspect-[4/3] rounded-2xl bg-white/5 border border-white/15 flex flex-col items-center justify-center gap-2 font-semibold text-sm"
+                className="aspect-[4/3] rounded-2xl bg-white border border-black/10 flex flex-col items-center justify-center gap-2 font-semibold text-sm"
               >
                 <ImagePlus className="w-6 h-6" />
                 From gallery
@@ -202,17 +202,17 @@ export const AddGarmentModal: React.FC<Props> = ({ isOpen, onClose, userProfile,
           )}
           <input ref={camera} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { onPick(e.target.files?.[0]); e.target.value = ''; }} />
           <input ref={gallery} type="file" accept="image/*" hidden onChange={(e) => { onPick(e.target.files?.[0]); e.target.value = ''; }} />
-          {error && <p className="mt-2 text-xs text-rose-300">{error}</p>}
+          {error && <p className="mt-2 text-xs text-rose-600">{error}</p>}
           {photo && (
-            <label className="mt-3 flex items-center justify-center gap-2 text-xs text-zinc-300">
-              <input type="checkbox" checked={worn} onChange={(e) => setWorn(e.target.checked)} className="accent-rose-500" />
+            <label className="mt-3 flex items-center justify-center gap-2 text-xs text-zinc-700">
+              <input type="checkbox" checked={worn} onChange={(e) => setWorn(e.target.checked)} className="accent-[#c9a27e]" />
               Someone is wearing it in this photo
             </label>
           )}
         </div>
 
         {/* 2. What is it */}
-        <p className="mt-5 text-[11px] font-mono uppercase tracking-wider text-zinc-400">What is it?</p>
+        <p className="mt-5 text-[11px] font-mono uppercase tracking-wider text-zinc-500">What is it?</p>
         <div className="mt-2 flex flex-wrap gap-2">
           {CATEGORIES.map((c) => (
             <button key={c.id} type="button" onClick={() => setCategory(c.id)} className={chip(category === c.id)}>
@@ -222,7 +222,7 @@ export const AddGarmentModal: React.FC<Props> = ({ isOpen, onClose, userProfile,
         </div>
 
         {/* 3. Colour */}
-        <p className="mt-5 text-[11px] font-mono uppercase tracking-wider text-zinc-400">Main colour</p>
+        <p className="mt-5 text-[11px] font-mono uppercase tracking-wider text-zinc-500">Main colour</p>
         <div className="mt-2 flex flex-wrap gap-2.5">
           {COLOURS.map((c) => (
             <button
@@ -233,14 +233,14 @@ export const AddGarmentModal: React.FC<Props> = ({ isOpen, onClose, userProfile,
               aria-pressed={colour === c.name}
               title={c.name}
               style={{ background: c.hex }}
-              className={`w-9 h-9 rounded-full border-2 transition ${colour === c.name ? 'border-rose-400 scale-110 ring-2 ring-rose-400/40' : 'border-white/25'}`}
+              className={`w-9 h-9 rounded-full border-2 transition ${colour === c.name ? 'border-[#c9a27e] scale-110 ring-2 ring-[#c9a27e]/40' : 'border-zinc-300'}`}
             />
           ))}
         </div>
-        {colour && <p className="mt-1.5 text-xs text-zinc-400">{colour}</p>}
+        {colour && <p className="mt-1.5 text-xs text-zinc-500">{colour}</p>}
 
         {/* 4. Helps the stylist */}
-        <p className="mt-5 text-[11px] font-mono uppercase tracking-wider text-zinc-400">How warm is it?</p>
+        <p className="mt-5 text-[11px] font-mono uppercase tracking-wider text-zinc-500">How warm is it?</p>
         <div className="mt-2 flex gap-2">
           {WARMTH.map((w) => (
             <button key={w.id} type="button" onClick={() => setWarm(w.id)} className={chip(warm === w.id)}>
@@ -248,7 +248,7 @@ export const AddGarmentModal: React.FC<Props> = ({ isOpen, onClose, userProfile,
             </button>
           ))}
         </div>
-        <p className="mt-4 text-[11px] font-mono uppercase tracking-wider text-zinc-400">Style</p>
+        <p className="mt-4 text-[11px] font-mono uppercase tracking-wider text-zinc-500">Style</p>
         <div className="mt-2 flex gap-2">
           {STYLES.map((s) => (
             <button key={s.id} type="button" onClick={() => setStyle(s.id)} className={chip(style === s.id)}>
@@ -259,22 +259,22 @@ export const AddGarmentModal: React.FC<Props> = ({ isOpen, onClose, userProfile,
 
         <div className="mt-4 grid grid-cols-2 gap-3">
           <div>
-            <label className="text-[11px] font-mono uppercase tracking-wider text-zinc-400">Name (optional)</label>
+            <label className="text-[11px] font-mono uppercase tracking-wider text-zinc-500">Name (optional)</label>
             <input
               value={name}
               onChange={(e) => setName(e.target.value.slice(0, 60))}
               placeholder="e.g. Church blazer"
-              className="mt-1 w-full bg-black/60 border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-rose-400"
+              className="mt-1 w-full bg-white border border-black/5 rounded-xl px-3 py-2.5 text-sm text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-[#c9a27e]"
             />
           </div>
           <div>
-            <label className="text-[11px] font-mono uppercase tracking-wider text-zinc-400">Cost (optional)</label>
+            <label className="text-[11px] font-mono uppercase tracking-wider text-zinc-500">Cost (optional)</label>
             <input
               value={cost}
               inputMode="numeric"
               onChange={(e) => setCost(e.target.value.replace(/[^0-9]/g, '').slice(0, 8))}
               placeholder="0"
-              className="mt-1 w-full bg-black/60 border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-rose-400"
+              className="mt-1 w-full bg-white border border-black/5 rounded-xl px-3 py-2.5 text-sm text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-[#c9a27e]"
             />
           </div>
         </div>
@@ -283,7 +283,7 @@ export const AddGarmentModal: React.FC<Props> = ({ isOpen, onClose, userProfile,
           type="button"
           onClick={save}
           disabled={!ready}
-          className="mt-5 w-full py-3.5 rounded-2xl bg-white text-black font-semibold text-sm flex items-center justify-center gap-2 disabled:opacity-35"
+          className="mt-5 w-full py-3.5 rounded-2xl bg-black text-white font-semibold text-sm flex items-center justify-center gap-2 disabled:opacity-35"
         >
           <CheckCircle2 className="w-4 h-4" />
           {!photo ? 'Add a photo first' : !category ? 'Choose what it is' : !colour ? 'Choose a colour' : 'Save to my closet'}

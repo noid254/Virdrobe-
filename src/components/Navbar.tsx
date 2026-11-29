@@ -13,6 +13,8 @@ interface Props {
   userProfile: UserFitProfile;
   onOpenCalibration: () => void;
   onScan: () => void;
+  /** Light screens (Home, Match) get a light bottom bar. */
+  light?: boolean;
   onSwitchRole: (r: Role) => void;
   onBecomeAffiliate: () => void;
   onBecomeSeller: () => void;
@@ -43,6 +45,7 @@ export const Navbar: React.FC<Props> = ({
   userProfile,
   onOpenCalibration,
   onScan,
+  light,
   onSwitchRole,
   onBecomeAffiliate,
   onBecomeSeller,
@@ -139,7 +142,7 @@ export const Navbar: React.FC<Props> = ({
 
       {/* Mobile bottom navigation */}
       <nav
-        className="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-[#0c0d10]/95 backdrop-blur-xl border-t border-white/10 flex"
+        className={`sm:hidden fixed bottom-0 inset-x-0 z-40 backdrop-blur-xl border-t flex ${light ? 'bg-white/95 border-black/5' : 'bg-[#0c0d10]/95 border-white/10'}`}
         style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       >
         {tabs.map(({ id, label, Icon, color }, i) => (
@@ -149,7 +152,7 @@ export const Navbar: React.FC<Props> = ({
                 <button
                   onClick={onScan}
                   aria-label="Add a piece to your closet"
-                  className="-mt-5 w-14 h-14 rounded-full bg-white text-black shadow-xl shadow-black/60 border-4 border-[#0c0d10] flex items-center justify-center"
+                  className={`-mt-5 w-14 h-14 rounded-full shadow-xl shadow-black/40 border-4 flex items-center justify-center ${light ? 'bg-black text-white border-white' : 'bg-white text-black border-[#0c0d10]'}`}
                 >
                   <ScanLine className="w-6 h-6" />
                 </button>
@@ -161,7 +164,7 @@ export const Navbar: React.FC<Props> = ({
                 onSelectTab(id);
               }}
               className={`flex-1 flex flex-col items-center gap-0.5 py-2 text-[10px] font-medium ${
-                activeTab === id ? 'text-white' : 'text-zinc-500'
+                activeTab === id ? (light ? 'text-zinc-900' : 'text-white') : 'text-zinc-500'
               }`}
             >
               <Icon className={`w-5 h-5 ${activeTab === id ? color : ''}`} />

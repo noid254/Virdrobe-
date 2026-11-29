@@ -44,18 +44,18 @@ export const FitiHome: React.FC<Props> = ({ name, closet, weather, looks, onAdd,
     <div className="max-w-md mx-auto px-4 py-5">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-xl text-white font-serif-editorial">{greeting()}, <span className="font-semibold">{first}</span>.</h2>
-          <p className="text-xs text-zinc-400 mt-0.5">
+          <h2 className="text-xl text-zinc-900 font-serif-editorial">{greeting()}, <span className="font-semibold">{first}</span>.</h2>
+          <p className="text-xs text-zinc-500 mt-0.5">
             {weather ? `${weather.tempC}°C · ${weather.label} · ${weather.place}${weather.rain ? ' · rain likely' : ''}` : 'Weather not available right now'}
           </p>
         </div>
-        <button onClick={onDiscover} className="p-2.5 rounded-full bg-white/[0.07] border border-white/10 text-zinc-200" aria-label="Browse shops that fit you">
+        <button onClick={onDiscover} className="p-2.5 rounded-full bg-white border border-black/5 text-zinc-700" aria-label="Browse shops that fit you">
           <Compass className="w-5 h-5" />
         </button>
       </div>
 
       {/* Look of the day */}
-      <div className="mt-4 rounded-3xl overflow-hidden border border-white/10 bg-gradient-to-br from-zinc-800/80 to-zinc-900">
+      <div className="mt-4 rounded-3xl overflow-hidden border border-black/5 bg-gradient-to-br from-white to-[#f4f2ee]">
         {look ? (
           <>
             <div className="grid" style={{ gridTemplateColumns: `repeat(${Math.min(4, outfitItems(look).length)}, minmax(0, 1fr))` }}>
@@ -64,22 +64,22 @@ export const FitiHome: React.FC<Props> = ({ name, closet, weather, looks, onAdd,
               ))}
             </div>
             <div className="p-4">
-              <p className="text-[10px] uppercase tracking-widest text-zinc-400">Look of the day</p>
-              <h3 className="text-lg text-white font-serif-editorial mt-0.5">{outfitTitle(ctx)}</h3>
-              <p className="text-xs text-zinc-400 mt-1">
+              <p className="text-[10px] uppercase tracking-widest text-zinc-500">Look of the day</p>
+              <h3 className="text-lg text-zinc-900 font-serif-editorial mt-0.5">{outfitTitle(ctx)}</h3>
+              <p className="text-xs text-zinc-500 mt-1">
                 {weather ? `Picked for ${weather.tempC}°C${weather.rain ? ' and rain' : ''}.` : 'Picked from your closet.'}
               </p>
               {why && (
-                <ul className="mt-3 space-y-1 text-xs text-zinc-300 list-disc pl-4">
+                <ul className="mt-3 space-y-1 text-xs text-zinc-700 list-disc pl-4">
                   {outfitItems(look).map((g) => (<li key={g.id}>{g.title}</li>))}
-                  {look.reasons.map((r) => (<li key={r} className="text-zinc-400">{r}</li>))}
+                  {look.reasons.map((r) => (<li key={r} className="text-zinc-500">{r}</li>))}
                 </ul>
               )}
               <div className="mt-4 grid grid-cols-2 gap-2.5">
-                <button onClick={() => onWearToday(look)} className="py-3 rounded-full bg-[#c9a27e] text-black text-sm font-semibold flex items-center justify-center gap-1.5">
+                <button onClick={() => onWearToday(look)} className="py-3 rounded-full bg-[#c9a27e] text-white text-sm font-semibold flex items-center justify-center gap-1.5">
                   <Sparkles className="w-4 h-4" /> Wear today
                 </button>
-                <button onClick={() => setWhy((v) => !v)} className="py-3 rounded-full bg-white text-black text-sm font-semibold flex items-center justify-center gap-1.5">
+                <button onClick={() => setWhy((v) => !v)} className="py-3 rounded-full bg-black text-white text-sm font-semibold flex items-center justify-center gap-1.5">
                   <Info className="w-4 h-4" /> {why ? 'Hide' : 'See breakdown'}
                 </button>
               </div>
@@ -88,29 +88,29 @@ export const FitiHome: React.FC<Props> = ({ name, closet, weather, looks, onAdd,
         ) : (
           <div className="p-6 text-center">
             <Shirt className="w-9 h-9 mx-auto text-zinc-500" />
-            <h3 className="mt-3 text-lg text-white font-serif-editorial">{closet.length ? 'Almost there' : 'Start your closet'}</h3>
-            <p className="mt-1 text-xs text-zinc-400">
+            <h3 className="mt-3 text-lg text-zinc-900 font-serif-editorial">{closet.length ? 'Almost there' : 'Start your closet'}</h3>
+            <p className="mt-1 text-xs text-zinc-500">
               {closet.length
                 ? 'Add a top and trousers (or a dress) and your daily look appears here.'
                 : 'Photograph a few pieces you own. Fiti Closet then builds outfits for the weather and the occasion.'}
             </p>
-            <button onClick={onAdd} className="mt-4 px-6 py-3 rounded-full bg-white text-black text-sm font-semibold">Add a piece</button>
+            <button onClick={onAdd} className="mt-4 px-6 py-3 rounded-full bg-black text-white text-sm font-semibold">Add a piece</button>
           </div>
         )}
       </div>
 
-      <p className="mt-6 text-sm text-zinc-300">What do you want to do?</p>
+      <p className="mt-6 text-sm text-zinc-700">What do you want to do?</p>
       <div className="mt-2 grid grid-cols-2 gap-3">
         {tiles.map(({ label, sub, Icon, dark, go }) => (
           <button
             key={label}
             onClick={go}
-            className={`text-left rounded-3xl p-4 min-h-[120px] flex flex-col justify-between border ${dark ? 'bg-white text-black border-white' : 'bg-white/[0.06] text-white border-white/10'}`}
+            className={`text-left rounded-3xl p-4 min-h-[120px] flex flex-col justify-between border ${dark ? 'bg-black text-white border-white' : 'bg-white text-zinc-900 border-black/5'}`}
           >
             <Icon className="w-6 h-6" />
             <span>
               <span className="block text-sm font-semibold">{label}</span>
-              <span className={`block text-[11px] ${dark ? 'text-zinc-600' : 'text-zinc-400'}`}>{sub}</span>
+              <span className={`block text-[11px] ${dark ? 'text-zinc-400' : 'text-zinc-500'}`}>{sub}</span>
             </span>
           </button>
         ))}
@@ -118,14 +118,14 @@ export const FitiHome: React.FC<Props> = ({ name, closet, weather, looks, onAdd,
 
       {looks.length > 0 && (
         <div className="mt-7">
-          <p className="text-sm text-zinc-300">Saved looks</p>
+          <p className="text-sm text-zinc-700">Saved looks</p>
           <div className="mt-2 flex gap-3 overflow-x-auto pb-2 -mx-4 px-4">
             {looks.map((l) => (
               <button key={l.id} onClick={() => onOpenLook(l)} className="shrink-0 w-28 text-left">
-                <div className="aspect-[3/4] rounded-2xl overflow-hidden bg-zinc-800 border border-white/10">
+                <div className="aspect-[3/4] rounded-2xl overflow-hidden bg-zinc-200 border border-black/5">
                   <img src={l.renderUrl || l.items[0]?.imageUrl} alt={l.name} className="w-full h-full object-cover object-top bg-white" />
                 </div>
-                <p className="mt-1 text-xs text-white truncate">{l.name}</p>
+                <p className="mt-1 text-xs text-zinc-900 truncate">{l.name}</p>
                 <p className="text-[10px] text-zinc-500">{l.items.length} pieces</p>
               </button>
             ))}

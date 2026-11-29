@@ -339,6 +339,7 @@ export default function App() {
         user={user}
         userProfile={userProfile}
         onOpenCalibration={() => setIsCalibrationOpen(true)}
+        light={activeTab === 'home' || activeTab === 'match'}
         onScan={() => setIsAddGarmentOpen(true)}
         onSwitchRole={handleSwitchRole}
         onBecomeAffiliate={() => setRoleSetup('affiliate')}
@@ -346,7 +347,7 @@ export default function App() {
         onLogOut={logOut}
       />
 
-      <main className="flex-1 pb-24 sm:pb-16">
+      <main className={`flex-1 pb-24 sm:pb-16 ${activeTab === 'home' || activeTab === 'match' ? 'bg-[#f4f2ee] text-zinc-900' : ''}`}>
         {route.name === 'profile' && (
           <ProfileView
             handle={route.handle}
