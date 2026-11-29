@@ -102,7 +102,7 @@ export function mountApi(app: Express) {
   });
 
   // The Gemini-backed routes cost money: signed-in users only.
-  for (const p of ['/api/analyze-garment', '/api/generate-cover-copy', '/api/generate-try-on', '/api/generate-outfit', '/api/resale-description']) {
+  for (const p of ['/api/analyze-garment', '/api/generate-cover-copy', '/api/generate-try-on', '/api/generate-outfit', '/api/warm-gpu', '/api/resale-description']) {
     app.use(p, requireUser);
   }
 

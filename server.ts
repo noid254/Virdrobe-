@@ -6,7 +6,7 @@ import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { mountApi } from './server/routes';
-import { renderTryOn, renderOutfit } from './server/tryon';
+import { renderTryOn, renderOutfit, warmGpu } from './server/tryon';
 import { ApiError } from './server/store';
 
 dotenv.config();
@@ -276,6 +276,9 @@ app.post('/api/generate-try-on', async (req: Request, res: Response) => {
     });
   }
 });
+
+// Wake the GPU when a signed-in shopper opens the app (throttled server-side).
+app.post('/api/warm-gpu', (_req: Request, res: Response) => res.json({ success: true, data: warmGpu() }));
 
 // Outfit try-on (Fiti Closet). Same rules: signed in, ids only, everything else read server-side.
 app.post('/api/generate-outfit', async (req: Request, res: Response) => {

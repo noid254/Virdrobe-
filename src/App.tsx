@@ -95,6 +95,15 @@ export default function App() {
   const looks: SavedLook[] = useMemo(() => user?.looks || [], [user?.looks]);
   const hasTwin = !!(user?.twin as any)?.photoUrl;
 
+  // Wake the try-on GPU as soon as a shopper is in, and every few minutes while the tab is open.
+  useEffect(() => {
+    if (!user || user.activeRole === 'seller') return;
+    const ping = () => { if (document.visibilityState === 'visible') api('/api/warm-gpu', { body: {} }).catch(() => undefined); };
+    ping();
+    const t = setInterval(ping, 4 * 60_000);
+    return () => clearInterval(t);
+  }, [user?.id, user?.activeRole]); // eslint-disable-line react-hooks/exhaustive-deps
+
   useEffect(() => {
     if (user && user.activeRole !== 'seller') loadWeather().then(setWeather);
   }, [user?.id, user?.activeRole]); // eslint-disable-line react-hooks/exhaustive-deps

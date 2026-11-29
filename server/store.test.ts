@@ -379,6 +379,22 @@ test('saved looks: kept per user, validated, capped, no inline images', () => {
   assert.equal((store.privateUser(store.getUser(u.id)!) as any).looks[0].id, 'l3', 'persisted');
 });
 
+test('GPU pre-warm: throttled, capped, harmless when off', () => {
+  tryon._resetWarmForTests();
+  delete process.env.RUNPOD_API_KEY;
+  assert.equal(tryon.warmGpu(1_000_000).warming, false, 'not configured: nothing happens');
+  process.env.RUNPOD_API_KEY = 'k';
+  process.env.RUNPOD_ENDPOINT_ID = 'e';
+  process.env.RUNPOD_API_BASE = 'http://127.0.0.1:9'; // nothing listens: a failed wake-up must not throw
+  process.env.WARM_MAX_PER_DAY = '2';
+  assert.equal(tryon.warmGpu(1_000_000).warming, true);
+  assert.equal(tryon.warmGpu(1_000_000 + 60_000).warming, false, 'within 4 minutes: skipped');
+  assert.equal(tryon.warmGpu(1_000_000 + 250_000).warming, true);
+  assert.equal(tryon.warmGpu(1_000_000 + 600_000).warming, false, 'daily cap reached');
+  delete process.env.WARM_MAX_PER_DAY;
+  process.env.RUNPOD_API_BASE = 'http://runpod.test/v2';
+});
+
 test.after(() => {
   globalThis.fetch = realFetch;
   store._resetForTests();

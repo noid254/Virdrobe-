@@ -170,6 +170,37 @@ async function callWorker(input: Record<string, unknown>): Promise<string> {
 }
 
 // ---------------------------------------------------------------------------
+// Pre-warming: wake the GPU when someone opens the app so their first render skips the cold start.
+// A job with no photos fails in milliseconds, but the worker has to boot and load its model first,
+// and it then stays up for the endpoint's idle timeout. Throttled and capped so it cannot run up a bill.
+// ---------------------------------------------------------------------------
+let lastWarm = 0;
+let warmDay = '';
+let warmCount = 0;
+
+export function warmGpu(now = Date.now()): { warming: boolean } {
+  if (!isConfigured()) return { warming: false };
+  const gap = parseInt(process.env.WARM_MIN_INTERVAL_MS || '', 10) || 240_000;
+  const maxPerDay = parseInt(process.env.WARM_MAX_PER_DAY || '', 10) || 200;
+  const day = new Date(now).toISOString().slice(0, 10);
+  if (day !== warmDay) {
+    warmDay = day;
+    warmCount = 0;
+  }
+  if (now - lastWarm < gap || warmCount >= maxPerDay) return { warming: false };
+  lastWarm = now;
+  warmCount++;
+  runpod('run', { method: 'POST', body: JSON.stringify({ input: { warmup: true }, policy: { executionTimeout: 60_000 } }) }).catch(() => undefined);
+  return { warming: true };
+}
+
+export function _resetWarmForTests() {
+  lastWarm = 0;
+  warmDay = '';
+  warmCount = 0;
+}
+
+// ---------------------------------------------------------------------------
 // Public entry point
 // ---------------------------------------------------------------------------
 const inFlight = new Set<string>();
