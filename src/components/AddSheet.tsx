@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import { Camera, QrCode, Shirt, X } from 'lucide-react';
+import { Camera, QrCode, X } from 'lucide-react';
 
 interface Props {
   onClose: () => void;
@@ -24,11 +24,10 @@ export const AddSheet: React.FC<Props> = ({ onClose, onAddToCloset, onCameraPhot
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40" onClick={onClose}>
       <div className="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-4 space-y-2.5" style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }} onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between px-1 pb-1">
-          <h2 className="text-base font-semibold">Add or try on</h2>
+          <h2 className="text-base font-semibold">Camera or QR</h2>
           <button onClick={onClose} aria-label="Close" className="p-1.5 rounded-full bg-zinc-100"><X className="w-4 h-4" /></button>
         </div>
-        <Row Icon={Shirt} title="Add to my closet" sub="Photo of a piece you own" go={onAddToCloset} />
-        <Row Icon={Camera} title="Try on with camera" sub="Snap a piece, like a boutique window" go={() => cam.current?.click()} />
+        <Row Icon={Camera} title="Camera" sub="Snap a piece you own or saw in a window" go={() => cam.current?.click()} />
         <Row Icon={QrCode} title="Scan a boutique QR" sub="Open that shop's pieces that fit you" go={onScanQr} />
         <input
           ref={cam}
