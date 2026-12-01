@@ -1,4 +1,6 @@
 /** Run: npx tsx --test server/stylist.test.ts */
+import { evaluateGarmentFit, discoverMarketGarments, initialUserProfile } from '../src/data/mockDatabase';
+import { profileSizeFor, rangeForSizeRun, isSizeLabel } from '../src/lib/sizes';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -202,4 +204,21 @@ test('wardrobe count: samples are free, but the flag cannot be abused', () => {
   assert.equal(realPieces([{ id: 'fake', demo: true, imageUrl: 'data:image/jpeg;base64,AA' }]), 1, 'demo flag on a real photo still counts');
   assert.equal(realPieces([{ id: 'demo_y', demo: true, imageUrl: 'https://evil.example/x.jpg' }]), 1, 'only our stock host');
   assert.equal(realPieces(Array.from({ length: 20 }, (_, i) => sample(i))), 8, 'more than 12 samples: the rest count');
+});
+
+test('size runs: fits anyone whose size is on the shelf, uses the right body part, unisex demo pieces exist', () => {
+  const hoodie: any = { ...discoverMarketGarments.find((g) => g.id === 'g_mkt_u1'), sizeRun: ['M', 'L'] };
+  const m = { ...initialUserProfile, gender: 'women' as const, chestInches: 36, waistInches: 29 };
+  assert.equal(profileSizeFor(m, 'tops'), 'M');
+  assert.equal(evaluateGarmentFit(m, hoodie).isMatch, true);
+  assert.equal(evaluateGarmentFit({ ...m, chestInches: 32 }, hoodie).isMatch, false, 'XS is not on the shelf');
+  // bottoms are judged on the waist, not the chest
+  const jeans: any = { ...hoodie, category: 'bottoms', sizeRun: ['XL'] };
+  assert.equal(evaluateGarmentFit({ ...m, chestInches: 40, waistInches: 33 }, jeans).isMatch, true);
+  assert.equal(evaluateGarmentFit(m, { ...hoodie, inStock: false }).isMatch, false);
+  const r = rangeForSizeRun(['S', 'M']);
+  assert.ok(r.chestMin < r.chestMax && r.waistMin < r.waistMax);
+  assert.equal(isSizeLabel('M'), true);
+  assert.equal(isSizeLabel('huge'), false);
+  assert.ok(discoverMarketGarments.filter((g) => g.unisex && g.sizeRun?.length).length >= 3);
 });

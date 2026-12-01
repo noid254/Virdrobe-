@@ -53,7 +53,7 @@ export const TwinHero: React.FC<Props> = ({ closet, ctx, twinPhoto, sponsor, onB
     setBusy(o.id);
     setError('');
     try {
-      const r = await api<any>('/api/generate-outfit', { body: { garmentIds: outfitItems(o).map((g) => g.id) } });
+      const r = await api<any>('/api/generate-outfit', { body: { garmentIds: outfitItems(o).map((g) => g.id), placement: !!activeSponsor && outfitItems(o).some((g) => g.id === activeSponsor.id) } });
       setRenders((p) => ({ ...p, [o.id]: r.imageUrl }));
     } catch (e: any) {
       // The advertiser may be out of credits: show the person an ad-free look instead of an error.

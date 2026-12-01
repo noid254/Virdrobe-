@@ -12,7 +12,7 @@
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
-import { ApiError, getUser, lookupGarment, chargeTryOn, refundTryOn, sellerHasCredit } from './store';
+import { ApiError, getUser, lookupGarment, chargeTryOn, chargePlacement, refundTryOn, sellerHasCredit } from './store';
 import * as media from './media';
 import { evaluateGarmentFit } from '../src/data/mockDatabase';
 
@@ -356,7 +356,7 @@ export function planOutfitPasses(items: Resolved[]): {
   return { passes, skipped };
 }
 
-export async function renderOutfit(userId: string, garmentIds: unknown): Promise<OutfitRenderResult> {
+export async function renderOutfit(userId: string, garmentIds: unknown, opts: { placement?: boolean } = {}): Promise<OutfitRenderResult> {
   if (!isConfigured()) throw new ApiError(503, 'Try-on is not switched on yet.');
   if (!Array.isArray(garmentIds) || garmentIds.length < 1 || garmentIds.length > 6) {
     throw new ApiError(400, 'Choose between one and six pieces.');
@@ -446,7 +446,10 @@ export async function renderOutfit(userId: string, garmentIds: unknown): Promise
     const garmentB64 = await Promise.all(sources.map((s) => loadImageBase64(s.src, s.ownerId)));
     let current = personB64;
     for (let i = 0; i < sources.length; i++) {
-      if (!sources[i].own) charges.push(chargeTryOn(userId, sources[i].id)); // before the GPU runs
+      if (!sources[i].own) {
+        charges.push(chargeTryOn(userId, sources[i].id)); // before the GPU runs
+        if (opts.placement) charges.push(chargePlacement(userId, sources[i].id)); // sponsored pieces only
+      }
       current = await callWorker({
         person_image: current,
         garment_image: garmentB64[i],

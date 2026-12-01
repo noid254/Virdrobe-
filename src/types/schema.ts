@@ -84,6 +84,10 @@ export interface Garment {
   demo?: boolean;
   /** The seller pays to have this piece blended into shoppers' Home looks. Always shown with a Sponsored tag. */
   sponsored?: boolean;
+  /** Sold in several sizes (hoodies, tees, scarves): fits anyone whose size is in the list. */
+  sizeRun?: ('XS' | 'S' | 'M' | 'L' | 'XL' | 'XXL')[];
+  /** Cut for everyone: shown to people who have not set their sizes yet. */
+  unisex?: boolean;
   inStock: boolean;
   isOwnedByUser?: boolean;
   resaleStatus?: 'not_listed' | 'listed' | 'sold';

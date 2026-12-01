@@ -429,6 +429,33 @@ test('sponsored: seller opt-in needs credits and stock, client cannot self-flag,
   assert.equal(store.updateListing(seller.id, rec.id, { inStock: false }).garment.sponsored, false, 'sold out clears the feature');
 });
 
+test('placement fee: only a featured piece is charged, once per paid render, and refunds cleanly', () => {
+  freshDir();
+  store._resetForTests();
+  const seller = mkSeller('pl@x.com', 'Place Shop');
+  const shopper = mkShopper('plshop@x.com');
+  const rec = mkListing(seller.id, 'Scarf', 'outerwear');
+  const before = credits.balanceOf(seller.id);
+  assert.equal(store.chargePlacement(shopper.id, rec.id).ledgerId, null, 'not featured: no fee');
+  assert.equal(credits.balanceOf(seller.id), before);
+  store.updateListing(seller.id, rec.id, { sponsored: true });
+  const c = store.chargePlacement(shopper.id, rec.id);
+  assert.ok(c.ledgerId);
+  assert.equal(credits.balanceOf(seller.id), before - store.PLACEMENT_FEE);
+  store.refundTryOn(c);
+  assert.equal(credits.balanceOf(seller.id), before, 'failed render gives the placement fee back');
+  assert.equal(store.chargePlacement(seller.id, rec.id).ledgerId, null, 'sellers are never charged for their own views');
+});
+
+test('size run listings: labels are cleaned, unisex is a real boolean', () => {
+  freshDir();
+  store._resetForTests();
+  const seller = mkSeller('sz@x.com', 'Size Shop');
+  const rec = store.createListing(seller.id, { garment: { title: 'Hoodie', price: 2500, imageUrl: PNG, category: 'tops', sizeRun: ['M', 'L', 'L', 'huge', 7], unisex: 'yes' }, cover: { headline: 'x' } });
+  assert.deepEqual(rec.garment.sizeRun, ['M', 'L']);
+  assert.equal(rec.garment.unisex, false, 'only a literal true counts');
+});
+
 test.after(() => {
   globalThis.fetch = realFetch;
   store._resetForTests();

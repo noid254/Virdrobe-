@@ -284,7 +284,7 @@ app.post('/api/warm-gpu', (_req: Request, res: Response) => res.json({ success: 
 app.post('/api/generate-outfit', async (req: Request, res: Response) => {
   try {
     const userId = (req as any).user.id as string;
-    const r = await renderOutfit(userId, req.body?.garmentIds);
+    const r = await renderOutfit(userId, req.body?.garmentIds, { placement: req.body?.placement === true });
     return res.json({ success: true, data: { generatedImageUrl: r.imageUrl, ...r } });
   } catch (e: any) {
     const status = e instanceof ApiError ? e.status : 500;

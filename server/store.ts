@@ -10,6 +10,7 @@ import crypto from 'crypto';
 import { discoverMarketGarments, initialMagazineCovers } from '../src/data/mockDatabase';
 import { db, closeDb, dataDir, tx, metaGet, metaSet } from './db';
 import * as credits from './credits';
+import { isSizeLabel } from '../src/lib/sizes';
 import * as media from './media';
 
 export type Role = 'client' | 'affiliate' | 'seller';
@@ -152,7 +153,7 @@ export interface OrderRecord {
 export interface TokenTx {
   id: string;
   sellerId: string;
-  type: 'try_on_deduction' | 'pack_purchase' | 'welcome_bonus' | 'refund' | 'adjustment';
+  type: 'try_on_deduction' | 'pack_purchase' | 'welcome_bonus' | 'refund' | 'adjustment' | 'placement';
   amount: number;
   description: string;
   shopperId?: string;
@@ -809,6 +810,8 @@ export function createListing(userId: string, input: any): ListingRecord {
   const garment = {
     ...media.externalize(g, 'public', u.id),
     sponsored: false, // only the toggle below can turn this on
+    sizeRun: Array.isArray(g.sizeRun) ? [...new Set((g.sizeRun as unknown[]).filter(isSizeLabel))] : undefined,
+    unisex: g.unisex === true,
     id,
     title,
     price: round2(price),
@@ -1073,6 +1076,32 @@ export function chargeTryOn(shopperId: string, garmentId: string): TryOnCharge {
     if (e instanceof credits.InsufficientCredits) {
       throw new ApiError(402, 'This boutique has no try-on credits right now. You can still browse and contact the shop.');
     }
+    throw e;
+  }
+}
+
+/** Extra credits a seller pays when a sponsored piece is shown to a shopper in a Home look (on top of the try-on credit). */
+export const PLACEMENT_FEE = 1;
+
+/**
+ * Charge the seller for a sponsored Home placement. Only a piece its seller currently features can be charged;
+ * a shopper cannot make a seller pay for a piece that is not sponsored.
+ */
+export function chargePlacement(shopperId: string, garmentId: string): TryOnCharge {
+  const info = lookupGarment(garmentId);
+  if (!info?.sellerId || info.sellerId === shopperId || !info.garment.sponsored) return { ledgerId: null, sellerId: null };
+  try {
+    const r = credits.applyCredit({
+      sellerId: info.sellerId,
+      delta: -PLACEMENT_FEE,
+      type: 'placement',
+      note: `Home placement: ${info.garment.title}`.slice(0, 200),
+      shopperId,
+      garmentTitle: String(info.garment.title || '').slice(0, 120),
+    });
+    return { ledgerId: r.ledgerId, sellerId: info.sellerId };
+  } catch (e) {
+    if (e instanceof credits.InsufficientCredits) return { ledgerId: null, sellerId: null }; // out of credits: no ad, no charge
     throw e;
   }
 }

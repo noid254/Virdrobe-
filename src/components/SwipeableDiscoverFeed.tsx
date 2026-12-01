@@ -60,6 +60,7 @@ export const SwipeableDiscoverFeed: React.FC<Props> = ({
   const [deckIndex, setDeckIndex] = useState(0);
   const [selectedDetailCover, setSelectedDetailCover] = useState<MagazineCover | null>(null);
   const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState(false);
+  const [askSizes, setAskSizes] = useState(false);
   const [showTrendsChart, setShowTrendsChart] = useState(() => false);
 
   // Multi-Filter State
@@ -133,7 +134,10 @@ export const SwipeableDiscoverFeed: React.FC<Props> = ({
       }
 
       // 8. Strict Anatomical Fit Rule (Enforces zero-miss and in-stock check)
-      {
+      if (!hasSizes) {
+        // No sizes yet: only pieces sold in many sizes for everyone (hoodies, tees, scarves).
+        if (!(garment.unisex && garment.sizeRun?.length)) return false;
+      } else {
         // Core rule: never show what does not fit.
         const fit = evaluateGarmentFit(userProfile, garment);
         if (!fit.isMatch) {
@@ -151,7 +155,7 @@ export const SwipeableDiscoverFeed: React.FC<Props> = ({
       filteredOutCount: outCount,
       filterReasons: reasons,
     };
-  }, [covers, userProfile, filters]);
+  }, [covers, userProfile, filters, hasSizes]);
 
   // Active filter count (excluding defaults)
   const activeFilterCount = useMemo(() => {
@@ -176,7 +180,7 @@ export const SwipeableDiscoverFeed: React.FC<Props> = ({
     setDeckIndex((prev) => (prev < filteredCovers.length - 1 ? prev + 1 : 0));
   };
 
-  if (!hasSizes) return <QuickSizes onSubmit={onSizes} />;
+  if (!hasSizes && (askSizes || (filteredCovers.length === 0 && !filters.searchQuery.trim()))) return <QuickSizes onSubmit={onSizes} />;
 
   return (
     <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 py-4">
@@ -321,7 +325,9 @@ export const SwipeableDiscoverFeed: React.FC<Props> = ({
         <div className="flex items-center gap-2">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
           <span className="text-zinc-700 font-medium">
-            {`${filteredCovers.length} pieces that fit ${userProfile.name.split(' ')[0] || 'you'} right now`}
+            {hasSizes
+              ? `${filteredCovers.length} pieces that fit ${userProfile.name.split(' ')[0] || 'you'} right now`
+              : `${filteredCovers.length} unisex pieces in many sizes`}
           </span>
           {filteredOutCount > 0 && (
             <span className="text-[11px] text-zinc-500 font-mono">
@@ -331,10 +337,10 @@ export const SwipeableDiscoverFeed: React.FC<Props> = ({
         </div>
 
         <button
-          onClick={onOpenCalibration}
+          onClick={hasSizes ? onOpenCalibration : () => setAskSizes(true)}
           className="text-[11px] font-mono text-zinc-500 hover:text-zinc-900 underline underline-offset-2"
         >
-          Edit size
+          {hasSizes ? 'Edit size' : 'Add my sizes'}
         </button>
       </div>
 

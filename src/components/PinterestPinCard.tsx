@@ -138,6 +138,10 @@ export const PinterestPinCard: React.FC<Props> = ({
           </span>
         </div>
 
+        {garment.sizeRun?.length ? (
+          <p className="text-[10px] text-zinc-500">Sizes {garment.sizeRun.join(' ')}{garment.unisex ? ' · Unisex' : ''}</p>
+        ) : null}
+
         {/* Brand and Boutique Origin */}
         <div className="flex items-center justify-between text-[11px] text-zinc-500">
           <span className="truncate">

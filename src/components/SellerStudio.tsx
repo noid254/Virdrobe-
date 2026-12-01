@@ -6,6 +6,7 @@ import { makeBasicCover } from '../lib/covers';
 import { useAuth } from '../auth/AuthContext';
 import { CoverGenerator } from './CoverGenerator';
 import { Coins, Loader2, PackageCheck, Sparkles, Store, TrendingUp, Wallet } from 'lucide-react';
+import { SIZES, SizeLabel, rangeForSizeRun } from '../lib/sizes';
 
 interface Dash {
   ledger: { balance: number; totalTryOnsServed: number; costPerTryOnUsd: number; transactions: any[] };
@@ -36,7 +37,8 @@ const Stat: React.FC<{ label: string; value: string; sub?: string; accent?: stri
   </div>
 );
 
-const blankItem = {
+const blankItem: any = {
+  sizeRun: [] as string[], unisex: false,
   title: '', brand: '', category: 'tops', color: '', fabric: '', price: '', imageUrl: '', labelSize: '',
   chestMin: '', chestMax: '', waistMin: '', waistMax: '', hipsMin: '', hipsMax: '', commission: '',
 };
@@ -79,12 +81,15 @@ export const SellerStudio: React.FC<{ user: AccountUser; onToast: (m: string) =>
   const num = (v: string) => parseFloat(v);
   const addItem = (e: React.FormEvent) => {
     e.preventDefault();
-    const m = {
-      chestMin: num(item.chestMin), chestMax: num(item.chestMax),
-      waistMin: num(item.waistMin), waistMax: num(item.waistMax),
-      hipsMin: num(item.hipsMin), hipsMax: num(item.hipsMax),
-      labelSize: item.labelSize || 'One size',
-    };
+    const run: SizeLabel[] = SIZES.filter((s) => item.sizeRun.includes(s));
+    const m = run.length
+      ? { ...rangeForSizeRun(run), labelSize: run.length > 1 ? `${run[0]}–${run[run.length - 1]}` : run[0] }
+      : {
+          chestMin: num(item.chestMin), chestMax: num(item.chestMax),
+          waistMin: num(item.waistMin), waistMax: num(item.waistMax),
+          hipsMin: num(item.hipsMin), hipsMax: num(item.hipsMax),
+          labelSize: item.labelSize || 'One size',
+        };
     if (Object.values(m).some((v) => typeof v === 'number' && Number.isNaN(v))) {
       onToast('Fill in all chest, waist and hips measurements (inches) so the fit engine can match shoppers.');
       return;
@@ -93,7 +98,7 @@ export const SellerStudio: React.FC<{ user: AccountUser; onToast: (m: string) =>
       title: item.title, brand: item.brand || user.seller!.shopName, category: item.category,
       color: item.color, fabric: item.fabric, condition: 'new_with_tags', fitType: 'regular',
       price: num(item.price), originalRetailPrice: num(item.price), imageUrl: item.imageUrl.trim(),
-      measurements: m, tags: [], inStock: true, sellerBoutiqueType: 'independent_label',
+      measurements: m, sizeRun: run.length ? run : undefined, unisex: !!item.unisex, tags: [], inStock: true, sellerBoutiqueType: 'independent_label',
     };
     act(
       () =>
@@ -227,12 +232,24 @@ export const SellerStudio: React.FC<{ user: AccountUser; onToast: (m: string) =>
               <input className={inputCls} placeholder="Label size (e.g. M, UK 10)" value={item.labelSize} onChange={(e) => setItem({ ...item, labelSize: e.target.value })} />
               <input className={inputCls} type="number" inputMode="decimal" step="0.1" placeholder={`Commission % (default ${pct(d.defaultCommissionRate)})`} value={item.commission} onChange={(e) => setItem({ ...item, commission: e.target.value })} />
             </div>
-            <p className="text-[11px] text-zinc-500">Garment measurements in inches (min and max) so shoppers see only what fits them:</p>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <p className="text-[11px] text-zinc-500">Sold in several sizes (hoodie, tee, scarf)? Tick the sizes you stock. Shoppers whose size is ticked will see it; no measurements needed.</p>
+            <div className="flex flex-wrap gap-1.5">
+              {SIZES.map((sz) => {
+                const on = item.sizeRun.includes(sz);
+                return (
+                  <button type="button" key={sz} onClick={() => setItem({ ...item, sizeRun: on ? item.sizeRun.filter((x: string) => x !== sz) : [...item.sizeRun, sz] })} className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border ${on ? 'bg-black text-white border-black' : 'bg-white text-zinc-700 border-black/10'}`}>{sz}</button>
+                );
+              })}
+            </div>
+            <label className="flex items-center gap-2 text-xs text-zinc-700">
+              <input type="checkbox" checked={item.unisex} onChange={(e) => setItem({ ...item, unisex: e.target.checked })} /> Unisex: also show to people who have not set their sizes yet
+            </label>
+            {item.sizeRun.length === 0 && <p className="text-[11px] text-zinc-500">Otherwise, garment measurements in inches (min and max) so shoppers see only what fits them:</p>}
+            <div className={`grid grid-cols-2 sm:grid-cols-3 gap-2 ${item.sizeRun.length ? 'hidden' : ''}`}>
               {(['chest', 'waist', 'hips'] as const).map((k) => (
                 <React.Fragment key={k}>
-                  <input required className={inputCls} type="number" inputMode="decimal" step="0.1" placeholder={`${k} min`} value={(item as any)[`${k}Min`]} onChange={(e) => setItem({ ...item, [`${k}Min`]: e.target.value })} />
-                  <input required className={inputCls} type="number" inputMode="decimal" step="0.1" placeholder={`${k} max`} value={(item as any)[`${k}Max`]} onChange={(e) => setItem({ ...item, [`${k}Max`]: e.target.value })} />
+                  <input required={!item.sizeRun.length} className={inputCls} type="number" inputMode="decimal" step="0.1" placeholder={`${k} min`} value={(item as any)[`${k}Min`]} onChange={(e) => setItem({ ...item, [`${k}Min`]: e.target.value })} />
+                  <input required={!item.sizeRun.length} className={inputCls} type="number" inputMode="decimal" step="0.1" placeholder={`${k} max`} value={(item as any)[`${k}Max`]} onChange={(e) => setItem({ ...item, [`${k}Max`]: e.target.value })} />
                 </React.Fragment>
               ))}
             </div>
@@ -256,7 +273,7 @@ export const SellerStudio: React.FC<{ user: AccountUser; onToast: (m: string) =>
                 {l.inStock && (
                   <button
                     disabled={busy}
-                    onClick={() => act(() => api(`/api/seller/listings/${l.id}`, { method: 'PATCH', body: { sponsored: !l.sponsored } }), l.sponsored ? 'No longer featured on Home.' : 'Featured on Home for shoppers it fits. Each look it appears in costs 1 credit.')}
+                    onClick={() => act(() => api(`/api/seller/listings/${l.id}`, { method: 'PATCH', body: { sponsored: !l.sponsored } }), l.sponsored ? 'No longer featured on Home.' : 'Featured on Home for shoppers it fits. Each new look it appears in costs 2 credits (1 try-on + 1 placement).')}
                     className={`mt-2 ml-2 px-3 py-1.5 rounded-full text-xs font-semibold border ${l.sponsored ? 'bg-black text-white border-black' : 'bg-white text-zinc-700 border-black/10'}`}
                   >
                     {l.sponsored ? 'Featured on Home · tap to stop' : 'Feature on Home'}
