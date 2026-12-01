@@ -71,6 +71,7 @@ export interface UserRecord {
   twin?: unknown; // private digital twin
   closet?: unknown[]; // private wardrobe
   looks?: SavedLook[]; // private saved outfits (Fiti Closet)
+  favs?: FavPiece[]; // pieces the person hearted (Fiti Closet favourites)
   affiliate?: AffiliateInfo;
   seller?: SellerInfo;
   wardrobeExtra?: number; // extra wardrobe slots bought (bundles of 50)
@@ -96,6 +97,18 @@ export interface SavedLook {
 }
 
 export const MAX_LOOKS = 60;
+
+export interface FavPiece {
+  id: string; // garment id
+  coverId: string;
+  title: string;
+  category: string;
+  price: number;
+  imageUrl: string;
+  sellerName: string;
+  savedAt: string;
+}
+export const MAX_FAVS = 200;
 
 export interface ListingRecord {
   id: string; // garment id
@@ -503,6 +516,7 @@ export function privateUser(u: UserRecord) {
     twin: u.twin ?? null,
     closet: u.closet ?? [],
     looks: u.looks ?? [],
+    favs: u.favs ?? [],
     wardrobe: { used: realPieces(u.closet), cap: wardrobeCap(u) },
     affiliate: u.affiliate ?? null,
     seller: u.seller ? { ...u.seller, tokenBalance: credits.balanceOf(u.id) } : null,
@@ -562,6 +576,7 @@ export function updateProfile(userId: string, input: any): UserRecord {
   }
 
   if (Array.isArray(input?.looks)) u.looks = cleanLooks(input.looks);
+  if (Array.isArray(input?.favs)) u.favs = cleanFavs(input.favs);
 
   const s = input?.seller;
   if (s && typeof s === 'object') {
@@ -606,6 +621,30 @@ export function updateProfile(userId: string, input: any): UserRecord {
 function smallUrl(v: unknown): string {
   const u = url(v);
   return u && !u.startsWith('data:') && u.length <= 500 ? u : '';
+}
+
+/** Favourite pieces: small snapshots only, capped, re-validated. */
+export function cleanFavs(input: unknown[]): FavPiece[] {
+  if (input.length > MAX_FAVS) throw new ApiError(413, `You can keep up to ${MAX_FAVS} favourites. Remove some to add more.`);
+  const seen = new Set<string>();
+  const out: FavPiece[] = [];
+  for (const raw of input) {
+    const f = raw as any;
+    const id = text(f?.id, 100);
+    if (!id || seen.has(id)) continue;
+    seen.add(id);
+    out.push({
+      id,
+      coverId: text(f?.coverId, 100),
+      title: text(f?.title, 120) || 'Saved piece',
+      category: text(f?.category, 20),
+      price: Math.max(0, Math.min(10_000_000, Number(f?.price) || 0)),
+      imageUrl: smallUrl(f?.imageUrl),
+      sellerName: text(f?.sellerName, 80),
+      savedAt: new Date(Date.parse(f?.savedAt) || Date.now()).toISOString(),
+    });
+  }
+  return out;
 }
 
 /** Saved outfits: small snapshots only, capped, every field re-validated. */

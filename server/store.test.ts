@@ -395,6 +395,19 @@ test('GPU pre-warm: throttled, capped, harmless when off', () => {
   process.env.RUNPOD_API_BASE = 'http://runpod.test/v2';
 });
 
+test('favourites: kept per user, deduped, validated, capped, no inline images', () => {
+  freshDir();
+  store._resetForTests();
+  const u = store.signUp({ email: 'f@x.com', password: 'password123', name: 'Faves' });
+  const fav = (id: string, extra: any = {}) => ({ id, coverId: 'c' + id, title: 'Dress', category: 'dresses', price: 20, imageUrl: 'https://images.unsplash.com/x.jpg', sellerName: 'Shop', ...extra });
+  store.updateProfile(u.id, { favs: [fav('a'), fav('a'), { id: '' }, fav('b', { imageUrl: PNG, price: -3 })] });
+  const saved = (store.privateUser(store.getUser(u.id)!) as any).favs;
+  assert.deepEqual(saved.map((f: any) => f.id), ['a', 'b']);
+  assert.equal(saved[1].imageUrl, '', 'inline data images are never stored');
+  assert.equal(saved[1].price, 0);
+  assert.throws(() => store.updateProfile(u.id, { favs: Array.from({ length: 201 }, (_, i) => fav('x' + i)) }), (e: any) => e.status === 413);
+});
+
 test.after(() => {
   globalThis.fetch = realFetch;
   store._resetForTests();

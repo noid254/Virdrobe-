@@ -2,9 +2,12 @@ import React from 'react';
 import { AccountUser, Role } from '../types/account';
 import { UserFitProfile } from '../types/schema';
 import { UserMenu } from './UserMenu';
-import { Coins, Compass, Home, ScanLine, Shirt, SlidersHorizontal, Sparkles, Store, Tag } from 'lucide-react';
+import { Coins, Compass, Heart, Home, Plus, SlidersHorizontal, Store, Tag, User } from 'lucide-react';
 
-export type TabId = 'home' | 'discover' | 'closet' | 'match' | 'affiliate' | 'studio';
+export type TabId = 'home' | 'discover' | 'closet' | 'match' | 'favs' | 'profile' | 'affiliate' | 'studio';
+
+/** Pages that live under a tab but are not in the bar (Closet and Match open from Home and Profile). */
+export const SUB_TABS: TabId[] = ['closet', 'match'];
 
 interface Props {
   activeTab: TabId;
@@ -27,12 +30,11 @@ export const tabsForRole = (role: Role): { id: TabId; label: string; Icon: React
     ];
   }
   const tabs = [
-    { id: 'discover' as TabId, label: 'Shop', Icon: Compass, color: 'text-[#8a6038]' },
-    { id: 'home' as TabId, label: 'Today', Icon: Home, color: 'text-[#b8895c]' },
-    { id: 'closet' as TabId, label: 'Closet', Icon: Shirt, color: 'text-amber-500' },
-    { id: 'match' as TabId, label: 'Match', Icon: Sparkles, color: 'text-[#b8895c]' },
+    { id: 'home' as TabId, label: 'Home', Icon: Home, color: 'text-[#b8895c]' },
+    { id: 'discover' as TabId, label: 'Discover', Icon: Compass, color: 'text-[#8a6038]' },
+    { id: 'favs' as TabId, label: 'Favourites', Icon: Heart, color: 'text-[#b8895c]' },
+    { id: 'profile' as TabId, label: 'Profile', Icon: User, color: 'text-[#8a6038]' },
   ];
-  if (role === 'affiliate') tabs.push({ id: 'affiliate' as TabId, label: 'Earnings', Icon: Tag, color: 'text-emerald-600' });
   return tabs;
 };
 
@@ -58,7 +60,7 @@ export const Navbar: React.FC<Props> = ({
           <button
             onClick={() => {
               window.location.hash = '#/';
-              onSelectTab(user.activeRole === 'seller' ? 'studio' : 'discover');
+              onSelectTab(user.activeRole === 'seller' ? 'studio' : 'home');
             }}
             className="flex items-center gap-2 group shrink-0"
             aria-label="Fiti Closet home"
@@ -98,6 +100,9 @@ export const Navbar: React.FC<Props> = ({
           </nav>
 
           <div className="flex items-center gap-2 min-w-0">
+            {showFit && (
+              <button onClick={onScan} className="hidden sm:flex items-center gap-1 px-3 py-1.5 rounded-xl bg-black text-white text-xs font-semibold"><Plus className="w-3.5 h-3.5" /> Add</button>
+            )}
             {showFit && (
               <button
                 onClick={onOpenCalibration}
@@ -148,10 +153,10 @@ export const Navbar: React.FC<Props> = ({
               <div className="flex-1 flex justify-center">
                 <button
                   onClick={onScan}
-                  aria-label="Add a piece to your closet"
+                  aria-label="Add to closet, try on with camera, or scan a QR"
                   className={`-mt-5 w-14 h-14 rounded-full shadow-xl shadow-black/40 border-4 flex items-center justify-center bg-black text-white border-white`}
                 >
-                  <ScanLine className="w-6 h-6" />
+                  <Plus className="w-7 h-7" />
                 </button>
               </div>
             )}

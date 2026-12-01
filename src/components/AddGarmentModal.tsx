@@ -9,6 +9,8 @@ interface Props {
   userProfile: UserFitProfile;
   onSaveGarment: (garment: Garment) => void;
   wardrobe?: { used: number; cap: number };
+  /** A photo already taken with the camera: pre-fills the photo step. */
+  initialFile?: File | null;
 }
 
 const CATEGORIES: { id: Garment['category']; label: string }[] = [
@@ -48,7 +50,7 @@ const STYLES = [
   { id: 'sporty', label: 'Sporty' },
 ] as const;
 
-export const AddGarmentModal: React.FC<Props> = ({ isOpen, onClose, userProfile, onSaveGarment, wardrobe }) => {
+export const AddGarmentModal: React.FC<Props> = ({ isOpen, onClose, userProfile, onSaveGarment, wardrobe, initialFile }) => {
   const [photo, setPhoto] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -73,8 +75,9 @@ export const AddGarmentModal: React.FC<Props> = ({ isOpen, onClose, userProfile,
       setStyle('everyday');
       setWorn(false);
       setCost('');
+      if (initialFile) photoToDataUrl(initialFile).then(setPhoto).catch((e) => setError(e.message || 'Could not read that photo.'));
     }
-  }, [isOpen]);
+  }, [isOpen]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!isOpen) return null;
 

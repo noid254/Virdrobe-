@@ -3,6 +3,7 @@ import { Garment } from '../types/schema';
 import { SavedLook } from '../types/account';
 import { Outfit, lookOfTheDay, outfitItems, outfitTitle } from '../lib/stylist';
 import { Weather, suggestVibe } from '../lib/weather';
+import { TwinHero } from './TwinHero';
 import { CalendarDays, Compass, Info, Plus, Shirt, Sparkles, WandSparkles } from 'lucide-react';
 
 interface Props {
@@ -10,6 +11,7 @@ interface Props {
   closet: Garment[];
   weather: Weather | null;
   looks: SavedLook[];
+  twinPhoto?: string;
   needsSetup: boolean;
   onSetup: () => void;
   onClearSamples: () => void;
@@ -26,7 +28,7 @@ const greeting = () => {
   return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
 };
 
-export const FitiHome: React.FC<Props> = ({ name, closet, weather, looks, needsSetup, onSetup, onClearSamples, onAdd, onMatch, onWearToday, onExploreCloset, onDiscover, onOpenLook }) => {
+export const FitiHome: React.FC<Props> = ({ name, closet, weather, looks, twinPhoto, needsSetup, onSetup, onClearSamples, onAdd, onMatch, onWearToday, onExploreCloset, onDiscover, onOpenLook }) => {
   const [why, setWhy] = useState(false);
   const ctx = useMemo(
     () => ({ tempC: weather?.tempC ?? null, rain: weather?.rain, vibe: suggestVibe(weather) }),
@@ -64,8 +66,12 @@ export const FitiHome: React.FC<Props> = ({ name, closet, weather, looks, needsS
         </button>
       )}
 
-      {/* Look of the day */}
-      <div className="mt-4 rounded-3xl overflow-hidden border border-black/5 bg-gradient-to-br from-white to-[#f4f2ee]">
+      {twinPhoto && look && (
+        <TwinHero closet={closet} ctx={ctx} twinPhoto={twinPhoto} onOpen={onWearToday} onSetup={onSetup} />
+      )}
+
+      {/* Look of the day (shown until the person has a twin photo) */}
+      <div hidden={!!(twinPhoto && look)} className="mt-4 rounded-3xl overflow-hidden border border-black/5 bg-gradient-to-br from-white to-[#f4f2ee]">
         {look ? (
           <>
             <div className="grid" style={{ gridTemplateColumns: `repeat(${Math.min(4, outfitItems(look).length)}, minmax(0, 1fr))` }}>

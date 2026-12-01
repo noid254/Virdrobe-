@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { UserFitProfile, DigitalTwin, Garment, MagazineCover } from './types/schema';
-import { Role, SavedLook } from './types/account';
+import { Role, SavedLook, FavPiece } from './types/account';
 import { initialUserProfile, initialDigitalTwin, initialMagazineCovers, initialClosetGarments, discoverMarketGarments, evaluateGarmentFit } from './data/mockDatabase';
 import { useAuth } from './auth/AuthContext';
 import { api, pct } from './lib/api';
 import { useHashRoute } from './lib/useHashRoute';
-import { Navbar, TabId, tabsForRole } from './components/Navbar';
+import { Navbar, TabId, tabsForRole, SUB_TABS } from './components/Navbar';
 import { AuthPage } from './components/AuthPage';
 import { SwipeableDiscoverFeed } from './components/SwipeableDiscoverFeed';
 import { MyVirdrobeCloset } from './components/MyVirdrobeCloset';
@@ -22,6 +22,11 @@ import { AddGarmentModal } from './components/AddGarmentModal';
 import { FitiHome } from './components/FitiHome';
 import { FitiSetup, SetupResult } from './components/FitiSetup';
 import { starterCloset } from './lib/starter';
+import { AddSheet } from './components/AddSheet';
+import { ScanQr } from './components/ScanQr';
+import { FavouritesView } from './components/FavouritesView';
+import { ProfileTab } from './components/ProfileTab';
+import { SizeInput, measurementsFromSizes } from './lib/sizes';
 import { OutfitMatcher } from './components/OutfitMatcher';
 import { SavedLookSheet } from './components/SavedLookSheet';
 import { Outfit, outfitItems } from './lib/stylist';
@@ -43,7 +48,7 @@ export default function App() {
   const { user, loading, logOut, switchRole, saveAccount } = useAuth();
   const [route] = useHashRoute();
 
-  const [activeTab, setActiveTab] = useState<TabId>('discover');
+  const [activeTab, setActiveTab] = useState<TabId>('home');
   const [digitalTwin, setDigitalTwin] = useState<DigitalTwin>(initialDigitalTwin);
   const [triedOnGarmentIds, setTriedOnGarmentIds] = useState<string[]>([]);
   const [feed, setFeed] = useState<{ listingCovers: MagazineCover[]; tryOnCovers: MagazineCover[] }>({
@@ -68,6 +73,13 @@ export default function App() {
   const [authNote, setAuthNote] = useState<string | undefined>();
   // A try-on the person asked for before they had an account or sizes: finished as soon as they are ready.
   const [pendingCover, setPendingCover] = useState<MagazineCover | null>(null);
+  const [showAddSheet, setShowAddSheet] = useState(false);
+  const [showScan, setShowScan] = useState(false);
+  const [cameraFile, setCameraFile] = useState<File | null>(null);
+  // Sizes a visitor gave before signing up: kept on this phone only, saved to the account at sign-up.
+  const [localSizes, setLocalSizes] = useState<SizeInput | null>(() => {
+    try { return JSON.parse(localStorage.getItem('fiti_sizes') || 'null'); } catch { return null; }
+  });
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const toastTimer = useRef<number | undefined>(undefined);
 
@@ -86,7 +98,11 @@ export default function App() {
 
   // ---- Derived per-account data ----
   const userProfile: UserFitProfile = useMemo(() => {
-    if (!user) return initialUserProfile;
+    if (!user) {
+      return localSizes
+        ? { ...initialUserProfile, gender: localSizes.gender, ...measurementsFromSizes(localSizes), fitPreference: 'tailored' }
+        : initialUserProfile;
+    }
     const base: UserFitProfile = user.fit ? { ...initialUserProfile, ...user.fit } : { ...initialUserProfile };
     return {
       ...base,
@@ -96,10 +112,11 @@ export default function App() {
       avatarUrl: user.profile.avatarUrl || base.avatarUrl,
       location: { ...base.location, city: user.profile.city || base.location.city },
     };
-  }, [user]);
+  }, [user, localSizes]);
 
   const closetGarments: Garment[] = useMemo(() => (user?.closet as Garment[]) || [], [user?.closet]);
   const looks: SavedLook[] = useMemo(() => user?.looks || [], [user?.looks]);
+  const favs: FavPiece[] = useMemo(() => user?.favs || [], [user?.favs]);
   const hasTwin = !!(user?.twin as any)?.photoUrl;
 
   // Wake the try-on GPU as soon as a shopper is in, and every few minutes while the tab is open.
@@ -134,8 +151,8 @@ export default function App() {
   // Keep the active tab valid for the active role.
   useEffect(() => {
     if (!user) return;
-    const allowed = tabsForRole(user.activeRole).map((t) => t.id);
-    if (!allowed.includes(activeTab)) setActiveTab(user.activeRole === 'seller' ? 'studio' : 'discover');
+    const allowed: TabId[] = [...tabsForRole(user.activeRole).map((t) => t.id), ...(user.activeRole === 'seller' ? [] : SUB_TABS), ...(user.affiliate ? (['affiliate'] as TabId[]) : [])];
+    if (!allowed.includes(activeTab)) setActiveTab(user.activeRole === 'seller' ? 'studio' : 'home');
   }, [user?.activeRole]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Shop pieces that already fit this person: what "mix with new items" may use.
@@ -199,12 +216,76 @@ export default function App() {
       await saveAccount({ fit, twin, closet: [...samples, ...closetGarments] });
       setDigitalTwin(twin);
       setShowSetup(false);
-      setActiveTab('discover');
+      setActiveTab('home');
       showToast(pendingCover ? 'You are set. Dressing you now.' : 'You are set. Try on any piece, and add your own clothes to your closet.');
     } catch (e: any) {
       setSetupError(e.message || 'Could not save. Please try again.');
     } finally {
       setSetupSaving(false);
+    }
+  };
+
+  const fitFromSizes = (input: SizeInput): UserFitProfile => ({
+    ...userProfile,
+    gender: input.gender,
+    ...measurementsFromSizes(input),
+    fitPreference: 'tailored',
+  });
+
+  const handleQuickSizes = async (input: SizeInput) => {
+    if (!user) {
+      try { localStorage.setItem('fiti_sizes', JSON.stringify(input)); } catch { /* private mode */ }
+      setLocalSizes(input);
+      return;
+    }
+    try {
+      await saveAccount({ fit: fitFromSizes(input) });
+    } catch (e: any) {
+      showToast(e.message);
+    }
+  };
+
+  // A visitor who gave sizes and then signed up keeps them.
+  useEffect(() => {
+    if (user && !user.fit && localSizes) saveAccount({ fit: fitFromSizes(localSizes) }).catch(() => undefined);
+  }, [user?.id, user?.fit]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const isFav = (c: MagazineCover) => favs.some((f) => f.id === c.garmentId);
+  const handleToggleFav = (c: MagazineCover) => {
+    if (!user) return requireSignIn('Create a free account to keep favourites.');
+    const next: FavPiece[] = isFav(c)
+      ? favs.filter((f) => f.id !== c.garmentId)
+      : [{
+          id: c.garmentId,
+          coverId: c.id,
+          title: c.garment.title,
+          category: c.garment.category,
+          price: c.garment.price,
+          imageUrl: c.garment.imageUrl.startsWith('data:') ? c.coverImageUrl : c.garment.imageUrl,
+          sellerName: c.sellerName,
+          savedAt: new Date().toISOString(),
+        }, ...favs];
+    saveAccount({ favs: next }).catch((e) => showToast(e.message));
+  };
+  const handleRemoveFav = (id: string) => saveAccount({ favs: favs.filter((f) => f.id !== id) }).catch((e) => showToast(e.message));
+  const handleTryOnFav = (f: FavPiece) => {
+    const c = covers.find((x) => x.garmentId === f.id || x.id === f.coverId);
+    if (c) handleTryOnCover(c);
+    else showToast('That piece is no longer listed.');
+  };
+
+  const handleQrResult = (text: string) => {
+    setShowScan(false);
+    try {
+      const u = new URL(text, window.location.origin);
+      if (u.origin === window.location.origin) {
+        window.location.hash = u.hash || '#/';
+        setActiveTab('discover');
+      } else {
+        window.open(u.toString(), '_blank', 'noopener');
+      }
+    } catch {
+      showToast('That code is not a shop link.');
     }
   };
 
@@ -275,7 +356,7 @@ export default function App() {
     try {
       await switchRole(r);
       window.location.hash = '#/';
-      setActiveTab(r === 'seller' ? 'studio' : 'discover');
+      setActiveTab(r === 'seller' ? 'studio' : 'home');
     } catch (e: any) {
       showToast(e.message);
     }
@@ -396,17 +477,20 @@ export default function App() {
           <>
             <div className="max-w-7xl mx-auto px-4 pt-5">
               <h1 className="text-2xl sm:text-3xl font-serif-editorial">See it on you before you buy.</h1>
-              <p className="mt-1 text-sm text-zinc-600">Browse real clothes from local sellers. Tap <strong>Try on me</strong> on anything: you only need a photo and your sizes.</p>
+              <p className="mt-1 text-sm text-zinc-600">Only clothes that fit you, from sellers near you. Tell us your size, then tap <strong>Try on me</strong>.</p>
             </div>
             <SwipeableDiscoverFeed
               covers={covers}
               userProfile={userProfile}
-              hasSizes={false}
+              hasSizes={!!localSizes}
+              onSizes={handleQuickSizes}
               onTryOn={handleTryOnCover}
               onShareAffiliate={handleShareCover}
               onBuy={handleBuyCover}
-              onOpenCalibration={() => requireSignIn('Create a free account to see what fits you.')}
+              onOpenCalibration={() => setLocalSizes(null)}
               triedOnGarmentIds={[]}
+              isFav={() => false}
+              onToggleFav={() => requireSignIn('Create a free account to keep favourites.')}
             />
           </>
         )}
@@ -428,7 +512,7 @@ export default function App() {
         user={user}
         userProfile={userProfile}
         onOpenCalibration={() => setIsCalibrationOpen(true)}
-        onScan={() => setIsAddGarmentOpen(true)}
+        onScan={() => setShowAddSheet(true)}
         onSwitchRole={handleSwitchRole}
         onBecomeAffiliate={() => setRoleSetup('affiliate')}
         onBecomeSeller={() => setRoleSetup('seller')}
@@ -457,6 +541,7 @@ export default function App() {
                 closet={closetGarments}
                 weather={weather}
                 looks={looks}
+                twinPhoto={hasTwin ? digitalTwin.photoUrl : undefined}
                 needsSetup={!user.fit || !hasTwin}
                 onSetup={() => setShowSetup(true)}
                 onClearSamples={handleClearSamples}
@@ -497,6 +582,9 @@ export default function App() {
                 onOpenCalibration={() => (user.fit ? setIsCalibrationOpen(true) : setShowSetup(true))}
                 triedOnGarmentIds={triedOnGarmentIds}
                 hasSizes={!!user.fit}
+                onSizes={handleQuickSizes}
+                isFav={isFav}
+                onToggleFav={handleToggleFav}
               />
             )}
 
@@ -508,6 +596,32 @@ export default function App() {
                 onUpdateOutfit={(newOutfit) => setDigitalTwin((prev) => ({ ...prev, activeOutfit: newOutfit }))}
                 onMoveToResale={setSelectedResaleGarment}
                 onAddNewGarment={() => setIsAddGarmentOpen(true)}
+              />
+            )}
+
+            {activeTab === 'favs' && (
+              <FavouritesView
+                favs={favs}
+                looks={looks}
+                onTryOn={handleTryOnFav}
+                onRemove={handleRemoveFav}
+                onOpenLook={setOpenLook}
+                onDeleteLook={handleDeleteLook}
+                onDiscover={() => setActiveTab('discover')}
+              />
+            )}
+
+            {activeTab === 'profile' && (
+              <ProfileTab
+                user={user}
+                profile={userProfile}
+                closetCount={closetGarments.filter((g) => !g.demo).length}
+                hasTwin={hasTwin}
+                onEditFit={() => (user.fit ? setIsCalibrationOpen(true) : setShowSetup(true))}
+                onCloset={() => setActiveTab('closet')}
+                onMatch={() => goMatch()}
+                onEarnings={isAffiliate ? () => setActiveTab('affiliate') : undefined}
+                onLogOut={logOut}
               />
             )}
 
@@ -556,11 +670,22 @@ export default function App() {
 
       <AddGarmentModal
         isOpen={isAddGarmentOpen}
-        onClose={() => setIsAddGarmentOpen(false)}
+        onClose={() => { setIsAddGarmentOpen(false); setCameraFile(null); }}
+        initialFile={cameraFile}
         userProfile={userProfile}
         onSaveGarment={handleAddNewGarment}
         wardrobe={user.wardrobe}
       />
+
+      {showAddSheet && (
+        <AddSheet
+          onClose={() => setShowAddSheet(false)}
+          onAddToCloset={() => { setShowAddSheet(false); setIsAddGarmentOpen(true); }}
+          onCameraPhoto={(f) => { setShowAddSheet(false); setCameraFile(f); setIsAddGarmentOpen(true); }}
+          onScanQr={() => { setShowAddSheet(false); setShowScan(true); }}
+        />
+      )}
+      {showScan && <ScanQr onClose={() => setShowScan(false)} onResult={handleQrResult} />}
 
       {showSetup && (
         <FitiSetup name={userProfile.name} saving={setupSaving} error={setupError} onFinish={handleFinishSetup} onSkip={() => { setShowSetup(false); setPendingCover(null); }} />

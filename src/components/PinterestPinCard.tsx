@@ -15,6 +15,8 @@ interface Props {
   onShareAffiliate: (cover: MagazineCover) => void;
   onOpenDetail: (cover: MagazineCover) => void;
   isTriedOn?: boolean;
+  isFav?: boolean;
+  onToggleFav?: (cover: MagazineCover) => void;
 }
 
 export const PinterestPinCard: React.FC<Props> = ({
@@ -24,8 +26,11 @@ export const PinterestPinCard: React.FC<Props> = ({
   onShareAffiliate,
   onOpenDetail,
   isTriedOn = false,
+  isFav,
+  onToggleFav,
 }) => {
-  const [isLiked, setIsLiked] = useState(false);
+  const [likedLocal, setIsLiked] = useState(false);
+  const isLiked = isFav ?? likedLocal;
   const [isSaved, setIsSaved] = useState(false);
   const [likeCount, setLikeCount] = useState(cover.likes);
 
@@ -42,6 +47,7 @@ export const PinterestPinCard: React.FC<Props> = ({
 
   const handleLike = (e: React.MouseEvent) => {
     e.stopPropagation();
+    if (onToggleFav) return onToggleFav(cover);
     if (isLiked) {
       setIsLiked(false);
       setLikeCount((prev) => prev - 1);

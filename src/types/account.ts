@@ -44,6 +44,17 @@ export interface AffiliateInfo {
   payoutDetails: string;
 }
 
+export interface FavPiece {
+  id: string;
+  coverId: string;
+  title: string;
+  category: string;
+  price: number;
+  imageUrl: string;
+  sellerName: string;
+  savedAt: string;
+}
+
 export interface SavedLook {
   id: string;
   name: string;
@@ -65,6 +76,7 @@ export interface AccountUser {
   twin: any | null;
   closet: any[];
   looks?: SavedLook[];
+  favs?: FavPiece[];
   wardrobe?: { used: number; cap: number };
   affiliate: AffiliateInfo | null;
   seller: SellerInfo | null;

@@ -5,6 +5,8 @@ import { MagazineCoverCard } from './MagazineCoverCard';
 import { PinDetailModal } from './PinDetailModal';
 import { PinterestFiltersDrawer, FilterState } from './PinterestFiltersDrawer';
 import { TrendingStylesChart } from './TrendingStylesChart';
+import { QuickSizes } from './QuickSizes';
+import { SizeInput } from '../lib/sizes';
 import { evaluateGarmentFit } from '../data/mockDatabase';
 import {
   Search,
@@ -30,8 +32,11 @@ interface Props {
   onBuy?: (cover: MagazineCover) => void;
   onOpenCalibration: () => void;
   triedOnGarmentIds: string[];
-  /** False for visitors and for people who have not given sizes yet: then everything is shown, nothing is hidden for fit. */
+  /** Without sizes the feed shows a size picker instead: Fiti only ever shows what fits. */
   hasSizes: boolean;
+  onSizes: (s: SizeInput) => void | Promise<void>;
+  isFav?: (cover: MagazineCover) => boolean;
+  onToggleFav?: (cover: MagazineCover) => void;
 }
 
 export const SwipeableDiscoverFeed: React.FC<Props> = ({
@@ -43,6 +48,9 @@ export const SwipeableDiscoverFeed: React.FC<Props> = ({
   onOpenCalibration,
   triedOnGarmentIds,
   hasSizes,
+  onSizes,
+  isFav,
+  onToggleFav,
 }) => {
   // View mode: Pinterest Masonry Grid (default) or Editorial Single Cover Deck
   const [viewMode, setViewMode] = useState<'pinterest_masonry' | 'cover_deck'>('pinterest_masonry');
@@ -58,20 +66,11 @@ export const SwipeableDiscoverFeed: React.FC<Props> = ({
     maxPrice: 1000,
     condition: 'all',
     fitType: 'all',
-    maxDistance: hasSizes ? userProfile.radiusMiles || 25 : 9999,
+    maxDistance: userProfile.radiusMiles || 25,
     selectedBoutique: 'all',
     selectedColor: 'all',
-    onlyStrictFit: hasSizes,
+    onlyStrictFit: true,
   });
-
-  // Once someone gives their sizes, start showing what fits them; before that, show everything.
-  const sizesSeen = React.useRef(hasSizes);
-  React.useEffect(() => {
-    if (hasSizes && !sizesSeen.current) {
-      setFilters((p) => ({ ...p, onlyStrictFit: true, maxDistance: userProfile.radiusMiles || 25 }));
-    }
-    sizesSeen.current = hasSizes;
-  }, [hasSizes]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Trending Search Suggestions
   const TRENDING_SEARCHES = ['Trench', 'Totême', 'Helmut Lang', 'Cashmere', 'Silk Gown', 'SoHo', 'Margiela'];
@@ -131,7 +130,8 @@ export const SwipeableDiscoverFeed: React.FC<Props> = ({
       }
 
       // 8. Strict Anatomical Fit Rule (Enforces zero-miss and in-stock check)
-      if (filters.onlyStrictFit) {
+      {
+        // Core rule: never show what does not fit.
         const fit = evaluateGarmentFit(userProfile, garment);
         if (!fit.isMatch) {
           outCount++;
@@ -172,6 +172,8 @@ export const SwipeableDiscoverFeed: React.FC<Props> = ({
   const handleNextDeck = () => {
     setDeckIndex((prev) => (prev < filteredCovers.length - 1 ? prev + 1 : 0));
   };
+
+  if (!hasSizes) return <QuickSizes onSubmit={onSizes} />;
 
   return (
     <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 py-4">
@@ -316,9 +318,7 @@ export const SwipeableDiscoverFeed: React.FC<Props> = ({
         <div className="flex items-center gap-2">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
           <span className="text-zinc-700 font-medium">
-            {hasSizes
-              ? `${filteredCovers.length} pieces for ${userProfile.name.split(' ')[0]} (${userProfile.waistInches}"W • ${userProfile.chestInches}"B)`
-              : `${filteredCovers.length} pieces to browse`}
+            {`${filteredCovers.length} pieces that fit ${userProfile.name.split(' ')[0] || 'you'} right now`}
           </span>
           {filteredOutCount > 0 && (
             <span className="text-[11px] text-zinc-500 font-mono">
@@ -331,7 +331,7 @@ export const SwipeableDiscoverFeed: React.FC<Props> = ({
           onClick={onOpenCalibration}
           className="text-[11px] font-mono text-zinc-500 hover:text-zinc-900 underline underline-offset-2"
         >
-          {hasSizes ? 'Edit size' : 'Add my sizes'}
+          Edit size
         </button>
       </div>
 
@@ -371,10 +371,10 @@ export const SwipeableDiscoverFeed: React.FC<Props> = ({
                 maxPrice: 1000,
                 condition: 'all',
                 fitType: 'all',
-                maxDistance: hasSizes ? 50 : 9999,
+                maxDistance: userProfile.radiusMiles || 25,
                 selectedBoutique: 'all',
                 selectedColor: 'all',
-                onlyStrictFit: hasSizes,
+                onlyStrictFit: true,
               });
             }}
             className="px-5 py-2.5 rounded-full bg-black text-white text-xs font-semibold hover:bg-zinc-200 transition"
@@ -394,6 +394,8 @@ export const SwipeableDiscoverFeed: React.FC<Props> = ({
               onShareAffiliate={onShareAffiliate}
               onOpenDetail={(c) => setSelectedDetailCover(c)}
               isTriedOn={triedOnGarmentIds.includes(cover.garmentId)}
+              isFav={isFav?.(cover)}
+              onToggleFav={onToggleFav}
             />
           ))}
         </div>
