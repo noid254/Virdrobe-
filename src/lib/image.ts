@@ -1,9 +1,14 @@
 /** Read a photo the person picked, shrink it, and return a JPEG data URL (keeps uploads small and fast on mobile data). */
-export async function photoToDataUrl(file: File, maxSide = 1024, quality = 0.85): Promise<string> {
+export async function photoToDataUrl(file: File, maxSide = 1024, quality = 0.85, opts: { person?: boolean } = {}): Promise<string> {
   if (!/^image\//.test(file.type)) throw new Error('Please choose a photo.');
   if (file.size > 25 * 1024 * 1024) throw new Error('That photo is too large (max 25 MB).');
   const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' } as any).catch(() => null);
   if (!bitmap) throw new Error('Could not read that photo. Try a JPG or PNG.');
+  if (opts.person) {
+    // The try-on model needs a standing, full-body, upright photo. Catch the commonest mistakes here.
+    if (bitmap.width >= bitmap.height) throw new Error('Use an upright (portrait) photo of your full body, not a landscape one.');
+    if (bitmap.height < 700) throw new Error('That photo is too small. Use the camera at full quality, full body in frame.');
+  }
   const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
   const w = Math.max(1, Math.round(bitmap.width * scale));
   const h = Math.max(1, Math.round(bitmap.height * scale));

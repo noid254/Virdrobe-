@@ -64,7 +64,7 @@ export const VirtualTryOnModal: React.FC<Props> = ({
     setPublishError('');
     setTokenDeducted(false);
     setUserStylingHeadline(`${userProfile.name.split(' ')[0]}’S EDIT: ${cover.garment.title.toUpperCase()}`);
-    setUserStylingNote(cover.stylingTip || 'Styled effortlessly on an exact 27" waist and 35" bust.');
+    setUserStylingNote(cover.stylingTip || '');
 
     // Deduct 1 token from seller's token ledger
     onDeductSellerToken(cover.sellerId, cover.garment.title, cover.garment.id);
@@ -105,7 +105,9 @@ export const VirtualTryOnModal: React.FC<Props> = ({
     };
 
     runTryOn();
-  }, [isOpen, cover, userProfile, digitalTwin]);
+  }, [isOpen, cover?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Only a new piece starts a new render. Profile objects are rebuilt often; re-rendering on each one
+  // fired duplicate GPU jobs (and was a cause of "previous try-on is still rendering").
 
   if (!isOpen || !cover) return null;
 
@@ -185,7 +187,7 @@ export const VirtualTryOnModal: React.FC<Props> = ({
               {userProfile.name} in {garment.brand}
             </h2>
             <p className="text-xs text-zinc-500">
-              Anatomically calibrated to your 35" chest, 27" waist, and 37" hips.
+              Checked against your sizes: {userProfile.chestInches}" chest, {userProfile.waistInches}" waist, {userProfile.hipsInches}" hips.
             </p>
           </div>
 
@@ -205,10 +207,10 @@ export const VirtualTryOnModal: React.FC<Props> = ({
               <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-[#f4f2ee]">
                 <div className="w-12 h-12 rounded-full border-2 border-[#b8895c] border-t-transparent animate-spin mb-4" />
                 <p className="font-serif-editorial text-lg text-zinc-900">
-                  Synthesizing Virtual Try-On
+                  Dressing your twin
                 </p>
                 <p className="text-xs text-zinc-500 mt-1 max-w-xs font-sans">
-                  Gemini multimodal draping engine is mapping fabric tension and folds to {userProfile.name}’s 3D silhouette...
+                  Usually 15–30 seconds. The picture is an AI preview: fit is checked against your sizes, drape and length are approximate.
                 </p>
               </div>
             ) : (
@@ -254,7 +256,7 @@ export const VirtualTryOnModal: React.FC<Props> = ({
                   Exact Fit Verification
                 </span>
                 <span className="text-xs font-bold text-emerald-600 bg-emerald-950/60 px-2 py-0.5 rounded-full border border-emerald-800/40">
-                  100% Anatomical Match
+                  Fits your sizes
                 </span>
               </div>
 

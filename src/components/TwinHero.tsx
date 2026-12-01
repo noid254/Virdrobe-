@@ -42,6 +42,8 @@ export const TwinHero: React.FC<Props> = ({ closet, ctx, twinPhoto, sponsor, onB
 
   const [i, setI] = useState(0);
   const [renders, setRenders] = useState<Record<string, string>>({});
+  // Pieces listed in a look but not drawn (shoes, a jacket over a top): shown dimmed so the picture never pretends.
+  const [notDrawn, setNotDrawn] = useState<Record<string, string[]>>({});
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState('');
   const auto = useRef(false);
@@ -56,6 +58,7 @@ export const TwinHero: React.FC<Props> = ({ closet, ctx, twinPhoto, sponsor, onB
     try {
       const r = await api<any>('/api/generate-outfit', { body: { garmentIds: outfitItems(o).map((g) => g.id), placement: !!activeSponsor && outfitItems(o).some((g) => g.id === activeSponsor.id) } });
       setRenders((p) => ({ ...p, [o.id]: r.imageUrl }));
+      setNotDrawn((p) => ({ ...p, [o.id]: (r.skipped || []).map((x: any) => x.id) }));
     } catch (e: any) {
       // The advertiser may be out of credits: show the person an ad-free look instead of an error.
       if (activeSponsor && outfitItems(o).some((g) => g.id === activeSponsor.id)) {
@@ -116,7 +119,10 @@ export const TwinHero: React.FC<Props> = ({ closet, ctx, twinPhoto, sponsor, onB
         </div>
         <div className="absolute bottom-3 left-3 right-3 flex gap-1.5 overflow-x-auto">
           {items.map((g) => (
-            <img key={g.id} src={g.cutoutImageUrl || g.imageUrl} alt={g.title} className={`w-11 h-14 rounded-lg object-cover bg-white shadow shrink-0 border ${ad?.id === g.id ? 'border-[#b8895c] border-2' : 'border-white'}`} />
+            <div key={g.id} className="relative shrink-0">
+              <img src={g.cutoutImageUrl || g.imageUrl} alt={g.title} className={`w-11 h-14 rounded-lg object-cover bg-white shadow border ${ad?.id === g.id ? 'border-[#b8895c] border-2' : 'border-white'} ${notDrawn[cur.outfit.id]?.includes(g.id) ? 'opacity-40' : ''}`} />
+              {notDrawn[cur.outfit.id]?.includes(g.id) && <span className="absolute bottom-0.5 inset-x-0.5 text-[8px] leading-tight text-center bg-white/90 rounded">not shown</span>}
+            </div>
           ))}
         </div>
       </div>

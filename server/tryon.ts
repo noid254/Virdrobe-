@@ -46,6 +46,21 @@ export function workerCategory(category: string): WorkerCategory | null {
   }
 }
 
+/**
+ * How the garment photo was taken. This matters a lot: telling the model a hanger or product photo is
+ * "worn by a model" makes it look for a person, find none, and hand back the shopper unchanged.
+ * Product and hanger photos are the norm, so that is the default; sellers and shoppers mark worn photos.
+ */
+export function garmentPhotoType(g: any): 'flat-lay' | 'model' {
+  return g?.photoKind === 'model' ? 'model' : 'flat-lay';
+}
+
+/** Diffusion steps per pass: more is sharper and slower. Tunable on the server without a deploy. */
+export function renderSteps(): number {
+  const n = parseInt(process.env.TRYON_STEPS || '', 10);
+  return Number.isFinite(n) ? Math.max(10, Math.min(50, n)) : 30;
+}
+
 export function isConfigured(): boolean {
   return !!(process.env.RUNPOD_API_KEY && process.env.RUNPOD_ENDPOINT_ID);
 }
@@ -260,7 +275,7 @@ export async function renderTryOn(userId: string, garmentId: unknown): Promise<R
   if (!fit.isMatch) throw new ApiError(409, fit.failReason || 'This item does not fit your measurements.');
 
   const garmentSrc = g.cutoutImageUrl || g.imageUrl;
-  const garmentType = g.cutoutImageUrl ? 'flat-lay' : 'model';
+  const garmentType = garmentPhotoType(g);
 
   const personB64 = await loadImageBase64(photo, userId);
   const key = crypto
@@ -303,7 +318,7 @@ export async function renderTryOn(userId: string, garmentId: unknown): Promise<R
       garment_image: garmentB64,
       category,
       garment_photo_type: garmentType,
-      num_timesteps: 20,
+      num_timesteps: renderSteps(),
     });
     const bytes = Buffer.from(out, 'base64');
     if (bytes.length < 1000 || bytes.length > 20 * 1024 * 1024) {
@@ -368,12 +383,14 @@ export function planOutfitPasses(items: Resolved[]): {
     return { passes, skipped };
   }
   if (bottom) passes.push({ item: bottom, category: 'bottoms' });
-  const upper = outer || top;
+  // Draw the top, not the jacket: one pass can only draw one upper layer, and a shirt the person
+  // picked silently replaced by a jacket is what made looks not match their thumbnails.
+  const upper = top || outer;
   if (upper) passes.push({ item: upper, category: 'tops' });
   for (const r of items) {
     if (passes.some((p) => p.item === r)) continue;
     if (cat(r) === 'shoes') skip(r, 'Shoes are not shown in the preview yet.');
-    else if (r === top && outer) skip(r, 'The preview shows one top layer: the jacket.');
+    else if (r === outer && top) skip(r, 'Jackets are listed but not drawn over a top yet.');
     else if (!workerCategory(cat(r))) skip(r, 'The preview supports clothing only.');
     else skip(r, 'Only one piece per body area is shown.');
   }
@@ -425,7 +442,7 @@ export async function renderOutfit(userId: string, garmentIds: unknown, opts: { 
   const sources = passes.map((p) => {
     const g = p.item.garment;
     const src = g.cutoutImageUrl || g.imageUrl;
-    const type = p.item.own ? (g.photoKind === 'model' ? 'model' : 'flat-lay') : g.cutoutImageUrl ? 'flat-lay' : 'model';
+    const type = garmentPhotoType(g);
     return { src, type, category: p.category, id: p.item.id, own: p.item.own, ownerId: p.item.own ? userId : String(g.sellerId || '') };
   });
 
@@ -482,7 +499,7 @@ export async function renderOutfit(userId: string, garmentIds: unknown, opts: { 
         garment_image: garmentB64[i],
         category: sources[i].category,
         garment_photo_type: sources[i].type,
-        num_timesteps: 20,
+        num_timesteps: renderSteps(),
       });
     }
     const bytes = Buffer.from(current, 'base64');

@@ -277,8 +277,10 @@ const closetItem = (id: string, category: string, title = id) => ({
 test('outfit plan: one piece per body area; dress alone; shoes listed, not drawn', () => {
   const r = (id: string, category: string) => ({ id, own: true, garment: { id, title: id, category } });
   const a = tryon.planOutfitPasses([r('jacket', 'outerwear'), r('top', 'tops'), r('pants', 'bottoms'), r('shoe', 'shoes')]);
-  assert.deepEqual(a.passes.map((p) => [p.item.id, p.category]), [['pants', 'bottoms'], ['jacket', 'tops']]);
-  assert.deepEqual(a.skipped.map((x) => x.id).sort(), ['shoe', 'top']);
+  assert.deepEqual(a.passes.map((p) => [p.item.id, p.category]), [['pants', 'bottoms'], ['top', 'tops']], 'the top the person chose is drawn, not the jacket');
+  assert.deepEqual(a.skipped.map((x) => x.id).sort(), ['jacket', 'shoe']);
+  const j = tryon.planOutfitPasses([r('jacket', 'outerwear'), r('pants', 'bottoms')]);
+  assert.deepEqual(j.passes.map((p) => p.item.id), ['pants', 'jacket'], 'a jacket with no top is drawn');
   const b = tryon.planOutfitPasses([r('d', 'dresses'), r('pants', 'bottoms'), r('shoe', 'shoes')]);
   assert.deepEqual(b.passes.map((p) => p.category), ['one-pieces']);
   assert.equal(b.skipped.length, 2);
@@ -479,6 +481,30 @@ test('concurrent renders for one person queue instead of failing; the same look 
   // more than 3 waiting at once is refused
   const many = await Promise.allSettled([1, 2, 3, 4, 5].map((i) => tryon.renderOutfit(u.id, i % 2 ? ['q_top2'] : ['q_top'])));
   assert.ok(many.some((r) => r.status === 'rejected' && (r as any).reason.status === 429) || many.every((r) => r.status === 'fulfilled'));
+});
+
+test('garment photo type defaults to flat-lay; steps are bounded', () => {
+  assert.equal(tryon.garmentPhotoType({}), 'flat-lay', 'hanger and product photos are the norm');
+  assert.equal(tryon.garmentPhotoType({ cutoutImageUrl: 'x' }), 'flat-lay');
+  assert.equal(tryon.garmentPhotoType({ photoKind: 'model' }), 'model');
+  const old = process.env.TRYON_STEPS;
+  delete process.env.TRYON_STEPS;
+  assert.equal(tryon.renderSteps(), 30);
+  process.env.TRYON_STEPS = '500';
+  assert.equal(tryon.renderSteps(), 50);
+  process.env.TRYON_STEPS = '2';
+  assert.equal(tryon.renderSteps(), 10);
+  if (old === undefined) delete process.env.TRYON_STEPS; else process.env.TRYON_STEPS = old;
+});
+
+test('listing photo kind is cleaned', () => {
+  freshDir();
+  store._resetForTests();
+  const seller = mkSeller('pk@x.com', 'Photo Shop');
+  const a = store.createListing(seller.id, { garment: { title: 'Worn', price: 10, imageUrl: PNG, category: 'tops', photoKind: 'model' }, cover: { headline: 'x' } });
+  const b = store.createListing(seller.id, { garment: { title: 'Odd', price: 10, imageUrl: PNG, category: 'tops', photoKind: 'selfie' }, cover: { headline: 'x' } });
+  assert.equal(a.garment.photoKind, 'model');
+  assert.equal(b.garment.photoKind, 'flat-lay');
 });
 
 test.after(() => {

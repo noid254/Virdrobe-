@@ -51,7 +51,7 @@ export const FitiSetup: React.FC<Props> = ({ name, saving, error, onFinish, onSk
     setBusy(true);
     setPhotoNote('');
     try {
-      const url = await photoToDataUrl(file, 1280);
+      const url = await photoToDataUrl(file, 1536, 0.9, { person: true });
       const probe = new Image();
       await new Promise<void>((ok) => { probe.onload = () => ok(); probe.onerror = () => ok(); probe.src = url; });
       if (probe.width && probe.height < probe.width * 1.2) {
@@ -100,7 +100,7 @@ export const FitiSetup: React.FC<Props> = ({ name, saving, error, onFinish, onSk
         <div className="mt-4 flex-1">
           {step === 0 && (
             <>
-              <p className="text-sm text-zinc-600">Upload a full-body photo: standing straight, head to toe, plain background, fitted clothes if you can.</p>
+              <p className="text-sm text-zinc-600">Upload a full-body photo: stand straight facing the camera, arms relaxed at your sides, head to shoes in frame, plain wall, good light. No props, no leaning, no mirror selfies. Fitted clothes work best.</p>
               {photo ? (
                 <div className="mt-4 relative mx-auto w-52 aspect-[3/4.4] rounded-3xl overflow-hidden bg-zinc-200">
                   <img src={photo} alt="Your photo" className="w-full h-full object-cover object-top" />

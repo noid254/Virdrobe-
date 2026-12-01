@@ -38,7 +38,7 @@ const Stat: React.FC<{ label: string; value: string; sub?: string; accent?: stri
 );
 
 const blankItem: any = {
-  sizeRun: [] as string[], unisex: false,
+  sizeRun: [] as string[], unisex: false, worn: false,
   title: '', brand: '', category: 'tops', color: '', fabric: '', price: '', imageUrl: '', labelSize: '',
   chestMin: '', chestMax: '', waistMin: '', waistMax: '', hipsMin: '', hipsMax: '', commission: '',
 };
@@ -98,7 +98,7 @@ export const SellerStudio: React.FC<{ user: AccountUser; onToast: (m: string) =>
       title: item.title, brand: item.brand || user.seller!.shopName, category: item.category,
       color: item.color, fabric: item.fabric, condition: 'new_with_tags', fitType: 'regular',
       price: num(item.price), originalRetailPrice: num(item.price), imageUrl: item.imageUrl.trim(),
-      measurements: m, sizeRun: run.length ? run : undefined, unisex: !!item.unisex, tags: [], inStock: true, sellerBoutiqueType: 'independent_label',
+      measurements: m, sizeRun: run.length ? run : undefined, unisex: !!item.unisex, photoKind: item.worn ? 'model' : 'flat-lay', tags: [], inStock: true, sellerBoutiqueType: 'independent_label',
     };
     act(
       () =>
@@ -232,6 +232,9 @@ export const SellerStudio: React.FC<{ user: AccountUser; onToast: (m: string) =>
               <input className={inputCls} placeholder="Label size (e.g. M, UK 10)" value={item.labelSize} onChange={(e) => setItem({ ...item, labelSize: e.target.value })} />
               <input className={inputCls} type="number" inputMode="decimal" step="0.1" placeholder={`Commission % (default ${pct(d.defaultCommissionRate)})`} value={item.commission} onChange={(e) => setItem({ ...item, commission: e.target.value })} />
             </div>
+            <label className="flex items-center gap-2 text-xs text-zinc-700">
+              <input type="checkbox" checked={item.worn} onChange={(e) => setItem({ ...item, worn: e.target.checked })} /> A person is wearing it in the photo (leave unticked for hanger or flat photos)
+            </label>
             <p className="text-[11px] text-zinc-500">Sold in several sizes (hoodie, tee, scarf)? Tick the sizes you stock. Shoppers whose size is ticked will see it; no measurements needed.</p>
             <div className="flex flex-wrap gap-1.5">
               {SIZES.map((sz) => {

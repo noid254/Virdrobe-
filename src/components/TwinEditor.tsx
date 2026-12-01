@@ -26,7 +26,7 @@ export const TwinEditor: React.FC<Props> = ({ photoUrl, sizes, onSavePhoto, onSa
     setError('');
     try { await fn(); } catch (e: any) { setError(e.message || 'Something went wrong. Try again.'); } finally { setBusy(false); }
   };
-  const pick = (f?: File | null) => f && run(async () => setPhoto(await photoToDataUrl(f)));
+  const pick = (f?: File | null) => f && run(async () => setPhoto(await photoToDataUrl(f, 1536, 0.9, { person: true })));
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 sm:p-4" onClick={onClose}>
@@ -39,7 +39,7 @@ export const TwinEditor: React.FC<Props> = ({ photoUrl, sizes, onSavePhoto, onSa
         <div className="mx-auto w-40 aspect-[3/4] rounded-2xl overflow-hidden bg-white border border-black/10 flex items-center justify-center text-xs text-zinc-500">
           {photo ? <img src={photo} alt="Your twin" className="w-full h-full object-cover object-top" /> : 'No photo'}
         </div>
-        <p className="mt-2 text-center text-[11px] text-zinc-500">Full body, standing, plain background works best. Only you can see this photo.</p>
+        <p className="mt-2 text-center text-[11px] text-zinc-500">Stand straight, face the camera, arms relaxed at your sides, whole body from head to shoes, plain wall behind you, good light. Fill the frame: no props, no leaning. Only you can see this photo.</p>
 
         <div className="mt-3 grid grid-cols-2 gap-2">
           <button disabled={busy} onClick={() => cam.current?.click()} className="py-2.5 rounded-xl bg-black text-white text-xs font-semibold flex items-center justify-center gap-1.5"><Camera className="w-4 h-4" /> Take photo</button>

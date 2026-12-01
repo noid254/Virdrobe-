@@ -812,6 +812,7 @@ export function createListing(userId: string, input: any): ListingRecord {
     sponsored: false, // only the toggle below can turn this on
     sizeRun: Array.isArray(g.sizeRun) ? [...new Set((g.sizeRun as unknown[]).filter(isSizeLabel))] : undefined,
     unisex: g.unisex === true,
+    photoKind: g.photoKind === 'model' ? 'model' : 'flat-lay',
     id,
     title,
     price: round2(price),
