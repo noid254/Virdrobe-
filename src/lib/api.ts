@@ -21,5 +21,6 @@ export async function api<T = any>(
   return json.data as T;
 }
 
-export const money = (n: number) => `$${(Math.round(n * 100) / 100).toFixed(2)}`;
+/** Kenya shillings, whole numbers. */
+export const money = (n: number) => `KES ${Math.round(Number(n) || 0).toLocaleString('en-KE')}`;
 export const pct = (rate: number) => `${Math.round(rate * 1000) / 10}%`;

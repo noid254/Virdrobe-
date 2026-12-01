@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { MagazineCover, UserFitProfile } from '../types/schema';
+import { money } from '../lib/api';
 import {
   Sparkles,
   Heart,
@@ -133,7 +134,7 @@ export const PinterestPinCard: React.FC<Props> = ({
             {garment.title}
           </h3>
           <span className="text-xs font-bold font-mono text-zinc-800 shrink-0">
-            ${garment.price}
+            {money(garment.price)}
           </span>
         </div>
 

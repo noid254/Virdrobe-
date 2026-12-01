@@ -24,6 +24,9 @@ import {
   Flame,
 } from 'lucide-react';
 
+/** Price ceiling in KES: the top of the slider means no limit. */
+const MAX_PRICE = 100000;
+
 interface Props {
   covers: MagazineCover[];
   userProfile: UserFitProfile;
@@ -63,7 +66,7 @@ export const SwipeableDiscoverFeed: React.FC<Props> = ({
   const [filters, setFilters] = useState<FilterState>({
     searchQuery: '',
     category: 'all',
-    maxPrice: 1000,
+    maxPrice: MAX_PRICE,
     condition: 'all',
     fitType: 'all',
     maxDistance: userProfile.radiusMiles || 25,
@@ -154,7 +157,7 @@ export const SwipeableDiscoverFeed: React.FC<Props> = ({
   const activeFilterCount = useMemo(() => {
     let count = 0;
     if (filters.category !== 'all') count++;
-    if (filters.maxPrice < 1000) count++;
+    if (filters.maxPrice < MAX_PRICE) count++;
     if (filters.condition !== 'all') count++;
     if (filters.fitType !== 'all') count++;
     if (filters.maxDistance < 50) count++;
@@ -276,7 +279,7 @@ export const SwipeableDiscoverFeed: React.FC<Props> = ({
           { label: 'Trousers & Denim', key: 'category', val: 'bottoms' },
           { label: 'Evening Dresses', key: 'category', val: 'dresses' },
           { label: 'Footwear & Boots', key: 'category', val: 'shoes' },
-          { label: 'Under $300', key: 'maxPrice', val: 300 },
+          { label: 'Under KES 3,000', key: 'maxPrice', val: 3000 },
           { label: 'Archival Vintage', key: 'condition', val: 'vintage' },
           { label: 'Within 5 Miles', key: 'maxDistance', val: 5 },
           { label: 'Tailored Fit', key: 'fitType', val: 'tailored' },
@@ -298,7 +301,7 @@ export const SwipeableDiscoverFeed: React.FC<Props> = ({
               onClick={() => {
                 setFilters((prev) => ({
                   ...prev,
-                  [chip.key]: isActive ? (chip.key === 'maxPrice' ? 1000 : chip.key === 'maxDistance' ? 25 : 'all') : chip.val,
+                  [chip.key]: isActive ? (chip.key === 'maxPrice' ? MAX_PRICE : chip.key === 'maxDistance' ? 25 : 'all') : chip.val,
                 }));
               }}
               className={`px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition border ${
@@ -368,7 +371,7 @@ export const SwipeableDiscoverFeed: React.FC<Props> = ({
               setFilters({
                 searchQuery: '',
                 category: 'all',
-                maxPrice: 1000,
+                maxPrice: MAX_PRICE,
                 condition: 'all',
                 fitType: 'all',
                 maxDistance: userProfile.radiusMiles || 25,

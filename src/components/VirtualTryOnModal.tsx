@@ -5,6 +5,7 @@ import {
   DigitalTwin,
 } from '../types/schema';
 import { QRCodeBadge } from './QRCodeBadge';
+import { money } from '../lib/api';
 import {
   Sparkles,
   Download,
@@ -320,7 +321,7 @@ export const VirtualTryOnModal: React.FC<Props> = ({
                     When you publish this try-on, you get a link. If someone buys through it, the seller pays you:
                   </p>
                   <div className="mt-2.5 flex items-center justify-between p-2.5 bg-black/50 rounded-xl border border-black/5">
-                    <span className="text-xs text-zinc-700">Item price: ${garment.price}</span>
+                    <span className="text-xs text-zinc-700">Item price: {money(garment.price)}</span>
                     <span className="text-sm font-bold text-amber-700 font-mono">
                       +${(garment.price * rate).toFixed(2)} ({Math.round(rate * 1000) / 10}%)
                     </span>

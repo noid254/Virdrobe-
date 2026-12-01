@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { MagazineCover, Garment } from '../types/schema';
 import { QRCodeBadge } from './QRCodeBadge';
+import { money } from '../lib/api';
 import {
   Coins,
   DollarSign,
@@ -229,7 +230,7 @@ export const CoverGenerator: React.FC<Props> = ({
                 </div>
                 <div>
                   <label className="text-xs font-mono uppercase tracking-wider text-zinc-500 block mb-1">
-                    Price ($)
+                    Price (KES)
                   </label>
                   <input
                     type="number"
@@ -240,7 +241,7 @@ export const CoverGenerator: React.FC<Props> = ({
                 </div>
                 <div>
                   <label className="text-xs font-mono uppercase tracking-wider text-zinc-500 block mb-1">
-                    Retail ($)
+                    Retail (KES)
                   </label>
                   <input
                     type="number"
@@ -371,7 +372,7 @@ export const CoverGenerator: React.FC<Props> = ({
                     {generatedPreviewCover?.headline || garmentTitle}
                   </h5>
                   <p className="text-[10px] text-zinc-700 line-clamp-1 mt-0.5">
-                    {brand} • ${price}
+                    {brand} • {money(Number(price))}
                   </p>
                 </div>
 

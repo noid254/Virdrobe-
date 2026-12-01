@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Garment, DigitalTwin, UserFitProfile } from '../types/schema';
+import { money } from '../lib/api';
 import {
   Sparkles,
   Tag,
@@ -120,7 +121,7 @@ export const MyVirdrobeCloset: React.FC<Props> = ({
               Closet Net Value
             </span>
             <span className="text-lg font-bold font-serif-editorial text-zinc-900">
-              ${totalClosetValue.toLocaleString()}
+              {money(totalClosetValue)}
             </span>
           </div>
 
@@ -310,10 +311,10 @@ export const MyVirdrobeCloset: React.FC<Props> = ({
 
                       <div className="flex items-center gap-2 mt-2">
                         <span className="text-xs font-bold text-zinc-900">
-                          ${garment.price}
+                          {money(garment.price)}
                         </span>
                         <span className="text-[10px] text-zinc-500 font-mono">
-                          (Orig ${garment.originalRetailPrice})
+                          (Orig {money(garment.originalRetailPrice)})
                         </span>
                       </div>
                     </div>

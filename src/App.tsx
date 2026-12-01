@@ -3,7 +3,7 @@ import { UserFitProfile, DigitalTwin, Garment, MagazineCover } from './types/sch
 import { Role, SavedLook, FavPiece } from './types/account';
 import { initialUserProfile, initialDigitalTwin, initialMagazineCovers, initialClosetGarments, discoverMarketGarments, evaluateGarmentFit } from './data/mockDatabase';
 import { useAuth } from './auth/AuthContext';
-import { api, pct } from './lib/api';
+import { api, pct, money } from './lib/api';
 import { useHashRoute } from './lib/useHashRoute';
 import { Navbar, TabId, tabsForRole, SUB_TABS } from './components/Navbar';
 import { AuthPage } from './components/AuthPage';
@@ -170,6 +170,14 @@ export default function App() {
     }
     return out;
   }, [user?.fit, closetGarments, feed.listingCovers, userProfile]);
+
+  // One sponsored piece per day, rotating, chosen only from pieces that already fit this person.
+  const sponsor: Garment | undefined = useMemo(() => {
+    const pool = shopGarments.filter((g) => g.sponsored && g.inStock);
+    if (!pool.length) return undefined;
+    const day = Math.floor(Date.now() / 86_400_000);
+    return pool[day % pool.length];
+  }, [shopGarments]);
 
   const covers = useMemo(
     () => [...sessionCovers, ...feed.tryOnCovers, ...feed.listingCovers, ...initialMagazineCovers],
@@ -388,7 +396,7 @@ export default function App() {
       };
       setSessionCovers((p) => [resaleCover, ...p]);
     }
-    showToast(`Listed for $${resalePrice}. (Resale listings are shown to you this session; open a seller shop to publish permanently.)`);
+    showToast(`Listed for ${money(resalePrice)}. (Resale listings are shown to you this session; open a seller shop to publish permanently.)`);
   };
 
   const goMatch = (opts: { outfit?: Outfit | null; focusPrompt?: boolean } = {}) => {
@@ -542,6 +550,8 @@ export default function App() {
                 weather={weather}
                 looks={looks}
                 twinPhoto={hasTwin ? digitalTwin.photoUrl : undefined}
+                sponsor={sponsor}
+                onBuySponsor={(g) => handleBuy(g.id)}
                 needsSetup={!user.fit || !hasTwin}
                 onSetup={() => setShowSetup(true)}
                 onClearSamples={handleClearSamples}
@@ -710,7 +720,7 @@ export default function App() {
             <div className="flex flex-col items-center text-center">
               <QRCodeBadge data={shareCover.link} size={120} label="SCAN TO SHOP" showScanEffect />
               <h4 className="font-semibold text-zinc-900 mt-3 text-sm">{shareCover.cover.garment.title}</h4>
-              <p className="text-xs text-zinc-500 mt-0.5">{shareCover.cover.garment.brand} · ${shareCover.cover.garment.price}</p>
+              <p className="text-xs text-zinc-500 mt-0.5">{shareCover.cover.garment.brand} · {money(shareCover.cover.garment.price)}</p>
 
               {isAffiliate ? (
                 <div className="mt-3 p-3 bg-amber-950/30 border border-amber-500/20 rounded-xl w-full text-xs">

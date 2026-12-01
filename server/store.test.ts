@@ -408,6 +408,27 @@ test('favourites: kept per user, deduped, validated, capped, no inline images', 
   assert.throws(() => store.updateProfile(u.id, { favs: Array.from({ length: 201 }, (_, i) => fav('x' + i)) }), (e: any) => e.status === 413);
 });
 
+test('sponsored: seller opt-in needs credits and stock, client cannot self-flag, hides when credits run out', () => {
+  freshDir();
+  store._resetForTests();
+  const seller = mkSeller('sp@x.com', 'Ad Shop');
+  const rec = mkListing(seller.id, 'Wool scarf', 'outerwear');
+  assert.equal(rec.garment.sponsored, false);
+  // a client-supplied flag on the garment is ignored
+  const sneaky = store.createListing(seller.id, { garment: { ...rec.garment, id: undefined, title: 'Sneaky', sponsored: true }, cover: { headline: 'x' } });
+  assert.equal(sneaky.garment.sponsored, false, 'a client cannot flag its own listing as sponsored');
+
+  credits.applyCredit({ sellerId: seller.id, delta: -credits.balanceOf(seller.id), type: 'adjustment' });
+  assert.throws(() => store.updateListing(seller.id, rec.id, { sponsored: true }), (e: any) => e.status === 402);
+
+  store.adminAddCredits(seller.handle, store.MIN_SPONSOR_CREDITS, 'QKSPON01');
+  assert.equal(store.updateListing(seller.id, rec.id, { sponsored: true }).garment.sponsored, true);
+  const inFeed = () => (store.feed() as any).listingCovers.find((c: any) => c.garmentId === rec.id);
+  assert.equal(inFeed().garment.sponsored, true);
+
+  assert.equal(store.updateListing(seller.id, rec.id, { inStock: false }).garment.sponsored, false, 'sold out clears the feature');
+});
+
 test.after(() => {
   globalThis.fetch = realFetch;
   store._resetForTests();

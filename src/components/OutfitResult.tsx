@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Garment } from '../types/schema';
 import { Outfit, outfitItems } from '../lib/stylist';
-import { api } from '../lib/api';
+import { api, money } from '../lib/api';
 import { Bookmark, BookmarkCheck, Check, Loader2, Plus, Sparkles } from 'lucide-react';
 
 export interface RenderState {
@@ -63,7 +63,7 @@ export const OutfitResult: React.FC<Props> = ({ outfit, ownedIds, twinPhoto, has
         <img src={g.cutoutImageUrl || g.imageUrl} alt={g.title} className="w-14 h-14 rounded-2xl object-cover bg-white shadow-md shrink-0" />
         <div className="min-w-0 max-w-[5.5rem]">
           <p className="text-[11px] text-zinc-600">{CAT_LABEL[g.category]}</p>
-          <p className="text-xs font-semibold text-zinc-900">{owned ? 'Yours' : `$${g.price}`}</p>
+          <p className="text-xs font-semibold text-zinc-900">{owned ? 'Yours' : money(g.price)}</p>
         </div>
         {owned ? (
           <span className="w-6 h-6 rounded-full bg-[#b8895c] text-white flex items-center justify-center shrink-0" aria-label="In your closet"><Check className="w-3.5 h-3.5" /></span>

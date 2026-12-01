@@ -1,6 +1,7 @@
 import React from 'react';
 import { SavedLook } from '../types/account';
 import { Trash2, X } from 'lucide-react';
+import { money } from '../lib/api';
 
 export const SavedLookSheet: React.FC<{ look: SavedLook | null; onClose: () => void; onDelete: (id: string) => void }> = ({ look, onClose, onDelete }) => {
   if (!look) return null;
@@ -21,7 +22,7 @@ export const SavedLookSheet: React.FC<{ look: SavedLook | null; onClose: () => v
               {i.imageUrl ? <img src={i.imageUrl} alt="" className="w-12 h-12 rounded-xl object-cover bg-white" /> : <div className="w-12 h-12 rounded-xl bg-zinc-200" />}
               <div className="min-w-0 flex-1">
                 <p className="text-sm text-zinc-900 truncate">{i.title}</p>
-                <p className="text-[11px] text-zinc-500">{i.owned ? 'In your closet' : `Shop piece · $${i.price}`}</p>
+                <p className="text-[11px] text-zinc-500">{i.owned ? 'In your closet' : `Shop piece · ${money(i.price)}`}</p>
               </div>
             </li>
           ))}

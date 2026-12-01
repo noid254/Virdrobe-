@@ -82,6 +82,8 @@ export interface Garment {
   photoKind?: 'flat-lay' | 'model';
   /** A sample piece shown to new people before they add real clothes. Not counted toward the wardrobe limit. */
   demo?: boolean;
+  /** The seller pays to have this piece blended into shoppers' Home looks. Always shown with a Sponsored tag. */
+  sponsored?: boolean;
   inStock: boolean;
   isOwnedByUser?: boolean;
   resaleStatus?: 'not_listed' | 'listed' | 'sold';

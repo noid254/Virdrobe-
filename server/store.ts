@@ -110,6 +110,9 @@ export interface FavPiece {
 }
 export const MAX_FAVS = 200;
 
+/** A seller must hold this many credits to feature a piece on shoppers' Home. */
+export const MIN_SPONSOR_CREDITS = 3;
+
 export interface ListingRecord {
   id: string; // garment id
   sellerId: string;
@@ -805,6 +808,7 @@ export function createListing(userId: string, input: any): ListingRecord {
   const id = uid('lst');
   const garment = {
     ...media.externalize(g, 'public', u.id),
+    sponsored: false, // only the toggle below can turn this on
     id,
     title,
     price: round2(price),
@@ -839,6 +843,16 @@ export function updateListing(userId: string, listingId: string, input: any): Li
   const l = getListing(listingId);
   if (!l || l.sellerId !== userId) throw new ApiError(404, 'Listing not found.');
   if (typeof input?.inStock === 'boolean') l.garment.inStock = input.inStock;
+  if (typeof input?.sponsored === 'boolean') {
+    if (input.sponsored) {
+      if (!l.garment.inStock) throw new ApiError(400, 'Only pieces in stock can be featured.');
+      if (credits.balanceOf(userId) < MIN_SPONSOR_CREDITS) {
+        throw new ApiError(402, `Featuring a piece needs at least ${MIN_SPONSOR_CREDITS} try-on credits in your account.`);
+      }
+    }
+    l.garment.sponsored = input.sponsored;
+  }
+  if (!l.garment.inStock) l.garment.sponsored = false;
   if (input?.price != null) {
     const p = Number(input.price);
     if (!Number.isFinite(p) || p <= 0) throw new ApiError(400, 'Enter a price above zero.');
@@ -955,7 +969,8 @@ export function feed() {
   const visible = (sellerId: string | null | undefined) => !sellerId || !getUser(sellerId)?.seller || credited.has(sellerId);
   const listingCovers = feedListings()
     .filter((l) => l.cover && l.garment.inStock && visible(l.sellerId))
-    .map((l) => ({ ...l.cover, garment: l.garment }));
+    // A piece is only shown as sponsored while its seller can still pay for the renders.
+    .map((l) => ({ ...l.cover, garment: { ...l.garment, sponsored: !!l.garment.sponsored && credits.balanceOf(l.sellerId) >= 1 } }));
   const tryOnCovers = listTryOns({ inStockOnly: true, limit: 200 })
     .filter((v) => visible(v.cover?.sellerId))
     .slice(0, 60)
@@ -1188,6 +1203,7 @@ export function sellerDashboard(userId: string) {
         price: l.garment.price,
         imageUrl: l.garment.imageUrl,
         inStock: !!l.garment.inStock,
+        sponsored: !!l.garment.sponsored,
         commissionRate: l.commissionRate ?? u.seller!.defaultCommissionRate,
       })),
     defaultCommissionRate: u.seller!.defaultCommissionRate,

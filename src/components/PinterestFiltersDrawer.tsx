@@ -1,4 +1,5 @@
 import React from 'react';
+import { money } from '../lib/api';
 import {
   SlidersHorizontal,
   X,
@@ -58,7 +59,7 @@ export const PinterestFiltersDrawer: React.FC<Props> = ({
     onChangeFilters({
       searchQuery: '',
       category: 'all',
-      maxPrice: 1000,
+      maxPrice: 100000,
       condition: 'all',
       fitType: 'all',
       maxDistance: 25,
@@ -132,25 +133,25 @@ export const PinterestFiltersDrawer: React.FC<Props> = ({
           <div>
             <div className="flex justify-between items-center mb-1.5">
               <label className="text-[11px] font-mono uppercase tracking-wider text-zinc-500">
-                Max Price ($ USD)
+                Max price (KES)
               </label>
               <span className="font-bold text-[#8a6038] font-mono text-sm">
-                Up to ${filters.maxPrice}
+                Up to {money(filters.maxPrice)}
               </span>
             </div>
             <input
               type="range"
-              min="100"
-              max="1000"
-              step="25"
+              min="500"
+              max="100000"
+              step="500"
               value={filters.maxPrice}
               onChange={(e) => handleUpdate('maxPrice', Number(e.target.value))}
               className="w-full accent-[#b8895c] cursor-pointer"
             />
             <div className="flex justify-between text-[10px] text-zinc-500 font-mono mt-1">
-              <span>$100</span>
-              <span>$500</span>
-              <span>$1,000+</span>
+              <span>KES 500</span>
+              <span>KES 50,000</span>
+              <span>No limit</span>
             </div>
           </div>
 

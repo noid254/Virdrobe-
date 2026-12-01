@@ -8,6 +8,9 @@ interface Props {
   closet: Garment[];
   ctx: StyleContext;
   twinPhoto?: string;
+  /** A paid piece blended into Today's look. Always labelled. */
+  sponsor?: Garment;
+  onBuySponsor: (g: Garment) => void;
   /** Opens the full outfit page (match, save, buy missing pieces). */
   onOpen: (outfit: Outfit) => void;
   onSetup: () => void;
@@ -17,16 +20,24 @@ const LABELS = ['Today', 'Easy day', 'Smart', 'Evening'];
 const OCCASIONS: (string | undefined)[] = [undefined, 'casual', 'smart work', 'dinner evening'];
 
 /** Home: your own AI twin, wearing outfits built from your closet. Swipe through styles. */
-export const TwinHero: React.FC<Props> = ({ closet, ctx, twinPhoto, onOpen, onSetup }) => {
+export const TwinHero: React.FC<Props> = ({ closet, ctx, twinPhoto, sponsor, onBuySponsor, onOpen, onSetup }) => {
+  // If the sponsored look cannot be dressed (seller out of credits), it quietly drops out.
+  const [dropSponsor, setDropSponsor] = useState(false);
+  const activeSponsor = dropSponsor ? undefined : sponsor;
   const outfits = useMemo(() => {
     const seen = new Set<string>();
     const out: { label: string; outfit: Outfit }[] = [];
     OCCASIONS.forEach((occ, i) => {
-      const [o] = buildOutfits(closet.map((garment) => ({ garment, owned: true })), { ...ctx, occasion: occ }, { count: 1 });
+      const pool = closet.map((garment) => ({ garment, owned: true }));
+      const withAd = i === 0 && activeSponsor;
+      if (withAd) pool.push({ garment: activeSponsor!, owned: false });
+      let [o] = buildOutfits(pool, { ...ctx, occasion: occ }, withAd ? { count: 1, anchor: activeSponsor, requireNew: true } : { count: 1 });
+      // The ad never costs the person their look: no good match with it means an ad-free Today.
+      if (!o && withAd) [o] = buildOutfits(closet.map((garment) => ({ garment, owned: true })), { ...ctx, occasion: occ }, { count: 1 });
       if (o && !seen.has(o.id)) { seen.add(o.id); out.push({ label: LABELS[i], outfit: o }); }
     });
     return out;
-  }, [closet, ctx]);
+  }, [closet, ctx, activeSponsor]);
 
   const [i, setI] = useState(0);
   const [renders, setRenders] = useState<Record<string, string>>({});
@@ -45,7 +56,13 @@ export const TwinHero: React.FC<Props> = ({ closet, ctx, twinPhoto, onOpen, onSe
       const r = await api<any>('/api/generate-outfit', { body: { garmentIds: outfitItems(o).map((g) => g.id) } });
       setRenders((p) => ({ ...p, [o.id]: r.imageUrl }));
     } catch (e: any) {
-      setError(e.message || 'Could not dress you right now. Try again in a moment.');
+      // The advertiser may be out of credits: show the person an ad-free look instead of an error.
+      if (activeSponsor && outfitItems(o).some((g) => g.id === activeSponsor.id)) {
+        auto.current = false;
+        setDropSponsor(true);
+      } else {
+        setError(e.message || 'Could not dress you right now. Try again in a moment.');
+      }
     } finally {
       setBusy(null);
     }
@@ -62,6 +79,7 @@ export const TwinHero: React.FC<Props> = ({ closet, ctx, twinPhoto, onOpen, onSe
   if (!cur) return null;
   const items = outfitItems(cur.outfit);
   const shown = renders[cur.outfit.id] || twinPhoto;
+  const ad = activeSponsor && items.some((g) => g.id === activeSponsor.id) ? activeSponsor : undefined;
 
   return (
     <div className="mt-4 rounded-3xl overflow-hidden border border-black/5 bg-white">
@@ -94,7 +112,7 @@ export const TwinHero: React.FC<Props> = ({ closet, ctx, twinPhoto, onOpen, onSe
         </div>
         <div className="absolute bottom-3 left-3 right-3 flex gap-1.5 overflow-x-auto">
           {items.map((g) => (
-            <img key={g.id} src={g.cutoutImageUrl || g.imageUrl} alt={g.title} className="w-11 h-14 rounded-lg object-cover bg-white border border-white shadow shrink-0" />
+            <img key={g.id} src={g.cutoutImageUrl || g.imageUrl} alt={g.title} className={`w-11 h-14 rounded-lg object-cover bg-white shadow shrink-0 border ${ad?.id === g.id ? 'border-[#b8895c] border-2' : 'border-white'}`} />
           ))}
         </div>
       </div>
@@ -105,6 +123,16 @@ export const TwinHero: React.FC<Props> = ({ closet, ctx, twinPhoto, onOpen, onSe
           <button onClick={() => dress(cur.outfit)} className="flex-1 py-2.5 rounded-full bg-[#b8895c] text-white text-sm font-semibold flex items-center justify-center gap-1.5"><Sparkles className="w-4 h-4" /> Dress me</button>
         )}
       </div>
+      {ad && (
+        <div className="mx-3 mb-3 flex items-center gap-2 rounded-2xl bg-[#f4f2ee] p-2.5">
+          <img src={ad.imageUrl} alt="" className="w-10 h-12 rounded-lg object-cover bg-white" />
+          <div className="flex-1 min-w-0">
+            <p className="text-[10px] uppercase tracking-widest text-[#8a6038] font-semibold">Sponsored · {ad.sellerName}</p>
+            <p className="text-xs font-semibold truncate">{ad.title}</p>
+          </div>
+          <button onClick={() => onBuySponsor(ad)} className="px-3 py-1.5 rounded-full bg-black text-white text-[11px] font-semibold">Order</button>
+        </div>
+      )}
       {error && <p className="px-4 pb-3 -mt-1 text-xs text-red-600">{error}</p>}
     </div>
   );

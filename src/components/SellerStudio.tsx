@@ -19,7 +19,7 @@ interface Dash {
     topGarments: { id: string; title: string; orders: number; revenue: number }[];
   };
   orders: any[];
-  listings: { id: string; title: string; price: number; imageUrl: string; inStock: boolean; commissionRate: number }[];
+  listings: { id: string; title: string; price: number; imageUrl: string; inStock: boolean; sponsored: boolean; commissionRate: number }[];
   defaultCommissionRate: number;
 }
 
@@ -222,7 +222,7 @@ export const SellerStudio: React.FC<{ user: AccountUser; onToast: (m: string) =>
               </select>
               <input className={inputCls} placeholder="Colour" value={item.color} onChange={(e) => setItem({ ...item, color: e.target.value })} />
               <input className={inputCls} placeholder="Fabric" value={item.fabric} onChange={(e) => setItem({ ...item, fabric: e.target.value })} />
-              <input required className={inputCls} type="number" inputMode="decimal" min="0" step="0.01" placeholder="Price (USD)" value={item.price} onChange={(e) => setItem({ ...item, price: e.target.value })} />
+              <input required className={inputCls} type="number" inputMode="decimal" min="0" step="1" placeholder="Price (KES)" value={item.price} onChange={(e) => setItem({ ...item, price: e.target.value })} />
               <input required className={`${inputCls} sm:col-span-2`} placeholder="Photo link (https://...)" value={item.imageUrl} onChange={(e) => setItem({ ...item, imageUrl: e.target.value })} />
               <input className={inputCls} placeholder="Label size (e.g. M, UK 10)" value={item.labelSize} onChange={(e) => setItem({ ...item, labelSize: e.target.value })} />
               <input className={inputCls} type="number" inputMode="decimal" step="0.1" placeholder={`Commission % (default ${pct(d.defaultCommissionRate)})`} value={item.commission} onChange={(e) => setItem({ ...item, commission: e.target.value })} />
@@ -253,6 +253,15 @@ export const SellerStudio: React.FC<{ user: AccountUser; onToast: (m: string) =>
                 >
                   {l.inStock ? 'In stock · tap to mark sold out' : 'Sold out · tap to restock'}
                 </button>
+                {l.inStock && (
+                  <button
+                    disabled={busy}
+                    onClick={() => act(() => api(`/api/seller/listings/${l.id}`, { method: 'PATCH', body: { sponsored: !l.sponsored } }), l.sponsored ? 'No longer featured on Home.' : 'Featured on Home for shoppers it fits. Each look it appears in costs 1 credit.')}
+                    className={`mt-2 ml-2 px-3 py-1.5 rounded-full text-xs font-semibold border ${l.sponsored ? 'bg-black text-white border-black' : 'bg-white text-zinc-700 border-black/10'}`}
+                  >
+                    {l.sponsored ? 'Featured on Home · tap to stop' : 'Feature on Home'}
+                  </button>
+                )}
               </div>
             </div>
           ))}

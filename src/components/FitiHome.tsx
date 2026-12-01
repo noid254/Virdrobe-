@@ -12,6 +12,8 @@ interface Props {
   weather: Weather | null;
   looks: SavedLook[];
   twinPhoto?: string;
+  sponsor?: Garment;
+  onBuySponsor: (g: Garment) => void;
   needsSetup: boolean;
   onSetup: () => void;
   onClearSamples: () => void;
@@ -28,7 +30,7 @@ const greeting = () => {
   return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
 };
 
-export const FitiHome: React.FC<Props> = ({ name, closet, weather, looks, twinPhoto, needsSetup, onSetup, onClearSamples, onAdd, onMatch, onWearToday, onExploreCloset, onDiscover, onOpenLook }) => {
+export const FitiHome: React.FC<Props> = ({ name, closet, weather, looks, twinPhoto, sponsor, onBuySponsor, needsSetup, onSetup, onClearSamples, onAdd, onMatch, onWearToday, onExploreCloset, onDiscover, onOpenLook }) => {
   const [why, setWhy] = useState(false);
   const ctx = useMemo(
     () => ({ tempC: weather?.tempC ?? null, rain: weather?.rain, vibe: suggestVibe(weather) }),
@@ -67,7 +69,7 @@ export const FitiHome: React.FC<Props> = ({ name, closet, weather, looks, twinPh
       )}
 
       {twinPhoto && look && (
-        <TwinHero closet={closet} ctx={ctx} twinPhoto={twinPhoto} onOpen={onWearToday} onSetup={onSetup} />
+        <TwinHero closet={closet} ctx={ctx} twinPhoto={twinPhoto} sponsor={sponsor} onBuySponsor={onBuySponsor} onOpen={onWearToday} onSetup={onSetup} />
       )}
 
       {/* Look of the day (shown until the person has a twin photo) */}

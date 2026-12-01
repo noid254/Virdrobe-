@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Garment, UserFitProfile } from '../types/schema';
+import { money } from '../lib/api';
 import {
   ArrowRightLeft,
   DollarSign,
@@ -158,7 +159,7 @@ export const NoLongerFitsModal: React.FC<Props> = ({
               <p className="text-[11px] font-mono text-zinc-500 uppercase">{garment.brand}</p>
               <h4 className="text-sm font-semibold text-zinc-900">{garment.title}</h4>
               <p className="text-xs text-zinc-500 mt-0.5">
-                Original Retail: ${garment.originalRetailPrice} • Purchased: ${garment.price}
+                Original Retail: {money(garment.originalRetailPrice)} • Purchased: {money(garment.price)}
               </p>
             </div>
           </div>
@@ -178,7 +179,7 @@ export const NoLongerFitsModal: React.FC<Props> = ({
               )}
             </div>
             <div className="relative">
-              <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500 font-bold">$</span>
+              <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500 font-bold">KES</span>
               <input
                 type="number"
                 value={resalePrice}

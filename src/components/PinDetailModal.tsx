@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { MagazineCover, UserFitProfile } from '../types/schema';
 import { QRCodeBadge } from './QRCodeBadge';
+import { money } from '../lib/api';
 import {
   Sparkles,
   Heart,
@@ -116,11 +117,11 @@ export const PinDetailModal: React.FC<Props> = ({
                 </span>
                 <div className="flex items-baseline gap-2">
                   <span className="text-2xl font-black font-serif-editorial text-zinc-900">
-                    ${garment.price}
+                    {money(garment.price)}
                   </span>
                   {garment.originalRetailPrice > garment.price && (
                     <span className="text-xs text-zinc-500 line-through">
-                      ${garment.originalRetailPrice}
+                      {money(garment.originalRetailPrice)}
                     </span>
                   )}
                   <span className="text-[11px] font-semibold text-emerald-600 font-mono">
@@ -191,7 +192,7 @@ export const PinDetailModal: React.FC<Props> = ({
                   onClick={() => onBuy(cover)}
                   className="py-3 px-5 rounded-2xl bg-gradient-to-r from-amber-500 to-[#b8895c] text-white font-semibold text-xs tracking-wider uppercase shadow-xl flex items-center justify-center gap-2"
                 >
-                  <span>Buy · ${garment.price}</span>
+                  <span>Buy · {money(garment.price)}</span>
                 </button>
               )}
 

@@ -1,5 +1,6 @@
 import React from 'react';
 import { MagazineCover, UserFitProfile } from '../types/schema';
+import { money } from '../lib/api';
 import {
   Sparkles,
   Heart,
@@ -101,7 +102,7 @@ export const MagazineCoverCard: React.FC<Props> = ({
               {cover.headline}
             </h2>
             <div className="flex items-center gap-2 text-xs text-zinc-700 font-mono">
-              <span className="font-bold text-zinc-900">${garment.price}</span>
+              <span className="font-bold text-zinc-900">{money(garment.price)}</span>
               <span>•</span>
               <span className="text-zinc-700">{garment.brand}</span>
               <span>•</span>
