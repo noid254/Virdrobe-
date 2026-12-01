@@ -162,8 +162,8 @@ export const VirtualTryOnModal: React.FC<Props> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/90 backdrop-blur-lg">
-      <div className="relative w-full max-w-4xl max-h-[96dvh] overflow-y-auto bg-[#0d0e12] border border-black/10 rounded-3xl p-4 sm:p-7 shadow-2xl text-zinc-800">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/50 backdrop-blur-md">
+      <div className="relative w-full max-w-4xl max-h-[96dvh] overflow-y-auto bg-[#f4f2ee] border border-black/10 rounded-3xl p-4 sm:p-7 shadow-2xl text-zinc-800">
         {/* Header */}
         <div className="flex items-start justify-between border-b border-black/5 pb-4">
           <div>
@@ -266,7 +266,7 @@ export const VirtualTryOnModal: React.FC<Props> = ({
                       User {userProfile.chestInches}" in {garment.measurements.chestMin}"-{garment.measurements.chestMax}" range
                     </span>
                   </div>
-                  <div className="w-full h-1.5 bg-black/60 rounded-full overflow-hidden">
+                  <div className="w-full h-1.5 bg-zinc-200 rounded-full overflow-hidden">
                     <div className="h-full bg-emerald-400 rounded-full w-[98%]" />
                   </div>
                 </div>
@@ -278,7 +278,7 @@ export const VirtualTryOnModal: React.FC<Props> = ({
                       User {userProfile.waistInches}" in {garment.measurements.waistMin}"-{garment.measurements.waistMax}" range
                     </span>
                   </div>
-                  <div className="w-full h-1.5 bg-black/60 rounded-full overflow-hidden">
+                  <div className="w-full h-1.5 bg-zinc-200 rounded-full overflow-hidden">
                     <div className="h-full bg-emerald-400 rounded-full w-[99%]" />
                   </div>
                 </div>
@@ -290,14 +290,14 @@ export const VirtualTryOnModal: React.FC<Props> = ({
                       User {userProfile.hipsInches}" in {garment.measurements.hipsMin}"-{garment.measurements.hipsMax}" range
                     </span>
                   </div>
-                  <div className="w-full h-1.5 bg-black/60 rounded-full overflow-hidden">
+                  <div className="w-full h-1.5 bg-zinc-200 rounded-full overflow-hidden">
                     <div className="h-full bg-emerald-400 rounded-full w-[97%]" />
                   </div>
                 </div>
               </div>
 
               {stylistCommentary && (
-                <p className="text-[11px] text-zinc-700 bg-black/30 p-2.5 rounded-xl border border-black/5 mt-3 leading-relaxed">
+                <p className="text-[11px] text-zinc-700 bg-zinc-100 p-2.5 rounded-xl border border-black/5 mt-3 leading-relaxed">
                   <strong className="text-[#8a6038] font-mono text-[10px] uppercase block">
                     Tailoring Note:
                   </strong>
@@ -320,7 +320,7 @@ export const VirtualTryOnModal: React.FC<Props> = ({
                   <p className="text-xs text-zinc-700 leading-relaxed">
                     When you publish this try-on, you get a link. If someone buys through it, the seller pays you:
                   </p>
-                  <div className="mt-2.5 flex items-center justify-between p-2.5 bg-black/50 rounded-xl border border-black/5">
+                  <div className="mt-2.5 flex items-center justify-between p-2.5 bg-zinc-100 rounded-xl border border-black/5">
                     <span className="text-xs text-zinc-700">Item price: {money(garment.price)}</span>
                     <span className="text-sm font-bold text-amber-700 font-mono">
                       +${(garment.price * rate).toFixed(2)} ({Math.round(rate * 1000) / 10}%)
@@ -370,7 +370,7 @@ export const VirtualTryOnModal: React.FC<Props> = ({
               </p>
             )}
             {shareLink && (
-              <div className="flex items-center gap-2 bg-black/50 border border-emerald-500/30 rounded-xl p-2.5">
+              <div className="flex items-center gap-2 bg-emerald-50 border border-emerald-500/30 rounded-xl p-2.5">
                 <input readOnly value={shareLink} onFocus={(e) => e.currentTarget.select()} className="flex-1 min-w-0 bg-transparent text-xs text-emerald-700 font-mono outline-none" />
                 <button
                   type="button"

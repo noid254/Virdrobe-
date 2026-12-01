@@ -50,8 +50,8 @@ export const PinDetailModal: React.FC<Props> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-5 bg-black/90 backdrop-blur-xl">
-      <div className="relative w-full max-w-4xl max-h-[96dvh] overflow-y-auto bg-[#101217] border border-black/10 rounded-3xl p-4 sm:p-7 shadow-2xl text-zinc-800">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-5 bg-black/50 backdrop-blur-md">
+      <div className="relative w-full max-w-4xl max-h-[96dvh] overflow-y-auto bg-[#f4f2ee] border border-black/10 rounded-3xl p-4 sm:p-7 shadow-2xl text-zinc-800">
         {/* Top Dismiss Button */}
         <button
           onClick={onClose}

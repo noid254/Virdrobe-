@@ -203,7 +203,30 @@ export function _resetWarmForTests() {
 // ---------------------------------------------------------------------------
 // Public entry point
 // ---------------------------------------------------------------------------
-const inFlight = new Set<string>();
+/**
+ * One render at a time per person (the GPU worker handles one job at a time anyway), but a second request
+ * WAITS its turn instead of failing: Home dresses you while you tap "Try on me" on a jacket, and both must work.
+ * At most 3 are queued per person so one account cannot pile up GPU work.
+ */
+const turns = new Map<string, { tail: Promise<void>; waiting: number }>();
+async function takeTurn(userId: string): Promise<() => void> {
+  const t = turns.get(userId) || { tail: Promise.resolve(), waiting: 0 };
+  if (t.waiting >= 3) throw new ApiError(429, 'You have several try-ons waiting already. Give them a moment to finish.');
+  t.waiting++;
+  const prev = t.tail;
+  let done!: () => void;
+  t.tail = new Promise<void>((r) => (done = r));
+  turns.set(userId, t);
+  await prev;
+  let released = false;
+  return () => {
+    if (released) return;
+    released = true;
+    t.waiting--;
+    if (t.waiting === 0 && turns.get(userId) === t) turns.delete(userId);
+    done();
+  };
+}
 
 export interface RenderResult {
   imageKey: string;
@@ -268,10 +291,11 @@ export async function renderTryOn(userId: string, garmentId: unknown): Promise<R
   if (rendersUsedToday(userId) >= limit) {
     throw new ApiError(429, `You have used your ${limit} try-ons for today. Come back tomorrow.`);
   }
-  if (inFlight.has(userId)) throw new ApiError(429, 'Your previous try-on is still rendering.');
-  inFlight.add(userId);
   let charge: ReturnType<typeof chargeTryOn> | null = null;
+  const release = await takeTurn(userId);
   try {
+    if (fs.existsSync(file)) return result(true); // an earlier request finished this look while we waited
+    if (rendersUsedToday(userId) >= limit) throw new ApiError(429, `You have used your ${limit} try-ons for today. Come back tomorrow.`);
     const garmentB64 = await loadImageBase64(garmentSrc, g.sellerId || '');
     charge = chargeTryOn(userId, garmentId); // 1 credit from the seller, taken before the GPU runs
     const out = await callWorker({
@@ -293,7 +317,7 @@ export async function renderTryOn(userId: string, garmentId: unknown): Promise<R
     if (charge) refundTryOn(charge); // the shopper never got an image: give the credit back
     throw e;
   } finally {
-    inFlight.delete(userId);
+    release();
   }
 }
 
@@ -439,10 +463,13 @@ export async function renderOutfit(userId: string, garmentIds: unknown, opts: { 
   if (rendersUsedToday(userId) + passes.length > limit) {
     throw new ApiError(429, `This look needs ${passes.length} try-ons and you have ${Math.max(0, limit - rendersUsedToday(userId))} left today.`);
   }
-  if (inFlight.has(userId)) throw new ApiError(429, 'Your previous try-on is still rendering.');
-  inFlight.add(userId);
   const charges: ReturnType<typeof chargeTryOn>[] = [];
+  const release = await takeTurn(userId);
   try {
+    if (fs.existsSync(file)) return result(true); // an earlier request finished this look while we waited
+    if (rendersUsedToday(userId) + passes.length > limit) {
+      throw new ApiError(429, `This look needs ${passes.length} try-ons and you have ${Math.max(0, limit - rendersUsedToday(userId))} left today.`);
+    }
     const garmentB64 = await Promise.all(sources.map((s) => loadImageBase64(s.src, s.ownerId)));
     let current = personB64;
     for (let i = 0; i < sources.length; i++) {
@@ -468,7 +495,7 @@ export async function renderOutfit(userId: string, garmentIds: unknown, opts: { 
     for (const c of charges) refundTryOn(c); // the shopper got nothing: give every credit back
     throw e;
   } finally {
-    inFlight.delete(userId);
+    release();
   }
 }
 

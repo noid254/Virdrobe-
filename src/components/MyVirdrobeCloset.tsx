@@ -165,7 +165,7 @@ export const MyVirdrobeCloset: React.FC<Props> = ({
 
             {/* Interactive Outfit Overlays: Floating active item pills */}
             <div className="absolute bottom-4 inset-x-4 z-10 space-y-1.5">
-              <div className="bg-black/80 backdrop-blur-md border border-black/10 rounded-xl p-3 shadow-xl">
+              <div className="bg-white/95 backdrop-blur-md border border-black/10 rounded-xl p-3 shadow-xl">
                 <div className="flex items-center justify-between mb-1.5">
                   <span className="text-[10px] font-mono uppercase tracking-widest text-zinc-500 flex items-center gap-1">
                     <Layers className="w-3 h-3 text-[#8a6038]" />

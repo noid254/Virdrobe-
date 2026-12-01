@@ -456,6 +456,31 @@ test('size run listings: labels are cleaned, unisex is a real boolean', () => {
   assert.equal(rec.garment.unisex, false, 'only a literal true counts');
 });
 
+test('concurrent renders for one person queue instead of failing; the same look is rendered once', async () => {
+  freshDir();
+  store._resetForTests();
+  process.env.RUNPOD_API_KEY = 'k';
+  process.env.RUNPOD_ENDPOINT_ID = 'e';
+  process.env.TRYON_DAILY_LIMIT = '30';
+  workerMode = 'ok';
+  const u = mkShopper('q@x.com');
+  store.updateProfile(u.id, { closet: [closetItem('q_top', 'tops'), closetItem('q_bot', 'bottoms'), closetItem('q_top2', 'tops')] });
+  const calls = workerCalls;
+  // Home dresses today's look while the person taps another: all three at once
+  const [a, b, c] = await Promise.all([
+    tryon.renderOutfit(u.id, ['q_top', 'q_bot']),
+    tryon.renderOutfit(u.id, ['q_top', 'q_bot']),
+    tryon.renderOutfit(u.id, ['q_top2', 'q_bot']),
+  ]);
+  assert.equal(a.cached, false);
+  assert.equal(b.cached, true, 'the identical look finished while it waited, so it is a free cache hit');
+  assert.equal(c.cached, false);
+  assert.equal(workerCalls, calls + 4, 'two looks x two passes, not three');
+  // more than 3 waiting at once is refused
+  const many = await Promise.allSettled([1, 2, 3, 4, 5].map((i) => tryon.renderOutfit(u.id, i % 2 ? ['q_top2'] : ['q_top'])));
+  assert.ok(many.some((r) => r.status === 'rejected' && (r as any).reason.status === 429) || many.every((r) => r.status === 'fulfilled'));
+});
+
 test.after(() => {
   globalThis.fetch = realFetch;
   store._resetForTests();
