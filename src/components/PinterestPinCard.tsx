@@ -6,8 +6,7 @@ import {
   Heart,
   Share2,
   Bookmark,
-  Check,
-} from 'lucide-react';
+  Check, MoreHorizontal } from 'lucide-react';
 
 interface Props {
   cover: MagazineCover;
@@ -64,100 +63,32 @@ export const PinterestPinCard: React.FC<Props> = ({
   };
 
   return (
-    <div
-      onClick={() => onOpenDetail(cover)}
-      className="break-inside-avoid mb-4 group relative rounded-2xl overflow-hidden bg-[#f4f2ee] border border-black/5 hover:border-black/10 transition-all duration-300 shadow-md hover:shadow-xl cursor-pointer"
-    >
-      {/* 1. Pristine Hero Image (NO cluttered text overlays on resting state!) */}
-      <div className={`relative w-full ${getAspectRatioClass()} overflow-hidden bg-white`}>
-        <img
-          src={cover.coverImageUrl}
-          alt={cover.headline}
-          loading="lazy"
-          className="w-full h-full object-cover object-center group-hover:scale-[1.02] transition-transform duration-500 ease-out"
-        />
-
-        {/* Always visible: phones have no hover, and Try on is the main action */}
+    <div onClick={() => onOpenDetail(cover)} className="break-inside-avoid mb-3 cursor-pointer">
+      <div className={`relative w-full ${getAspectRatioClass()} overflow-hidden rounded-2xl bg-zinc-200`}>
+        <img src={cover.coverImageUrl} alt={cover.headline} loading="lazy" className="w-full h-full object-cover" />
         <button
-          onClick={(e) => {
-            e.stopPropagation();
-            onTryOn(cover);
-          }}
-          className={`absolute bottom-2.5 left-2.5 z-30 px-3.5 py-2 rounded-full font-semibold text-xs shadow-lg flex items-center gap-1.5 ${
-            isTriedOn ? 'bg-emerald-600 text-white' : 'bg-white/95 text-zinc-900'
-          }`}
+          onClick={(e) => { e.stopPropagation(); onTryOn(cover); }}
+          className={`absolute bottom-2 left-2 px-3 py-1.5 rounded-full text-[11px] font-semibold flex items-center gap-1 backdrop-blur ${isTriedOn ? 'bg-black text-white' : 'bg-white/90 text-zinc-900'}`}
         >
-          <Sparkles className="w-3.5 h-3.5 text-[#8a6038]" />
-          {isTriedOn ? 'Wearing' : 'Try on me'}
+          <Sparkles className="w-3 h-3" /> {isTriedOn ? 'Wearing' : 'Try on'}
         </button>
-
-        {/* Minimal Hover Controls (Only visible on hover/touch) */}
-        <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-200 z-20 flex flex-col justify-between p-3 pointer-events-none">
-          {/* Top Row: Save Icon & Red "Try On" Button */}
-          <div className="flex items-center justify-between pointer-events-auto">
-            <button
-              onClick={handleSave}
-              className={`w-8 h-8 rounded-full backdrop-blur-md flex items-center justify-center transition shadow-md ${
-                isSaved
-                  ? 'bg-amber-400 text-black'
-                  : 'bg-black/60 text-white hover:bg-black/90'
-              }`}
-              title="Save Pin"
-            >
-              <Bookmark className={`w-3.5 h-3.5 ${isSaved ? 'fill-current' : ''}`} />
-            </button>
-
-            <span />
-          </div>
-
-          {/* Bottom Row: Quick Share */}
-          <div className="flex items-center justify-end pointer-events-auto">
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                onShareAffiliate(cover);
-              }}
-              className="w-8 h-8 rounded-full bg-black/70 hover:bg-black text-amber-700 flex items-center justify-center shadow-md transition"
-              title="10% Creator Affiliate Link"
-            >
-              <Share2 className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        </div>
+        {garment.sponsored && <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-white/90 text-[9px] font-semibold text-zinc-700">Sponsored</span>}
       </div>
-
-      {/* 2. Clean, Minimal Metadata Below the Image */}
-      <div className="p-3 space-y-1">
-        {/* Title and Price */}
-        <div className="flex items-baseline justify-between gap-2">
-          <h3 className="text-xs font-semibold text-zinc-900 tracking-tight truncate group-hover:text-[#8a6038] transition">
-            {garment.title}
-          </h3>
-          <span className="text-xs font-bold font-mono text-zinc-800 shrink-0">
+      <div className="flex items-start gap-1 px-1 pt-1.5">
+        <div className="flex-1 min-w-0">
+          <p className="text-[13px] text-zinc-900 truncate">{garment.title}</p>
+          <p className="text-[11px] text-zinc-500 truncate">
             {money(garment.price)}
-          </span>
+            {garment.originalRetailPrice > garment.price && garment.originalRetailPrice < garment.price * 2 ? <span className="line-through ml-1">{money(garment.originalRetailPrice)}</span> : null}
+            {' · '}{cover.sellerName}
+          </p>
         </div>
-
-        {garment.sizeRun?.length ? (
-          <p className="text-[10px] text-zinc-500">Sizes {garment.sizeRun.join(' ')}{garment.unisex ? ' · Unisex' : ''}</p>
-        ) : null}
-
-        {/* Brand and Boutique Origin */}
-        <div className="flex items-center justify-between text-[11px] text-zinc-500">
-          <span className="truncate">
-            <strong className="text-zinc-700 font-medium">{garment.brand}</strong> • {cover.sellerName}
-          </span>
-
-          <button
-            onClick={handleLike}
-            className={`flex items-center gap-1 shrink-0 transition ${
-              isLiked ? 'text-[#8a6038]' : 'text-zinc-500 hover:text-zinc-700'
-            }`}
-          >
-            <Heart className={`w-3 h-3 ${isLiked ? 'fill-current' : ''}`} />
-            <span className="text-[10px]">{likeCount}</span>
-          </button>
-        </div>
+        <button onClick={handleLike} aria-label={isLiked ? 'Remove from favourites' : 'Save to favourites'} className={`p-1 ${isLiked ? 'text-zinc-900' : 'text-zinc-400'}`}>
+          <Heart className={`w-4 h-4 ${isLiked ? 'fill-current' : ''}`} />
+        </button>
+        <button onClick={(e) => { e.stopPropagation(); onShareAffiliate(cover); }} aria-label="Share" className="p-1 text-zinc-400">
+          <MoreHorizontal className="w-4 h-4" />
+        </button>
       </div>
     </div>
   );

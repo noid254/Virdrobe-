@@ -57,9 +57,6 @@ export const FitiHome: React.FC<Props> = ({ name, closet, weather, looks, twinPh
             {weather ? `${weather.tempC}°C · ${weather.label} · ${weather.place}${weather.rain ? ' · rain likely' : ''}` : 'Weather not available right now'}
           </p>
         </div>
-        <button onClick={onDiscover} className="p-2.5 rounded-full bg-white border border-black/5 text-zinc-700" aria-label="Browse shops that fit you">
-          <Compass className="w-5 h-5" />
-        </button>
       </div>
 
       {needsSetup && (

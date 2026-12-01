@@ -55,8 +55,8 @@ export const Navbar: React.FC<Props> = ({
 
   return (
     <>
-      <header className="sticky top-0 z-40 w-full bg-[#f4f2ee]/90 backdrop-blur-xl border-b border-black/5 shadow-lg">
-        <div className="max-w-7xl mx-auto px-3 sm:px-4 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-4">
+      <header className="sticky top-0 z-40 w-full bg-[#f4f2ee]/90 backdrop-blur-xl">
+        <div className="max-w-7xl mx-auto px-4 h-12 sm:h-16 flex items-center justify-between gap-2 sm:gap-4">
           <button
             onClick={() => {
               window.location.hash = '#/';
@@ -65,13 +65,13 @@ export const Navbar: React.FC<Props> = ({
             className="flex items-center gap-2 group shrink-0"
             aria-label="Fiti Closet home"
           >
-            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-tr from-[#b8895c] via-amber-500 to-[#b8895c] p-[1px] shadow-lg shadow-[#b8895c]/20 group-hover:scale-105 transition">
+            <div className="hidden sm:block w-9 h-9 rounded-xl bg-gradient-to-tr from-[#b8895c] via-amber-500 to-[#b8895c] p-[1px] shadow-lg shadow-[#b8895c]/20 group-hover:scale-105 transition">
               <div className="w-full h-full bg-[#f4f2ee] rounded-[11px] flex items-center justify-center">
                 <span className="font-masthead text-[#8a6038] font-black text-sm">F</span>
               </div>
             </div>
             <div className="text-left">
-              <span className="font-masthead text-base sm:text-xl font-black text-zinc-900 tracking-[0.14em] uppercase block leading-none">
+              <span className="font-masthead text-sm sm:text-xl font-black text-zinc-900 tracking-[0.2em] uppercase block leading-none">
                 FITI CLOSET
               </span>
               <p className="text-[9px] font-mono text-zinc-500 tracking-wider hidden md:block mt-1">
@@ -106,7 +106,7 @@ export const Navbar: React.FC<Props> = ({
             {showFit && (
               <button
                 onClick={onOpenCalibration}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/80 hover:bg-zinc-100 border border-black/10 text-xs text-zinc-700 transition shadow"
+                className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/80 hover:bg-zinc-100 border border-black/10 text-xs text-zinc-700 transition shadow"
                 title="Recalibrate your measurements and digital twin"
               >
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
@@ -142,38 +142,30 @@ export const Navbar: React.FC<Props> = ({
         </div>
       </header>
 
-      {/* Mobile bottom navigation */}
+      {/* Mobile bottom navigation: one floating pill, icons only */}
       <nav
-        className={`sm:hidden fixed bottom-0 inset-x-0 z-40 backdrop-blur-xl border-t flex bg-white/95 border-black/5`}
-        style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+        className="sm:hidden fixed inset-x-0 z-40 flex justify-center pointer-events-none"
+        style={{ bottom: 'calc(env(safe-area-inset-bottom) + 12px)' }}
       >
-        {tabs.map(({ id, label, Icon, color }, i) => (
-          <React.Fragment key={id}>
-            {i === 2 && user.activeRole !== 'seller' && (
-              <div className="flex-1 flex justify-center">
-                <button
-                  onClick={onScan}
-                  aria-label="Add to closet, try on with camera, or scan a QR"
-                  className={`-mt-5 w-14 h-14 rounded-full shadow-xl shadow-black/40 border-4 flex items-center justify-center bg-black text-white border-white`}
-                >
-                  <Plus className="w-7 h-7" />
+        <div className="pointer-events-auto flex items-center gap-1 px-2 py-1.5 rounded-full bg-white/95 backdrop-blur-xl shadow-[0_8px_30px_rgba(0,0,0,0.12)] border border-black/5">
+          {tabs.map(({ id, label, Icon }, i) => (
+            <React.Fragment key={id}>
+              {i === 2 && user.activeRole !== 'seller' && (
+                <button onClick={onScan} aria-label="Camera or scan a QR" className="w-11 h-11 rounded-full bg-black text-white flex items-center justify-center mx-0.5">
+                  <Plus className="w-5 h-5" />
                 </button>
-              </div>
-            )}
-            <button
-              onClick={() => {
-                window.location.hash = '#/';
-                onSelectTab(id);
-              }}
-              className={`flex-1 flex flex-col items-center gap-0.5 py-2 text-[10px] font-medium ${
-                activeTab === id ? 'text-zinc-900' : 'text-zinc-500'
-              }`}
-            >
-              <Icon className={`w-5 h-5 ${activeTab === id ? color : ''}`} />
-              {label}
-            </button>
-          </React.Fragment>
-        ))}
+              )}
+              <button
+                onClick={() => { window.location.hash = '#/'; onSelectTab(id); }}
+                aria-label={label}
+                aria-current={activeTab === id ? 'page' : undefined}
+                className={`w-11 h-11 rounded-full flex items-center justify-center transition ${activeTab === id ? 'text-zinc-900' : 'text-zinc-400'}`}
+              >
+                <Icon className="w-[22px] h-[22px]" strokeWidth={activeTab === id ? 2.4 : 1.8} fill={activeTab === id && (id === 'favs' || id === 'home') ? 'currentColor' : 'none'} />
+              </button>
+            </React.Fragment>
+          ))}
+        </div>
       </nav>
     </>
   );

@@ -183,186 +183,48 @@ export const SwipeableDiscoverFeed: React.FC<Props> = ({
   if (!hasSizes && (askSizes || (filteredCovers.length === 0 && !filters.searchQuery.trim()))) return <QuickSizes onSubmit={onSizes} />;
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 py-4">
-      {/* 1. Pinterest Search & Global Filters Bar */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mb-4">
-        {/* Search Input Bar (Pinterest Rounded Pill Style) */}
+    <div className="w-full max-w-7xl mx-auto px-2 sm:px-6 pt-3 pb-4">
+      {/* Search (only here) + one filter icon */}
+      <div className="flex items-center gap-2 mb-3">
         <div className="relative flex-1">
-          <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-500">
-            <Search className="w-4 h-4" />
-          </div>
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400 pointer-events-none" />
           <input
-            type="text"
+            type="search"
             value={filters.searchQuery}
             onChange={(e) => setFilters((prev) => ({ ...prev, searchQuery: e.target.value }))}
-            placeholder="Search clothes, brands, styles"
-            className="w-full pl-10 pr-10 py-2.5 rounded-full bg-white/90 border border-black/5 hover:border-zinc-300 focus:border-[#b8895c] text-xs text-zinc-900 placeholder-zinc-400 shadow-inner focus:outline-none transition"
+            placeholder="Search"
+            className="w-full pl-10 pr-9 py-2.5 rounded-full bg-zinc-200/70 text-sm text-zinc-900 placeholder-zinc-500 focus:outline-none focus:bg-white focus:ring-1 focus:ring-black/10"
           />
           {filters.searchQuery && (
-            <button
-              onClick={() => setFilters((prev) => ({ ...prev, searchQuery: '' }))}
-              className="absolute inset-y-0 right-0 pr-3 flex items-center text-zinc-500 hover:text-zinc-900"
-            >
+            <button onClick={() => setFilters((prev) => ({ ...prev, searchQuery: '' }))} aria-label="Clear" className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500">
               <X className="w-4 h-4" />
             </button>
           )}
         </div>
-
-        {/* Action Controls */}
-        <div className="flex items-center gap-2 shrink-0">
-          {/* Advanced Filter Modal Button with Count Badge */}
-          <button
-            onClick={() => setIsFilterDrawerOpen(true)}
-            className={`px-4 py-2.5 rounded-full text-xs font-semibold flex items-center gap-2 transition border ${
-              activeFilterCount > 0
-                ? 'bg-[#b8895c]/20 text-[#8a6038] border-[#b8895c] shadow-md shadow-[#b8895c]/20'
-                : 'bg-white border-black/5 text-zinc-700 hover:text-zinc-900 hover:border-black/10'
-            }`}
-          >
-            <SlidersHorizontal className="w-3.5 h-3.5 text-[#8a6038]" />
-            <span>Filters</span>
-            {activeFilterCount > 0 && (
-              <span className="w-5 h-5 rounded-full bg-[#b8895c] text-white text-[10px] font-bold flex items-center justify-center">
-                {activeFilterCount}
-              </span>
-            )}
-          </button>
-
-          {/* Trends Visualizer Toggle */}
-          <button
-            onClick={() => setShowTrendsChart((prev) => !prev)}
-            className={`px-3.5 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5 transition border ${
-              showTrendsChart
-                ? 'bg-[#b8895c]/20 text-[#8a6038] border-[#b8895c]/50 shadow-md shadow-[#b8895c]/10'
-                : 'bg-white border-black/5 text-zinc-500 hover:text-zinc-900 hover:border-black/10'
-            }`}
-            title="Toggle Live Try-On Frequency Line Graph & Trends"
-          >
-            <TrendingUp className="w-3.5 h-3.5 text-[#8a6038]" />
-            <span className="hidden sm:inline">Trends Chart</span>
-            <span className="w-1.5 h-1.5 rounded-full bg-[#b8895c] animate-pulse" />
-          </button>
-
-          {/* Mode Switcher: Pinterest Masonry vs Single Deck */}
-          <div className="flex items-center bg-white border border-black/5 rounded-full p-1 text-xs">
-            <button
-              onClick={() => setViewMode('pinterest_masonry')}
-              className={`p-1.5 px-3 rounded-full flex items-center gap-1.5 transition ${
-                viewMode === 'pinterest_masonry'
-                  ? 'bg-white/20 text-zinc-900 font-semibold'
-                  : 'text-zinc-500 hover:text-zinc-900'
-              }`}
-              title="Pinterest Masonry Feed"
-            >
-              <LayoutGrid className="w-3.5 h-3.5" />
-              <span className="hidden md:inline">Pinterest Grid</span>
-            </button>
-
-            <button
-              onClick={() => setViewMode('cover_deck')}
-              className={`p-1.5 px-3 rounded-full flex items-center gap-1.5 transition ${
-                viewMode === 'cover_deck'
-                  ? 'bg-white/20 text-zinc-900 font-semibold'
-                  : 'text-zinc-500 hover:text-zinc-900'
-              }`}
-              title="Editorial Cover Deck (Swipeable)"
-            >
-              <Layers className="w-3.5 h-3.5" />
-              <span className="hidden md:inline">Deck</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* 2. Pinterest Quick Filter Pill Chips (Horizontal Scrollable Strip) */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none mb-4">
-        {[
-          { label: 'All Pins', key: 'category', val: 'all' },
-          { label: 'Outerwear', key: 'category', val: 'outerwear' },
-          { label: 'Tops & Knits', key: 'category', val: 'tops' },
-          { label: 'Trousers & Denim', key: 'category', val: 'bottoms' },
-          { label: 'Evening Dresses', key: 'category', val: 'dresses' },
-          { label: 'Footwear & Boots', key: 'category', val: 'shoes' },
-          { label: 'Under KES 3,000', key: 'maxPrice', val: 3000 },
-          { label: 'Archival Vintage', key: 'condition', val: 'vintage' },
-          { label: 'Within 5 Miles', key: 'maxDistance', val: 5 },
-          { label: 'Tailored Fit', key: 'fitType', val: 'tailored' },
-        ].map((chip, idx) => {
-          const isActive =
-            chip.key === 'category'
-              ? filters.category === chip.val
-              : chip.key === 'maxPrice'
-              ? filters.maxPrice === chip.val
-              : chip.key === 'condition'
-              ? filters.condition === chip.val
-              : chip.key === 'maxDistance'
-              ? filters.maxDistance === chip.val
-              : filters.fitType === chip.val;
-
-          return (
-            <button
-              key={idx}
-              onClick={() => {
-                setFilters((prev) => ({
-                  ...prev,
-                  [chip.key]: isActive ? (chip.key === 'maxPrice' ? MAX_PRICE : chip.key === 'maxDistance' ? 25 : 'all') : chip.val,
-                }));
-              }}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition border ${
-                isActive
-                  ? 'bg-black text-white font-semibold border-white shadow-md'
-                  : 'bg-white/80 text-zinc-700 hover:text-zinc-900 border-black/5 hover:border-black/10'
-              }`}
-            >
-              {chip.label}
-            </button>
-          );
-        })}
-      </div>
-
-      {/* 3. Streamlined Status Bar */}
-      <div className="flex items-center justify-between text-xs text-zinc-500 mb-4 px-1">
-        <div className="flex items-center gap-2">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-          <span className="text-zinc-700 font-medium">
-            {hasSizes
-              ? `${filteredCovers.length} pieces that fit ${userProfile.name.split(' ')[0] || 'you'} right now`
-              : `${filteredCovers.length} unisex pieces in many sizes`}
-          </span>
-          {filteredOutCount > 0 && (
-            <span className="text-[11px] text-zinc-500 font-mono">
-              ({filteredOutCount} non-fitting hidden)
-            </span>
-          )}
-        </div>
-
-        <button
-          onClick={hasSizes ? onOpenCalibration : () => setAskSizes(true)}
-          className="text-[11px] font-mono text-zinc-500 hover:text-zinc-900 underline underline-offset-2"
-        >
-          {hasSizes ? 'Edit size' : 'Add my sizes'}
+        <button onClick={() => setIsFilterDrawerOpen(true)} aria-label="Filters" className="relative w-10 h-10 rounded-full bg-zinc-200/70 flex items-center justify-center text-zinc-800">
+          <SlidersHorizontal className="w-4 h-4" />
+          {activeFilterCount > 0 && <span className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-black text-white text-[9px] font-bold flex items-center justify-center">{activeFilterCount}</span>}
         </button>
       </div>
 
-      {/* 3.5. 'Trends' Section: Data visualization chart showing try-on frequency over time */}
-      {showTrendsChart && (
-        <TrendingStylesChart
-          onSelectTrendCategory={(category) => {
-            setFilters((prev) => ({
-              ...prev,
-              category,
-            }));
-          }}
-          onSelectSearchQuery={(query) => {
-            setFilters((prev) => ({
-              ...prev,
-              searchQuery: query,
-            }));
-          }}
-        />
-      )}
+      {/* Text tabs, Pinterest style */}
+      <div className="flex items-center gap-5 overflow-x-auto scrollbar-none mb-3 px-1 text-sm">
+        {[
+          ['all', 'All'], ['tops', 'Tops'], ['bottoms', 'Bottoms'], ['dresses', 'Dresses'], ['outerwear', 'Jackets'], ['shoes', 'Shoes'],
+        ].map(([val, label]) => (
+          <button
+            key={val}
+            onClick={() => setFilters((prev) => ({ ...prev, category: val as any }))}
+            className={`pb-1 whitespace-nowrap font-semibold border-b-2 transition ${filters.category === val ? 'text-zinc-900 border-zinc-900' : 'text-zinc-400 border-transparent'}`}
+          >
+            {label}
+          </button>
+        ))}
+        {!hasSizes && (
+          <button onClick={() => setAskSizes(true)} className="ml-auto pb-1 whitespace-nowrap text-xs text-zinc-500 underline">Add my sizes</button>
+        )}
+      </div>
 
-      {/* 4. MAIN FEED DISPLAY: PINTEREST MASONRY vs SINGLE DECK */}
       {filteredCovers.length === 0 ? (
         <div className="text-center py-20 bg-white0 rounded-3xl border border-black/5 p-8">
           <Sparkles className="w-12 h-12 text-[#8a6038] mx-auto mb-3" />
@@ -393,7 +255,7 @@ export const SwipeableDiscoverFeed: React.FC<Props> = ({
         </div>
       ) : viewMode === 'pinterest_masonry' ? (
         /* PINTEREST MASONRY MULTI-COLUMN FEED */
-        <div className="columns-2 md:columns-3 lg:columns-4 gap-3 sm:gap-4 space-y-3 sm:space-y-4">
+        <div className="columns-2 md:columns-3 lg:columns-4 gap-2 sm:gap-3">
           {filteredCovers.map((cover) => (
             <PinterestPinCard
               key={cover.id}
