@@ -70,6 +70,20 @@ export const PinterestPinCard: React.FC<Props> = ({
           className="w-full h-full object-cover object-center group-hover:scale-[1.02] transition-transform duration-500 ease-out"
         />
 
+        {/* Always visible: phones have no hover, and Try on is the main action */}
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            onTryOn(cover);
+          }}
+          className={`absolute bottom-2.5 left-2.5 z-30 px-3.5 py-2 rounded-full font-semibold text-xs shadow-lg flex items-center gap-1.5 ${
+            isTriedOn ? 'bg-emerald-600 text-white' : 'bg-white/95 text-zinc-900'
+          }`}
+        >
+          <Sparkles className="w-3.5 h-3.5 text-[#8a6038]" />
+          {isTriedOn ? 'Wearing' : 'Try on me'}
+        </button>
+
         {/* Minimal Hover Controls (Only visible on hover/touch) */}
         <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-200 z-20 flex flex-col justify-between p-3 pointer-events-none">
           {/* Top Row: Save Icon & Red "Try On" Button */}
@@ -86,20 +100,7 @@ export const PinterestPinCard: React.FC<Props> = ({
               <Bookmark className={`w-3.5 h-3.5 ${isSaved ? 'fill-current' : ''}`} />
             </button>
 
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                onTryOn(cover);
-              }}
-              className={`px-3.5 py-1.5 rounded-full font-semibold text-xs tracking-wider transition-transform hover:scale-105 shadow-lg flex items-center gap-1.5 ${
-                isTriedOn
-                  ? 'bg-emerald-600 text-white'
-                  : 'bg-[#b8895c] hover:bg-[#b8895c] text-white'
-              }`}
-            >
-              <Sparkles className="w-3 h-3" />
-              <span>{isTriedOn ? 'Wearing' : 'Try On'}</span>
-            </button>
+            <span />
           </div>
 
           {/* Bottom Row: Quick Share */}

@@ -5,7 +5,7 @@ import { Eye, EyeOff, Loader2, Shirt, Tag, Store } from 'lucide-react';
 const inputCls =
   'w-full bg-white border border-black/10 rounded-xl px-3.5 py-3 text-base sm:text-sm text-zinc-900 placeholder:text-zinc-500 focus:outline-none focus:border-[#b8895c]';
 
-export const AuthPage: React.FC<{ note?: string }> = ({ note }) => {
+export const AuthPage: React.FC<{ note?: string; onBack?: () => void; onSignedUp?: () => void }> = ({ note, onBack, onSignedUp }) => {
   const { logIn, signUp } = useAuth();
   const [mode, setMode] = useState<'signin' | 'signup'>('signup');
   const [name, setName] = useState('');
@@ -22,7 +22,10 @@ export const AuthPage: React.FC<{ note?: string }> = ({ note }) => {
     setBusy(true);
     try {
       if (mode === 'signin') await logIn(email, password);
-      else await signUp({ email, password, name, role: wantsAffiliate ? 'affiliate' : 'client' });
+      else {
+        await signUp({ email, password, name, role: wantsAffiliate ? 'affiliate' : 'client' });
+        onSignedUp?.();
+      }
     } catch (err: any) {
       setError(err.message || 'Something went wrong.');
     } finally {
@@ -33,6 +36,7 @@ export const AuthPage: React.FC<{ note?: string }> = ({ note }) => {
   return (
     <div className="min-h-screen bg-[#f4f2ee] text-zinc-900 flex items-center justify-center px-4 py-8">
       <div className="w-full max-w-md">
+        {onBack && <button type="button" onClick={onBack} className="mb-3 text-xs text-zinc-500 underline">← Keep browsing</button>}
         <div className="text-center mb-6">
           <div className="inline-flex w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#b8895c] via-amber-500 to-[#b8895c] p-[1px] mb-3">
             <div className="w-full h-full bg-[#f4f2ee] rounded-[15px] flex items-center justify-center">

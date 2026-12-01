@@ -22,13 +22,13 @@ interface Props {
 export const tabsForRole = (role: Role): { id: TabId; label: string; Icon: React.ElementType; color: string }[] => {
   if (role === 'seller') {
     return [
-      { id: 'discover', label: 'Discover', Icon: Compass, color: 'text-[#8a6038]' },
+      { id: 'discover', label: 'Shop', Icon: Compass, color: 'text-[#8a6038]' },
       { id: 'studio', label: 'My Shop', Icon: Store, color: 'text-purple-600' },
     ];
   }
   const tabs = [
-    { id: 'home' as TabId, label: 'Home', Icon: Home, color: 'text-[#b8895c]' },
-    { id: 'discover' as TabId, label: 'Discover', Icon: Compass, color: 'text-[#8a6038]' },
+    { id: 'discover' as TabId, label: 'Shop', Icon: Compass, color: 'text-[#8a6038]' },
+    { id: 'home' as TabId, label: 'Today', Icon: Home, color: 'text-[#b8895c]' },
     { id: 'closet' as TabId, label: 'Closet', Icon: Shirt, color: 'text-amber-500' },
     { id: 'match' as TabId, label: 'Match', Icon: Sparkles, color: 'text-[#b8895c]' },
   ];
@@ -58,7 +58,7 @@ export const Navbar: React.FC<Props> = ({
           <button
             onClick={() => {
               window.location.hash = '#/';
-              onSelectTab(user.activeRole === 'seller' ? 'studio' : 'home');
+              onSelectTab(user.activeRole === 'seller' ? 'studio' : 'discover');
             }}
             className="flex items-center gap-2 group shrink-0"
             aria-label="Fiti Closet home"

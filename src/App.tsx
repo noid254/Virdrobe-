@@ -43,7 +43,7 @@ export default function App() {
   const { user, loading, logOut, switchRole, saveAccount } = useAuth();
   const [route] = useHashRoute();
 
-  const [activeTab, setActiveTab] = useState<TabId>('home');
+  const [activeTab, setActiveTab] = useState<TabId>('discover');
   const [digitalTwin, setDigitalTwin] = useState<DigitalTwin>(initialDigitalTwin);
   const [triedOnGarmentIds, setTriedOnGarmentIds] = useState<string[]>([]);
   const [feed, setFeed] = useState<{ listingCovers: MagazineCover[]; tryOnCovers: MagazineCover[] }>({
@@ -65,9 +65,11 @@ export default function App() {
   const [shareCover, setShareCover] = useState<{ cover: MagazineCover; link: string } | null>(null);
   const [roleSetup, setRoleSetup] = useState<null | 'affiliate' | 'seller'>(null);
   const [showAuth, setShowAuth] = useState(false);
+  const [authNote, setAuthNote] = useState<string | undefined>();
+  // A try-on the person asked for before they had an account or sizes: finished as soon as they are ready.
+  const [pendingCover, setPendingCover] = useState<MagazineCover | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const toastTimer = useRef<number | undefined>(undefined);
-  const askedCalibration = useRef(false);
 
   const showToast = useCallback((msg: string) => {
     setToastMessage(msg);
@@ -117,19 +119,23 @@ export default function App() {
     if (user?.twin) setDigitalTwin({ ...initialDigitalTwin, ...user.twin, userId: user.id });
   }, [user?.id, user?.twin]);
 
-  // New clients calibrate their measurements first so Discover shows only what fits.
   useEffect(() => {
-    if (user && !user.fit && user.activeRole !== 'seller' && !askedCalibration.current) {
-      askedCalibration.current = true;
-      setShowSetup(true);
+    if (user) setShowAuth(false);
+  }, [user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Try-on the person asked for before they were ready: open it the moment they have sizes and a photo.
+  useEffect(() => {
+    if (user && pendingCover && user.fit && (user.twin as any)?.photoUrl) {
+      openTryOn(pendingCover);
+      setPendingCover(null);
     }
-  }, [user]);
+  }, [user?.fit, user?.twin, pendingCover]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Keep the active tab valid for the active role.
   useEffect(() => {
     if (!user) return;
     const allowed = tabsForRole(user.activeRole).map((t) => t.id);
-    if (!allowed.includes(activeTab)) setActiveTab(user.activeRole === 'seller' ? 'studio' : 'home');
+    if (!allowed.includes(activeTab)) setActiveTab(user.activeRole === 'seller' ? 'studio' : 'discover');
   }, [user?.activeRole]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Shop pieces that already fit this person: what "mix with new items" may use.
@@ -154,7 +160,8 @@ export default function App() {
   );
 
   // ---- Actions ----
-  const requireSignIn = () => {
+  const requireSignIn = (note?: string) => {
+    setAuthNote(typeof note === 'string' ? note : undefined);
     setShowAuth(true);
   };
 
@@ -192,8 +199,8 @@ export default function App() {
       await saveAccount({ fit, twin, closet: [...samples, ...closetGarments] });
       setDigitalTwin(twin);
       setShowSetup(false);
-      setActiveTab('home');
-      showToast('You are set. Try on a sample piece, then add your own clothes.');
+      setActiveTab('discover');
+      showToast(pendingCover ? 'You are set. Dressing you now.' : 'You are set. Try on any piece, and add your own clothes to your closet.');
     } catch (e: any) {
       setSetupError(e.message || 'Could not save. Please try again.');
     } finally {
@@ -203,10 +210,23 @@ export default function App() {
 
   const handleClearSamples = () => saveCloset(closetGarments.filter((g) => !g.demo));
 
-  const handleTryOnCover = (cover: MagazineCover) => {
-    if (!user) return requireSignIn();
+  const openTryOn = (cover: MagazineCover) => {
     setSelectedTryOnCover(cover);
     if (!triedOnGarmentIds.includes(cover.garmentId)) setTriedOnGarmentIds((p) => [...p, cover.garmentId]);
+  };
+
+  // Anyone can browse. Trying on needs an account, sizes and a photo: ask for exactly what is missing.
+  const handleTryOnCover = (cover: MagazineCover) => {
+    if (!user) {
+      setPendingCover(cover);
+      return requireSignIn('Create a free account to try this on you. It takes a minute: your photo and sizes.');
+    }
+    if (!user.fit || !hasTwin) {
+      setPendingCover(cover);
+      setShowSetup(true);
+      return;
+    }
+    openTryOn(cover);
   };
 
   const handleTryOnServed = (_sellerId: string, _title: string, garmentId: string) => {
@@ -241,7 +261,7 @@ export default function App() {
   };
 
   const handleBuy = async (garmentId: string, tryOnId?: string) => {
-    if (!user) return requireSignIn();
+    if (!user) return requireSignIn('Create a free account to place your order.');
     try {
       await api('/api/orders', { body: { garmentId, tryOnId } });
       showToast('Order placed. The seller will confirm and contact you about payment and delivery.');
@@ -255,7 +275,7 @@ export default function App() {
     try {
       await switchRole(r);
       window.location.hash = '#/';
-      setActiveTab(r === 'seller' ? 'studio' : 'home');
+      setActiveTab(r === 'seller' ? 'studio' : 'discover');
     } catch (e: any) {
       showToast(e.message);
     }
@@ -343,8 +363,14 @@ export default function App() {
 
   const publicRoute = route.name === 'profile' || route.name === 'tryon';
 
-  if (!user && (showAuth || !publicRoute)) {
-    return <AuthPage note={showAuth ? 'Sign in or create an account to continue.' : undefined} />;
+  if (!user && showAuth) {
+    return (
+      <AuthPage
+        note={authNote || 'Sign in or create an account to continue.'}
+        onBack={() => { setShowAuth(false); setPendingCover(null); }}
+        onSignedUp={() => setShowSetup(true)}
+      />
+    );
   }
 
   const toast = toastMessage && (
@@ -364,10 +390,28 @@ export default function App() {
         {toast}
         <header className="sticky top-0 z-40 bg-[#f4f2ee]/90 backdrop-blur-xl border-b border-black/5 h-14 px-3 sm:px-4 flex items-center justify-between">
           <a href="#/" className="font-masthead text-lg font-black tracking-[0.14em] uppercase">FITI CLOSET</a>
-          <button onClick={requireSignIn} className="px-4 py-2 rounded-full bg-black text-white text-xs font-semibold">Sign in</button>
+          <button onClick={() => requireSignIn()} className="px-4 py-2 rounded-full bg-black text-white text-xs font-semibold">Sign in / Join</button>
         </header>
-        {route.name === 'profile' && <ProfileView handle={route.handle} onTryOn={requireSignIn} onBuy={requireSignIn} />}
-        {route.name === 'tryon' && <SharedTryOnPage id={route.id} signedIn={false} onTryOn={requireSignIn} onBuy={requireSignIn} />}
+        {!publicRoute && (
+          <>
+            <div className="max-w-7xl mx-auto px-4 pt-5">
+              <h1 className="text-2xl sm:text-3xl font-serif-editorial">See it on you before you buy.</h1>
+              <p className="mt-1 text-sm text-zinc-600">Browse real clothes from local sellers. Tap <strong>Try on me</strong> on anything: you only need a photo and your sizes.</p>
+            </div>
+            <SwipeableDiscoverFeed
+              covers={covers}
+              userProfile={userProfile}
+              hasSizes={false}
+              onTryOn={handleTryOnCover}
+              onShareAffiliate={handleShareCover}
+              onBuy={handleBuyCover}
+              onOpenCalibration={() => requireSignIn('Create a free account to see what fits you.')}
+              triedOnGarmentIds={[]}
+            />
+          </>
+        )}
+        {route.name === 'profile' && <ProfileView handle={route.handle} onTryOn={() => requireSignIn('Create a free account to try this on you.')} onBuy={() => requireSignIn('Create a free account to place your order.')} />}
+        {route.name === 'tryon' && <SharedTryOnPage id={route.id} signedIn={false} onTryOn={() => requireSignIn('Create a free account to try this on you.')} onBuy={() => requireSignIn('Create a free account to place your order.')} />}
       </div>
     );
   }
@@ -450,8 +494,9 @@ export default function App() {
                 onTryOn={handleTryOnCover}
                 onShareAffiliate={handleShareCover}
                 onBuy={handleBuyCover}
-                onOpenCalibration={() => setIsCalibrationOpen(true)}
+                onOpenCalibration={() => (user.fit ? setIsCalibrationOpen(true) : setShowSetup(true))}
                 triedOnGarmentIds={triedOnGarmentIds}
+                hasSizes={!!user.fit}
               />
             )}
 
@@ -518,7 +563,7 @@ export default function App() {
       />
 
       {showSetup && (
-        <FitiSetup name={userProfile.name} saving={setupSaving} error={setupError} onFinish={handleFinishSetup} onSkip={() => setShowSetup(false)} />
+        <FitiSetup name={userProfile.name} saving={setupSaving} error={setupError} onFinish={handleFinishSetup} onSkip={() => { setShowSetup(false); setPendingCover(null); }} />
       )}
 
       <SavedLookSheet look={openLook} onClose={() => setOpenLook(null)} onDelete={handleDeleteLook} />

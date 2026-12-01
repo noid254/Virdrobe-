@@ -30,6 +30,8 @@ interface Props {
   onBuy?: (cover: MagazineCover) => void;
   onOpenCalibration: () => void;
   triedOnGarmentIds: string[];
+  /** False for visitors and for people who have not given sizes yet: then everything is shown, nothing is hidden for fit. */
+  hasSizes: boolean;
 }
 
 export const SwipeableDiscoverFeed: React.FC<Props> = ({
@@ -40,13 +42,14 @@ export const SwipeableDiscoverFeed: React.FC<Props> = ({
   onBuy,
   onOpenCalibration,
   triedOnGarmentIds,
+  hasSizes,
 }) => {
   // View mode: Pinterest Masonry Grid (default) or Editorial Single Cover Deck
   const [viewMode, setViewMode] = useState<'pinterest_masonry' | 'cover_deck'>('pinterest_masonry');
   const [deckIndex, setDeckIndex] = useState(0);
   const [selectedDetailCover, setSelectedDetailCover] = useState<MagazineCover | null>(null);
   const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState(false);
-  const [showTrendsChart, setShowTrendsChart] = useState(() => typeof window !== 'undefined' && window.innerWidth >= 768);
+  const [showTrendsChart, setShowTrendsChart] = useState(() => false);
 
   // Multi-Filter State
   const [filters, setFilters] = useState<FilterState>({
@@ -55,11 +58,20 @@ export const SwipeableDiscoverFeed: React.FC<Props> = ({
     maxPrice: 1000,
     condition: 'all',
     fitType: 'all',
-    maxDistance: userProfile.radiusMiles || 25,
+    maxDistance: hasSizes ? userProfile.radiusMiles || 25 : 9999,
     selectedBoutique: 'all',
     selectedColor: 'all',
-    onlyStrictFit: true,
+    onlyStrictFit: hasSizes,
   });
+
+  // Once someone gives their sizes, start showing what fits them; before that, show everything.
+  const sizesSeen = React.useRef(hasSizes);
+  React.useEffect(() => {
+    if (hasSizes && !sizesSeen.current) {
+      setFilters((p) => ({ ...p, onlyStrictFit: true, maxDistance: userProfile.radiusMiles || 25 }));
+    }
+    sizesSeen.current = hasSizes;
+  }, [hasSizes]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Trending Search Suggestions
   const TRENDING_SEARCHES = ['Trench', 'Totême', 'Helmut Lang', 'Cashmere', 'Silk Gown', 'SoHo', 'Margiela'];
@@ -304,7 +316,9 @@ export const SwipeableDiscoverFeed: React.FC<Props> = ({
         <div className="flex items-center gap-2">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
           <span className="text-zinc-700 font-medium">
-            {filteredCovers.length} pins for {userProfile.name.split(' ')[0]} ({userProfile.waistInches}"W • {userProfile.chestInches}"B)
+            {hasSizes
+              ? `${filteredCovers.length} pieces for ${userProfile.name.split(' ')[0]} (${userProfile.waistInches}"W • ${userProfile.chestInches}"B)`
+              : `${filteredCovers.length} pieces to browse`}
           </span>
           {filteredOutCount > 0 && (
             <span className="text-[11px] text-zinc-500 font-mono">
@@ -317,7 +331,7 @@ export const SwipeableDiscoverFeed: React.FC<Props> = ({
           onClick={onOpenCalibration}
           className="text-[11px] font-mono text-zinc-500 hover:text-zinc-900 underline underline-offset-2"
         >
-          Edit Size
+          {hasSizes ? 'Edit size' : 'Add my sizes'}
         </button>
       </div>
 
@@ -344,10 +358,10 @@ export const SwipeableDiscoverFeed: React.FC<Props> = ({
         <div className="text-center py-20 bg-white0 rounded-3xl border border-black/5 p-8">
           <Sparkles className="w-12 h-12 text-[#8a6038] mx-auto mb-3" />
           <h3 className="text-xl font-serif-editorial text-zinc-900">
-            No Pins Match Active Filters
+            Nothing here yet
           </h3>
           <p className="text-xs text-zinc-500 max-w-md mx-auto mt-1 mb-5">
-            Your Zero-Miss filter hid non-fitting sizes. Try relaxing the search keywords or broadening the price/distance filters.
+            Nothing matches. Try relaxing the search keywords or broadening the price/distance filters.
           </p>
           <button
             onClick={() => {
@@ -357,10 +371,10 @@ export const SwipeableDiscoverFeed: React.FC<Props> = ({
                 maxPrice: 1000,
                 condition: 'all',
                 fitType: 'all',
-                maxDistance: 50,
+                maxDistance: hasSizes ? 50 : 9999,
                 selectedBoutique: 'all',
                 selectedColor: 'all',
-                onlyStrictFit: true,
+                onlyStrictFit: hasSizes,
               });
             }}
             className="px-5 py-2.5 rounded-full bg-black text-white text-xs font-semibold hover:bg-zinc-200 transition"
