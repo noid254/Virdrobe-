@@ -14,6 +14,7 @@ import path from 'path';
 import crypto from 'crypto';
 import { ApiError, getUser, lookupGarment, chargeTryOn, chargePlacement, refundTryOn, sellerHasCredit } from './store';
 import * as media from './media';
+import { geminiConfigured, geminiModel, geminiTryOn } from './gemini';
 import { evaluateGarmentFit } from '../src/data/mockDatabase';
 
 export type WorkerCategory = 'tops' | 'bottoms' | 'one-pieces';
@@ -61,8 +62,20 @@ export function renderSteps(): number {
   return Number.isFinite(n) ? Math.max(10, Math.min(50, n)) : 30;
 }
 
+const runpodConfigured = () => !!(process.env.RUNPOD_API_KEY && process.env.RUNPOD_ENDPOINT_ID);
+
+/** Which engine renders: Gemini when its key is set (TRYON_ENGINE=runpod forces the old GPU worker). */
+export function engine(): 'gemini' | 'runpod' {
+  if (process.env.TRYON_ENGINE === 'runpod' && runpodConfigured()) return 'runpod';
+  return geminiConfigured() ? 'gemini' : 'runpod';
+}
+const engineTag = () => (engine() === 'gemini' ? `gemini:${geminiModel()}` : `runpod:${renderSteps()}`);
+
+/** Gemini draws any clothing, shoes included, and layers jackets over tops in one go. */
+const GEMINI_CATEGORIES = new Set(['tops', 'outerwear', 'bottoms', 'dresses', 'shoes']);
+
 export function isConfigured(): boolean {
-  return !!(process.env.RUNPOD_API_KEY && process.env.RUNPOD_ENDPOINT_ID);
+  return geminiConfigured() || runpodConfigured();
 }
 
 function allowedHosts(): Set<string> {
@@ -194,7 +207,7 @@ let warmDay = '';
 let warmCount = 0;
 
 export function warmGpu(now = Date.now()): { warming: boolean } {
-  if (!isConfigured()) return { warming: false };
+  if (!runpodConfigured() || engine() !== 'runpod') return { warming: false }; // Gemini needs no warming
   const gap = parseInt(process.env.WARM_MIN_INTERVAL_MS || '', 10) || 240_000;
   const maxPerDay = parseInt(process.env.WARM_MAX_PER_DAY || '', 10) || 200;
   const day = new Date(now).toISOString().slice(0, 10);
@@ -263,8 +276,9 @@ export async function renderTryOn(userId: string, garmentId: unknown): Promise<R
   const info = lookupGarment(garmentId);
   if (!info) throw new ApiError(404, 'That garment is no longer available.');
   const g = info.garment;
-  const category = workerCategory(g.category);
-  if (!category) throw new ApiError(422, 'Try-on is available for clothing (tops, bottoms, dresses) only.');
+  const useGemini = engine() === 'gemini';
+  const category = useGemini ? (GEMINI_CATEGORIES.has(g.category) ? g.category : null) : workerCategory(g.category);
+  if (!category) throw new ApiError(422, 'Try-on is available for clothing and shoes only.');
 
   // Fit gate: only render what fits the user's saved measurements.
   const fitProfile = user.fit as any;
@@ -281,7 +295,7 @@ export async function renderTryOn(userId: string, garmentId: unknown): Promise<R
   const key = crypto
     .createHash('sha256')
     .update(personB64)
-    .update('|' + garmentId + '|' + String(garmentSrc).length + '|' + category + '|' + garmentType)
+    .update('|' + garmentId + '|' + String(garmentSrc).length + '|' + category + '|' + garmentType + '|' + engineTag())
     .digest('hex');
 
   const dir = rendersDir(userId);
@@ -313,13 +327,15 @@ export async function renderTryOn(userId: string, garmentId: unknown): Promise<R
     if (rendersUsedToday(userId) >= limit) throw new ApiError(429, `You have used your ${limit} try-ons for today. Come back tomorrow.`);
     const garmentB64 = await loadImageBase64(garmentSrc, g.sellerId || '');
     charge = chargeTryOn(userId, garmentId); // 1 credit from the seller, taken before the GPU runs
-    const out = await callWorker({
-      person_image: personB64,
-      garment_image: garmentB64,
-      category,
-      garment_photo_type: garmentType,
-      num_timesteps: renderSteps(),
-    });
+    const out = useGemini
+      ? await geminiTryOn(personB64, [{ b64: garmentB64, category, title: String(g.title || 'garment'), color: g.color }])
+      : await callWorker({
+          person_image: personB64,
+          garment_image: garmentB64,
+          category,
+          garment_photo_type: garmentType,
+          num_timesteps: renderSteps(),
+        });
     const bytes = Buffer.from(out, 'base64');
     if (bytes.length < 1000 || bytes.length > 20 * 1024 * 1024) {
       throw new ApiError(502, 'The try-on service returned a bad image.');
@@ -397,6 +413,24 @@ export function planOutfitPasses(items: Resolved[]): {
   return { passes, skipped };
 }
 
+/** Gemini dresses everything in one call: a dress replaces top and bottoms; jackets layer over tops; shoes are drawn. */
+export function planGeminiOutfit(items: Resolved[]) {
+  const skipped: { id: string; title: string; reason: string }[] = [];
+  const cat = (r: Resolved) => String(r.garment.category);
+  const dress = items.find((r) => cat(r) === 'dresses');
+  const passes: { item: Resolved; category: string }[] = [];
+  const seen = new Set<string>();
+  for (const r of items) {
+    const c = cat(r);
+    if (!GEMINI_CATEGORIES.has(c)) { skipped.push({ id: r.id, title: String(r.garment.title || ''), reason: 'The preview supports clothing and shoes only.' }); continue; }
+    if (dress && r !== dress && (c === 'tops' || c === 'bottoms')) { skipped.push({ id: r.id, title: String(r.garment.title || ''), reason: 'The preview shows the dress instead.' }); continue; }
+    if (seen.has(c)) { skipped.push({ id: r.id, title: String(r.garment.title || ''), reason: 'Only one piece per body area is shown.' }); continue; }
+    seen.add(c);
+    passes.push({ item: r, category: c });
+  }
+  return { passes, skipped };
+}
+
 export async function renderOutfit(userId: string, garmentIds: unknown, opts: { placement?: boolean } = {}): Promise<OutfitRenderResult> {
   if (!isConfigured()) throw new ApiError(503, 'Try-on is not switched on yet.');
   if (!Array.isArray(garmentIds) || garmentIds.length < 1 || garmentIds.length > 6) {
@@ -424,8 +458,10 @@ export async function renderOutfit(userId: string, garmentIds: unknown, opts: { 
     resolved.push({ id, garment: info.garment, own: false });
   }
 
-  const { passes, skipped } = planOutfitPasses(resolved);
-  if (!passes.length) throw new ApiError(422, 'Try-on is available for clothing (tops, bottoms, dresses) only.');
+  const useGemini = engine() === 'gemini';
+  const { passes, skipped } = useGemini ? planGeminiOutfit(resolved) : planOutfitPasses(resolved);
+  if (!passes.length) throw new ApiError(422, 'Try-on is available for clothing only.');
+  const units = useGemini ? 1 : passes.length; // Gemini: one call for the whole look
 
   // Shop items are fit-gated and paid for by their seller; the person's own clothes are not.
   const shop = passes.filter((p) => !p.item.own);
@@ -449,6 +485,7 @@ export async function renderOutfit(userId: string, garmentIds: unknown, opts: { 
   const personB64 = await loadImageBase64(photo, userId);
   const hash = crypto.createHash('sha256').update(personB64);
   for (const s of sources) hash.update(`|${s.id}|${String(s.src).length}|${s.category}|${s.type}`);
+  hash.update('|' + engineTag());
   const key = hash.digest('hex');
   const dir = rendersDir(userId);
   const file = path.join(dir, `${key}.jpg`);
@@ -462,7 +499,7 @@ export async function renderOutfit(userId: string, garmentIds: unknown, opts: { 
     imageKey: key,
     imageUrl: `/api/renders/${key}`,
     cached,
-    passes: passes.length,
+    passes: units,
     remainingToday: Math.max(0, limit - rendersUsedToday(userId)),
     rendered,
     skipped,
@@ -477,19 +514,33 @@ export async function renderOutfit(userId: string, garmentIds: unknown, opts: { 
       throw new ApiError(402, 'A boutique in this outfit has no try-on credits right now. Try it without that piece.');
     }
   }
-  if (rendersUsedToday(userId) + passes.length > limit) {
-    throw new ApiError(429, `This look needs ${passes.length} try-ons and you have ${Math.max(0, limit - rendersUsedToday(userId))} left today.`);
+  if (rendersUsedToday(userId) + units > limit) {
+    throw new ApiError(429, `This look needs ${units} try-ons and you have ${Math.max(0, limit - rendersUsedToday(userId))} left today.`);
   }
   const charges: ReturnType<typeof chargeTryOn>[] = [];
   const release = await takeTurn(userId);
   try {
     if (fs.existsSync(file)) return result(true); // an earlier request finished this look while we waited
-    if (rendersUsedToday(userId) + passes.length > limit) {
-      throw new ApiError(429, `This look needs ${passes.length} try-ons and you have ${Math.max(0, limit - rendersUsedToday(userId))} left today.`);
+    if (rendersUsedToday(userId) + units > limit) {
+      throw new ApiError(429, `This look needs ${units} try-ons and you have ${Math.max(0, limit - rendersUsedToday(userId))} left today.`);
     }
     const garmentB64 = await Promise.all(sources.map((s) => loadImageBase64(s.src, s.ownerId)));
     let current = personB64;
-    for (let i = 0; i < sources.length; i++) {
+    if (useGemini) {
+      for (const src of sources) {
+        if (src.own) continue;
+        charges.push(chargeTryOn(userId, src.id)); // before any paid work runs
+        if (opts.placement) charges.push(chargePlacement(userId, src.id));
+      }
+      current = await geminiTryOn(
+        personB64,
+        sources.map((src, i) => {
+          const g = passes[i].item.garment;
+          return { b64: garmentB64[i], category: src.category, title: String(g.title || 'garment'), color: g.color };
+        })
+      );
+    }
+    for (let i = 0; !useGemini && i < sources.length; i++) {
       if (!sources[i].own) {
         charges.push(chargeTryOn(userId, sources[i].id)); // before the GPU runs
         if (opts.placement) charges.push(chargePlacement(userId, sources[i].id)); // sponsored pieces only
@@ -506,7 +557,7 @@ export async function renderOutfit(userId: string, garmentIds: unknown, opts: { 
     if (bytes.length < 1000 || bytes.length > 20 * 1024 * 1024) throw new ApiError(502, 'The try-on service returned a bad image.');
     fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
     fs.writeFileSync(file, bytes, { mode: 0o600 });
-    for (let i = 0; i < passes.length; i++) addUsage(userId);
+    for (let i = 0; i < units; i++) addUsage(userId);
     return result(false);
   } catch (e) {
     for (const c of charges) refundTryOn(c); // the shopper got nothing: give every credit back

@@ -30,6 +30,8 @@ const PNG =
 // ---- fake RunPod ----
 let workerMode: 'ok' | 'fail' = 'ok';
 let workerCalls = 0;
+let geminiMode: 'ok' | 'blocked' | 'error' = 'ok';
+const geminiCalls: any[] = [];
 const realFetch = globalThis.fetch;
 globalThis.fetch = (async (input: any, init: any = {}) => {
   const url = String(input instanceof URL ? input.href : input);
@@ -43,6 +45,12 @@ globalThis.fetch = (async (input: any, init: any = {}) => {
       return new Response(JSON.stringify({ status: 'COMPLETED', output: { image: crypto.randomBytes(3000).toString('base64') } }));
     }
     return new Response('{}');
+  }
+  if (url.startsWith('http://gemini.test/')) {
+    geminiCalls.push({ url, headers: init.headers, body: JSON.parse(init.body) });
+    if (geminiMode === 'blocked') return new Response(JSON.stringify({ promptFeedback: { blockReason: 'SAFETY' } }));
+    if (geminiMode === 'error') return new Response(JSON.stringify({ error: { message: 'boom' } }), { status: 500 });
+    return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ inlineData: { mimeType: 'image/png', data: crypto.randomBytes(3000).toString('base64') } }] } }] }));
   }
   throw new Error('unexpected network call: ' + url);
 }) as any;
@@ -505,6 +513,53 @@ test('listing photo kind is cleaned', () => {
   const b = store.createListing(seller.id, { garment: { title: 'Odd', price: 10, imageUrl: PNG, category: 'tops', photoKind: 'selfie' }, cover: { headline: 'x' } });
   assert.equal(a.garment.photoKind, 'model');
   assert.equal(b.garment.photoKind, 'flat-lay');
+});
+
+test('gemini engine: whole outfit in one call (jacket and shoes drawn), key in header, shop pieces charged, refunds on block', async () => {
+  freshDir();
+  store._resetForTests();
+  process.env.GEMINI_API_KEY = 'gk';
+  process.env.GEMINI_API_BASE = 'http://gemini.test/v1beta';
+  process.env.TRYON_DAILY_LIMIT = '30';
+  geminiMode = 'ok';
+  try {
+    const tryon2 = tryon;
+    assert.equal(tryon2.engine(), 'gemini');
+    const u = mkShopper('gm@x.com');
+    store.updateProfile(u.id, { closet: [closetItem('g_top', 'tops'), closetItem('g_jkt', 'outerwear'), closetItem('g_bot', 'bottoms'), closetItem('g_shoe', 'shoes')] });
+    const before = geminiCalls.length;
+    const runpodBefore = workerCalls;
+    const r = await tryon.renderOutfit(u.id, ['g_top', 'g_jkt', 'g_bot', 'g_shoe']);
+    assert.equal(geminiCalls.length, before + 1, 'one call for the whole look');
+    assert.equal(workerCalls, runpodBefore, 'the GPU worker is not used');
+    assert.equal(r.skipped.length, 0, 'jacket and shoes are drawn too');
+    assert.equal(r.passes, 1);
+    assert.equal(tryon.rendersUsedToday(u.id), 1);
+    const call = geminiCalls[geminiCalls.length - 1];
+    assert.equal(call.headers['x-goog-api-key'], 'gk');
+    assert.ok(!call.url.includes('gk'), 'key never in the URL');
+    const parts = call.body.contents[0].parts;
+    assert.equal(parts.filter((p: any) => p.inline_data).length, 5, 'person + 4 garments');
+    assert.match(parts[0].text, /SAME person/);
+
+    // shop piece: seller charged once; blocked render refunds it
+    const seller = mkSeller('gs@x.com', 'Gem Shop');
+    const lst = mkListing(seller.id, 'Shop tee', 'tops');
+    store.updateProfile(u.id, { fit: { ...initialUserProfile, chestInches: 36, waistInches: 28, hipsInches: 38 } });
+    const bal = credits.balanceOf(seller.id);
+    geminiMode = 'blocked';
+    const n = geminiCalls.length;
+    await assert.rejects(() => tryon.renderOutfit(u.id, [lst.id, 'g_bot']), (e: any) => e.status === 422);
+    assert.equal(geminiCalls.length, n + 1, 'it reached Gemini (fit check passed)');
+    assert.equal(credits.balanceOf(seller.id), bal, 'blocked render: credit refunded');
+    geminiMode = 'ok';
+    await tryon.renderOutfit(u.id, [lst.id, 'g_bot']);
+    assert.equal(credits.balanceOf(seller.id), bal - 1, 'a good render charges the seller once');
+  } finally {
+    geminiMode = 'ok';
+    delete process.env.GEMINI_API_KEY;
+    delete process.env.GEMINI_API_BASE;
+  }
 });
 
 test.after(() => {

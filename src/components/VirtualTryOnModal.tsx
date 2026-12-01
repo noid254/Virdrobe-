@@ -210,7 +210,7 @@ export const VirtualTryOnModal: React.FC<Props> = ({
                   Dressing your twin
                 </p>
                 <p className="text-xs text-zinc-500 mt-1 max-w-xs font-sans">
-                  Usually 15–30 seconds. The picture is an AI preview: fit is checked against your sizes, drape and length are approximate.
+                  Usually 5–15 seconds. The picture is an AI preview: fit is checked against your sizes, drape and length are approximate.
                 </p>
               </div>
             ) : (
