@@ -24,6 +24,7 @@ interface Props {
   onUpdateOutfit: (newOutfit: DigitalTwin['activeOutfit']) => void;
   onMoveToResale: (garment: Garment) => void;
   onAddNewGarment: () => void;
+  onEditGarment?: (garment: Garment) => void;
 }
 
 export const MyVirdrobeCloset: React.FC<Props> = ({
@@ -33,6 +34,7 @@ export const MyVirdrobeCloset: React.FC<Props> = ({
   onUpdateOutfit,
   onMoveToResale,
   onAddNewGarment,
+  onEditGarment,
 }) => {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [resaleSuccessToast, setResaleSuccessToast] = useState<string | null>(null);
@@ -322,6 +324,11 @@ export const MyVirdrobeCloset: React.FC<Props> = ({
 
                   {/* Bottom Action Triggers */}
                   <div className="mt-3 pt-3 border-t border-black/5 flex items-center justify-between gap-2">
+                    {onEditGarment && (
+                      <button onClick={() => onEditGarment(garment)} className="py-1.5 px-3 rounded-lg text-xs font-medium bg-white border border-black/10 text-zinc-700">
+                        Edit
+                      </button>
+                    )}
                     {/* Wear on Twin Toggle */}
                     <button
                       onClick={() => handleToggleGarmentOnTwin(garment)}

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Garment, UserFitProfile } from '../types/schema';
-import { photoToDataUrl } from '../lib/image';
+import { photoToDataUrl, rotateDataUrl } from '../lib/image';
 import { Camera, CheckCircle2, ImagePlus, Loader2, X } from 'lucide-react';
 
 interface Props {
@@ -11,6 +11,9 @@ interface Props {
   wardrobe?: { used: number; cap: number };
   /** A photo already taken with the camera: pre-fills the photo step. */
   initialFile?: File | null;
+  /** Edit an existing closet piece instead of adding a new one. */
+  editing?: Garment | null;
+  onDelete?: (id: string) => void;
 }
 
 const CATEGORIES: { id: Garment['category']; label: string }[] = [
@@ -50,7 +53,7 @@ const STYLES = [
   { id: 'sporty', label: 'Sporty' },
 ] as const;
 
-export const AddGarmentModal: React.FC<Props> = ({ isOpen, onClose, userProfile, onSaveGarment, wardrobe, initialFile }) => {
+export const AddGarmentModal: React.FC<Props> = ({ isOpen, onClose, userProfile, onSaveGarment, wardrobe, initialFile, editing, onDelete }) => {
   const [photo, setPhoto] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -75,13 +78,23 @@ export const AddGarmentModal: React.FC<Props> = ({ isOpen, onClose, userProfile,
       setStyle('everyday');
       setWorn(false);
       setCost('');
+      if (editing) {
+        setPhoto(editing.imageUrl);
+        setCategory(editing.category);
+        setColour(COLOURS.find((c) => c.name.toLowerCase() === String(editing.color).toLowerCase())?.name || editing.color);
+        setName(editing.title);
+        setWarm(WARMTH.find((w) => w.fabric === editing.fabric)?.id || 'regular');
+        setStyle(editing.fitType === 'tailored' || editing.tags?.includes('smart') ? 'smart' : editing.tags?.includes('sporty') ? 'sporty' : 'everyday');
+        setWorn(editing.photoKind === 'model');
+        setCost(editing.price ? String(editing.price) : '');
+      }
       if (initialFile) photoToDataUrl(initialFile).then(setPhoto).catch((e) => setError(e.message || 'Could not read that photo.'));
     }
-  }, [isOpen]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [isOpen, editing?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!isOpen) return null;
 
-  const full = !!wardrobe && wardrobe.used >= wardrobe.cap;
+  const full = !editing && !!wardrobe && wardrobe.used >= wardrobe.cap;
   const label = CATEGORIES.find((c) => c.id === category)?.label || '';
   const ready = !!photo && !!category && !!colour && !full && !busy;
 
@@ -134,7 +147,8 @@ export const AddGarmentModal: React.FC<Props> = ({ isOpen, onClose, userProfile,
       tags: [style === 'smart' ? 'smart' : style === 'sporty' ? 'sporty' : 'casual', 'closet-addition'],
       createdAt: new Date().toISOString(),
     };
-    onSaveGarment(garment);
+    // Editing keeps the piece's identity (so saved looks and favourites still point at it).
+    onSaveGarment(editing ? { ...editing, ...garment, id: editing.id, createdAt: editing.createdAt, demo: photo === editing.imageUrl ? editing.demo : undefined, resaleStatus: editing.resaleStatus, resalePrice: editing.resalePrice, resaleDescription: editing.resaleDescription } : garment);
     onClose();
   };
 
@@ -151,7 +165,7 @@ export const AddGarmentModal: React.FC<Props> = ({ isOpen, onClose, userProfile,
       >
         <div className="flex items-start justify-between pb-3 border-b border-black/5">
           <div>
-            <h3 className="text-lg font-serif-editorial text-zinc-900">Add to your closet</h3>
+            <h3 className="text-lg font-serif-editorial text-zinc-900">{editing ? 'Edit this piece' : 'Add to your closet'}</h3>
             <p className="text-xs text-zinc-500 mt-0.5">
               A clear photo of one piece, laid flat or on a hanger.
               {wardrobe && <span className="ml-1 text-zinc-500">{wardrobe.used}/{wardrobe.cap} used</span>}
@@ -173,6 +187,13 @@ export const AddGarmentModal: React.FC<Props> = ({ isOpen, onClose, userProfile,
           {photo ? (
             <div className="relative mx-auto w-44 aspect-[3/4] rounded-2xl overflow-hidden border border-black/10 bg-white">
               <img src={photo} alt="Your garment" className="w-full h-full object-contain" />
+              <button
+                onClick={async () => { try { setPhoto(await rotateDataUrl(photo, 90)); } catch (e: any) { setError(e.message); } }}
+                className="absolute bottom-2 right-2 px-2.5 py-1 rounded-full bg-black/70 text-white text-[11px] font-semibold"
+                aria-label="Rotate photo"
+              >
+                Rotate
+              </button>
               <button
                 onClick={() => setPhoto('')}
                 className="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/70 text-white flex items-center justify-center"
@@ -289,8 +310,17 @@ export const AddGarmentModal: React.FC<Props> = ({ isOpen, onClose, userProfile,
           className="mt-5 w-full py-3.5 rounded-2xl bg-black text-white font-semibold text-sm flex items-center justify-center gap-2 disabled:opacity-35"
         >
           <CheckCircle2 className="w-4 h-4" />
-          {!photo ? 'Add a photo first' : !category ? 'Choose what it is' : !colour ? 'Choose a colour' : 'Save to my closet'}
+          {!photo ? 'Add a photo first' : !category ? 'Choose what it is' : !colour ? 'Choose a colour' : editing ? 'Save changes' : 'Save to my closet'}
         </button>
+        {editing && onDelete && (
+          <button
+            type="button"
+            onClick={() => { if (window.confirm('Remove this piece from your closet?')) { onDelete(editing.id); onClose(); } }}
+            className="mt-2 w-full py-2.5 text-xs font-semibold text-zinc-500 underline"
+          >
+            Remove from my closet
+          </button>
+        )}
       </div>
     </div>
   );

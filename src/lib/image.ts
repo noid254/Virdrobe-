@@ -18,3 +18,19 @@ export async function photoToDataUrl(file: File, maxSide = 1024, quality = 0.85)
   bitmap.close?.();
   return canvas.toDataURL('image/jpeg', quality);
 }
+
+/** Turn a data-URL photo a quarter turn (deg = 90 or -90). Used by the photo editors. */
+export async function rotateDataUrl(url: string, deg: 90 | -90): Promise<string> {
+  const img = new Image();
+  img.src = url;
+  await img.decode();
+  const canvas = document.createElement('canvas');
+  canvas.width = img.naturalHeight;
+  canvas.height = img.naturalWidth;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Could not rotate the photo.');
+  ctx.translate(canvas.width / 2, canvas.height / 2);
+  ctx.rotate((deg * Math.PI) / 180);
+  ctx.drawImage(img, -img.naturalWidth / 2, -img.naturalHeight / 2);
+  return canvas.toDataURL('image/jpeg', 0.85);
+}

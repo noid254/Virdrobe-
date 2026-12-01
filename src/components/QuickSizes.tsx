@@ -6,6 +6,8 @@ interface Props {
   onSubmit: (s: SizeInput) => void | Promise<void>;
   title?: string;
   busy?: boolean;
+  initial?: Partial<SizeInput>;
+  submitLabel?: string;
 }
 
 const Row: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
@@ -28,11 +30,11 @@ const Pill: React.FC<{ on: boolean; onClick: () => void; children: React.ReactNo
 );
 
 /** The ten-second gate to the feed: Fiti only shows what fits, so it needs your sizes first. */
-export const QuickSizes: React.FC<Props> = ({ onSubmit, title = 'Tell us your size to see what fits you', busy }) => {
-  const [gender, setGender] = useState<Gender>('women');
-  const [top, setTop] = useState<SizeLabel>('M');
-  const [bottom, setBottom] = useState<SizeLabel>('M');
-  const [height, setHeight] = useState('165');
+export const QuickSizes: React.FC<Props> = ({ onSubmit, title = 'Tell us your size to see what fits you', busy, initial, submitLabel }) => {
+  const [gender, setGender] = useState<Gender>(initial?.gender || 'women');
+  const [top, setTop] = useState<SizeLabel>(initial?.topSize || 'M');
+  const [bottom, setBottom] = useState<SizeLabel>(initial?.bottomSize || 'M');
+  const [height, setHeight] = useState(String(initial?.heightCm || 165));
 
   return (
     <div className="max-w-md mx-auto my-6 mx-4 p-5 rounded-3xl bg-white border border-black/5 shadow-sm space-y-4">
@@ -62,7 +64,7 @@ export const QuickSizes: React.FC<Props> = ({ onSubmit, title = 'Tell us your si
         onClick={() => onSubmit({ gender, heightCm: Number(height) || 165, topSize: top, bottomSize: bottom })}
         className="w-full py-3 rounded-full bg-black text-white text-sm font-semibold disabled:opacity-50"
       >
-        {busy ? 'Saving…' : 'Show what fits me'}
+        {busy ? 'Saving…' : submitLabel || 'Show what fits me'}
       </button>
     </div>
   );

@@ -14,13 +14,14 @@ interface Props {
   /** Opens the full outfit page (match, save, buy missing pieces). */
   onOpen: (outfit: Outfit) => void;
   onSetup: () => void;
+  onEditTwin?: () => void;
 }
 
 const LABELS = ['Today', 'Easy day', 'Smart', 'Evening'];
 const OCCASIONS: (string | undefined)[] = [undefined, 'casual', 'smart work', 'dinner evening'];
 
 /** Home: your own AI twin, wearing outfits built from your closet. Swipe through styles. */
-export const TwinHero: React.FC<Props> = ({ closet, ctx, twinPhoto, sponsor, onBuySponsor, onOpen, onSetup }) => {
+export const TwinHero: React.FC<Props> = ({ closet, ctx, twinPhoto, sponsor, onBuySponsor, onOpen, onSetup, onEditTwin }) => {
   // If the sponsored look cannot be dressed (seller out of credits), it quietly drops out.
   const [dropSponsor, setDropSponsor] = useState(false);
   const activeSponsor = dropSponsor ? undefined : sponsor;
@@ -104,6 +105,9 @@ export const TwinHero: React.FC<Props> = ({ closet, ctx, twinPhoto, sponsor, onB
           <div className="absolute inset-0 bg-white/60 backdrop-blur-[2px] flex flex-col items-center justify-center gap-2 text-sm font-medium text-zinc-800">
             <Loader2 className="w-6 h-6 animate-spin" /> Dressing you…
           </div>
+        )}
+        {onEditTwin && (
+          <button onClick={onEditTwin} className="absolute top-3 right-3 px-3 py-1 rounded-full text-[11px] font-semibold bg-white/85 backdrop-blur text-zinc-800">Edit twin</button>
         )}
         <div className="absolute top-3 left-3 flex gap-1.5">
           {outfits.map((o, k) => (

@@ -26,7 +26,8 @@ import { AddSheet } from './components/AddSheet';
 import { ScanQr } from './components/ScanQr';
 import { FavouritesView } from './components/FavouritesView';
 import { ProfileTab } from './components/ProfileTab';
-import { SizeInput, measurementsFromSizes } from './lib/sizes';
+import { SizeInput, measurementsFromSizes, profileSizeFor } from './lib/sizes';
+import { TwinEditor } from './components/TwinEditor';
 import { OutfitMatcher } from './components/OutfitMatcher';
 import { SavedLookSheet } from './components/SavedLookSheet';
 import { Outfit, outfitItems } from './lib/stylist';
@@ -74,6 +75,8 @@ export default function App() {
   // A try-on the person asked for before they had an account or sizes: finished as soon as they are ready.
   const [pendingCover, setPendingCover] = useState<MagazineCover | null>(null);
   const [showAddSheet, setShowAddSheet] = useState(false);
+  const [showTwinEditor, setShowTwinEditor] = useState(false);
+  const [editingGarment, setEditingGarment] = useState<Garment | null>(null);
   const [showScan, setShowScan] = useState(false);
   const [cameraFile, setCameraFile] = useState<File | null>(null);
   // Sizes a visitor gave before signing up: kept on this phone only, saved to the account at sign-up.
@@ -437,8 +440,32 @@ export default function App() {
   };
 
   const handleAddNewGarment = (garment: Garment) => {
+    if (closetGarments.some((g) => g.id === garment.id)) {
+      saveCloset(closetGarments.map((g) => (g.id === garment.id ? garment : g)));
+      showToast(`Saved changes to ${garment.title}.`);
+      return;
+    }
     saveCloset([garment, ...closetGarments]);
     showToast(`Added ${garment.title} to your wardrobe.`);
+  };
+
+  const handleDeleteGarment = (id: string) => {
+    saveCloset(closetGarments.filter((g) => g.id !== id));
+    showToast('Removed from your closet.');
+  };
+
+  const handleSaveTwinPhoto = async (photoUrl: string) => {
+    if (!user) return;
+    const twin: DigitalTwin = { ...digitalTwin, userId: user.id, photoUrl, createdWithAi: false };
+    await saveAccount({ twin });
+    setDigitalTwin(twin);
+    showToast(photoUrl ? 'Your twin photo is updated.' : 'Your twin photo is deleted.');
+  };
+
+  const handleSaveTwinSizes = async (input: SizeInput) => {
+    await saveAccount({ fit: fitFromSizes(input) });
+    showToast('Your sizes are saved. Discover now shows what fits.');
+    setShowTwinEditor(false);
   };
 
   // ---- Screens ----
@@ -552,6 +579,7 @@ export default function App() {
                 twinPhoto={hasTwin ? digitalTwin.photoUrl : undefined}
                 sponsor={sponsor}
                 onBuySponsor={(g) => handleBuy(g.id)}
+                onEditTwin={() => setShowTwinEditor(true)}
                 needsSetup={!user.fit || !hasTwin}
                 onSetup={() => setShowSetup(true)}
                 onClearSamples={handleClearSamples}
@@ -606,6 +634,7 @@ export default function App() {
                 onUpdateOutfit={(newOutfit) => setDigitalTwin((prev) => ({ ...prev, activeOutfit: newOutfit }))}
                 onMoveToResale={setSelectedResaleGarment}
                 onAddNewGarment={() => setIsAddGarmentOpen(true)}
+                onEditGarment={setEditingGarment}
               />
             )}
 
@@ -628,6 +657,7 @@ export default function App() {
                 closetCount={closetGarments.filter((g) => !g.demo).length}
                 hasTwin={hasTwin}
                 onEditFit={() => (user.fit ? setIsCalibrationOpen(true) : setShowSetup(true))}
+                onEditTwin={() => (hasTwin || user.fit ? setShowTwinEditor(true) : setShowSetup(true))}
                 onCloset={() => setActiveTab('closet')}
                 onMatch={() => goMatch()}
                 onEarnings={isAffiliate ? () => setActiveTab('affiliate') : undefined}
@@ -679,8 +709,10 @@ export default function App() {
       />
 
       <AddGarmentModal
-        isOpen={isAddGarmentOpen}
-        onClose={() => { setIsAddGarmentOpen(false); setCameraFile(null); }}
+        isOpen={isAddGarmentOpen || !!editingGarment}
+        editing={editingGarment}
+        onDelete={handleDeleteGarment}
+        onClose={() => { setIsAddGarmentOpen(false); setCameraFile(null); setEditingGarment(null); }}
         initialFile={cameraFile}
         userProfile={userProfile}
         onSaveGarment={handleAddNewGarment}
@@ -693,6 +725,20 @@ export default function App() {
           onAddToCloset={() => { setShowAddSheet(false); setIsAddGarmentOpen(true); }}
           onCameraPhoto={(f) => { setShowAddSheet(false); setCameraFile(f); setIsAddGarmentOpen(true); }}
           onScanQr={() => { setShowAddSheet(false); setShowScan(true); }}
+        />
+      )}
+      {showTwinEditor && (
+        <TwinEditor
+          photoUrl={hasTwin ? digitalTwin.photoUrl : ''}
+          sizes={user.fit ? {
+            gender: userProfile.gender === 'men' ? 'men' : 'women',
+            heightCm: Math.round(userProfile.heightInches * 2.54),
+            topSize: profileSizeFor(userProfile, 'tops') || 'M',
+            bottomSize: profileSizeFor(userProfile, 'bottoms') || 'M',
+          } : {}}
+          onSavePhoto={handleSaveTwinPhoto}
+          onSaveSizes={handleSaveTwinSizes}
+          onClose={() => setShowTwinEditor(false)}
         />
       )}
       {showScan && <ScanQr onClose={() => setShowScan(false)} onResult={handleQrResult} />}
