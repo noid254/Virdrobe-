@@ -35,6 +35,9 @@ export interface SellerInfo {
   tryOnsServed: number;
   verified: boolean;
   createdAt: string;
+  area?: string;
+  lat?: number;
+  lng?: number;
 }
 
 export interface AffiliateInfo {

@@ -9,6 +9,7 @@ import * as store from './store';
 import { ApiError } from './store';
 import { renderPath } from './tryon';
 import * as media from './media';
+import { readTags, renderProduct, rendersLeft, returnRender, takeRender } from './listingAi';
 
 const COOKIE = 'vd_session';
 
@@ -206,6 +207,43 @@ export function mountApi(app: Express) {
   // ---- Seller (private) ----
   app.get('/api/seller/dashboard', requireUser, wrap((req) => store.sellerDashboard(uid(req))));
   app.post('/api/seller/listings', requireUser, wrap((req) => store.createListing(uid(req), req.body)));
+
+  // Listing from a real photo: store it (private until published), read tags, and optionally make an AI product render.
+  app.get('/api/seller/listing-photo', requireUser, wrap((req) => ({ rendersLeft: rendersLeft(store.assertSeller(uid(req)).id) })));
+  app.post(
+    '/api/seller/listing-photo',
+    requireUser,
+    wrap(async (req) => {
+      const u = store.assertSeller(uid(req));
+      throttle(`listing-photo|${u.id}`, 60, 60 * 60_000);
+      const image = typeof req.body?.image === 'string' ? req.body.image : '';
+      const m = /^data:image\/(png|jpe?g|webp);base64,([A-Za-z0-9+/=]+)$/i.exec(image);
+      if (!m) throw new ApiError(400, 'Take or choose a photo of the item.');
+      const photoUrl = media.externalize(image, 'private', u.id);
+      if (!photoUrl) throw new ApiError(400, 'That file is not a photo. Use a JPG, PNG or WebP.');
+      const b64 = m[2];
+      const wantRender = req.body?.render === true;
+      if (wantRender) takeRender(u.id);
+      const [tags, render] = await Promise.allSettled([readTags(b64), wantRender ? renderProduct(b64) : Promise.resolve('')]);
+      let renderUrl = '';
+      let renderError = '';
+      if (render.status === 'fulfilled' && render.value) {
+        renderUrl = media.externalize(`data:image/png;base64,${render.value}`, 'private', u.id);
+        if (!renderUrl) renderError = 'The AI picture could not be saved.';
+      } else if (render.status === 'rejected') {
+        renderError = render.reason?.message || 'The AI picture failed.';
+      }
+      if (wantRender && !renderUrl) returnRender(u.id);
+      return {
+        photoUrl,
+        renderUrl,
+        renderError,
+        tags: tags.status === 'fulfilled' ? tags.value : null,
+        tagError: tags.status === 'rejected' ? tags.reason?.message || 'Could not read the photo.' : '',
+        rendersLeft: rendersLeft(u.id),
+      };
+    })
+  );
   app.patch('/api/seller/listings/:id', requireUser, wrap((req) => store.updateListing(uid(req), String(req.params.id), req.body)));
   app.post('/api/seller/orders/:id/confirm', requireUser, wrap((req) => store.confirmOrder(uid(req), String(req.params.id))));
   // Credits can only be added by the Virdrobe team after payment (server CLI: scripts/credit.ts).

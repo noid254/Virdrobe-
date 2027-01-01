@@ -50,6 +50,11 @@ export interface SellerInfo {
   tryOnsServed: number;
   verified: boolean;
   createdAt: string;
+  /** Neighbourhood shown on listings, e.g. "Westlands, Nairobi". */
+  area?: string;
+  /** Shop position rounded to about 100 m (optional; the seller chooses to share it). */
+  lat?: number;
+  lng?: number;
 }
 
 export interface AffiliateInfo {
@@ -796,6 +801,45 @@ function mustSeller(userId: string): UserRecord {
   return u;
 }
 
+/** For routes that only sellers may use. */
+export function assertSeller(userId: string): UserRecord {
+  return mustSeller(userId);
+}
+
+function cleanLatLng(lat: unknown, lng: unknown): { lat: number; lng: number } | null {
+  const a = Number(lat), b = Number(lng);
+  if (!Number.isFinite(a) || !Number.isFinite(b) || Math.abs(a) > 90 || Math.abs(b) > 180 || (a === 0 && b === 0)) return null;
+  return { lat: Math.round(a * 1000) / 1000, lng: Math.round(b * 1000) / 1000 };
+}
+
+/** Where a new listing is. A location sent with the listing is also remembered for the seller's next one. */
+function listingLocation(u: UserRecord, input: any) {
+  const s = u.seller!;
+  const loc = input && typeof input === 'object' ? input : null;
+  if (loc) {
+    const area = text(loc.area, 80);
+    if (area) s.area = area;
+    if (loc.clearPosition === true) {
+      delete s.lat;
+      delete s.lng;
+    }
+    const p = cleanLatLng(loc.lat, loc.lng);
+    if (p) {
+      s.lat = p.lat;
+      s.lng = p.lng;
+    }
+    save();
+  }
+  const city = s.area || s.city || u.profile.city;
+  const out: { city: string; distanceMiles: number; area?: string; lat?: number; lng?: number } = { city, distanceMiles: 0 };
+  if (s.area) out.area = s.area;
+  if (s.lat != null && s.lng != null) {
+    out.lat = s.lat;
+    out.lng = s.lng;
+  }
+  return out;
+}
+
 export function createListing(userId: string, input: any): ListingRecord {
   const u = mustSeller(userId);
   const g = input?.garment;
@@ -807,6 +851,8 @@ export function createListing(userId: string, input: any): ListingRecord {
   const imageUrl = media.externalize(url(g.imageUrl), 'public', u.id);
   if (!imageUrl) throw new ApiError(400, 'Add a garment photo.');
   const id = uid('lst');
+  const aiRender = g.photoSource === 'ai_render';
+  const realPhotoUrl = aiRender ? media.externalize(url(g.realPhotoUrl), 'public', u.id) : '';
   const garment = {
     ...media.externalize(g, 'public', u.id),
     sponsored: false, // only the toggle below can turn this on
@@ -819,7 +865,10 @@ export function createListing(userId: string, input: any): ListingRecord {
     imageUrl,
     sellerId: u.id,
     sellerName: u.seller!.shopName,
-    sellerLocation: { city: u.seller!.city || u.profile.city, distanceMiles: 0 },
+    sellerLocation: listingLocation(u, input.location),
+    photoSource: aiRender ? 'ai_render' : 'photo',
+    realPhotoUrl: realPhotoUrl || undefined,
+    tags: Array.isArray(g.tags) ? [...new Set((g.tags as unknown[]).map((t) => text(t, 24).toLowerCase()).filter(Boolean))].slice(0, 8) : [],
     inStock: g.inStock !== false,
     createdAt: now(),
   };

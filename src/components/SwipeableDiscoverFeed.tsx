@@ -8,6 +8,7 @@ import { TrendingStylesChart } from './TrendingStylesChart';
 import { QuickSizes } from './QuickSizes';
 import { SizeInput } from '../lib/sizes';
 import { evaluateGarmentFit } from '../data/mockDatabase';
+import { distanceTo, useMyPosition } from '../lib/geo';
 import {
   Search,
   SlidersHorizontal,
@@ -62,6 +63,7 @@ export const SwipeableDiscoverFeed: React.FC<Props> = ({
   const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState(false);
   const [askSizes, setAskSizes] = useState(false);
   const [showTrendsChart, setShowTrendsChart] = useState(() => false);
+  const { pos: myPos, locate, error: locateError } = useMyPosition();
 
   // Multi-Filter State
   const [filters, setFilters] = useState<FilterState>({
@@ -122,8 +124,9 @@ export const SwipeableDiscoverFeed: React.FC<Props> = ({
         return false;
       }
 
-      // 6. Distance
-      if (garment.sellerLocation.distanceMiles > filters.maxDistance) {
+      // 6. Distance (real when the shop saved its position and you shared yours; unknown distances are kept)
+      const miles = distanceTo(garment, myPos);
+      if (miles != null && miles > filters.maxDistance) {
         outCount++;
         return false;
       }
@@ -155,7 +158,7 @@ export const SwipeableDiscoverFeed: React.FC<Props> = ({
       filteredOutCount: outCount,
       filterReasons: reasons,
     };
-  }, [covers, userProfile, filters, hasSizes]);
+  }, [covers, userProfile, filters, hasSizes, myPos]);
 
   // Active filter count (excluding defaults)
   const activeFilterCount = useMemo(() => {
@@ -316,6 +319,7 @@ export const SwipeableDiscoverFeed: React.FC<Props> = ({
         onTryOn={onTryOn}
         onShareAffiliate={onShareAffiliate}
         onBuy={onBuy}
+        myPos={myPos}
         isTriedOn={selectedDetailCover ? triedOnGarmentIds.includes(selectedDetailCover.garmentId) : false}
       />
 
@@ -329,6 +333,9 @@ export const SwipeableDiscoverFeed: React.FC<Props> = ({
         filteredOutCount={filteredOutCount}
         userWaist={userProfile.waistInches}
         userChest={userProfile.chestInches}
+        hasMyLocation={!!myPos}
+        onLocate={locate}
+        locateError={locateError}
       />
     </div>
   );
