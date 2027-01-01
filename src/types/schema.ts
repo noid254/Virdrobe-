@@ -65,7 +65,16 @@ export interface Garment {
   sellerLocation: {
     city: string;
     distanceMiles: number;
+    /** Neighbourhood the seller typed, e.g. "Westlands, Nairobi". */
+    area?: string;
+    /** The shop's position, rounded to about 100 m. Distance is worked out on the shopper's phone. */
+    lat?: number;
+    lng?: number;
   };
+  /** 'ai_render' when the listing picture is an AI studio render of the seller's real photo. */
+  photoSource?: 'photo' | 'ai_render';
+  /** The seller's own photo, kept beside an AI render so shoppers can see the real piece. */
+  realPhotoUrl?: string;
   title: string;
   brand: string;
   category: 'tops' | 'bottoms' | 'outerwear' | 'shoes' | 'dresses';
@@ -78,6 +87,16 @@ export interface Garment {
   fitType: 'slim' | 'tailored' | 'regular' | 'relaxed' | 'oversized';
   imageUrl: string;
   cutoutImageUrl?: string;
+  /** How the photo was taken: laid out / on a hanger ('flat-lay') or worn by someone ('model'). */
+  photoKind?: 'flat-lay' | 'model';
+  /** A sample piece shown to new people before they add real clothes. Not counted toward the wardrobe limit. */
+  demo?: boolean;
+  /** The seller pays to have this piece blended into shoppers' Home looks. Always shown with a Sponsored tag. */
+  sponsored?: boolean;
+  /** Sold in several sizes (hoodies, tees, scarves): fits anyone whose size is in the list. */
+  sizeRun?: ('XS' | 'S' | 'M' | 'L' | 'XL' | 'XXL')[];
+  /** Cut for everyone: shown to people who have not set their sizes yet. */
+  unisex?: boolean;
   inStock: boolean;
   isOwnedByUser?: boolean;
   resaleStatus?: 'not_listed' | 'listed' | 'sold';

@@ -6,7 +6,7 @@ import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { mountApi } from './server/routes';
-import { renderTryOn } from './server/tryon';
+import { renderTryOn, renderOutfit, warmGpu } from './server/tryon';
 import { ApiError } from './server/store';
 
 dotenv.config();
@@ -274,6 +274,22 @@ app.post('/api/generate-try-on', async (req: Request, res: Response) => {
       success: false,
       error: status === 500 ? 'Something went wrong.' : e.message,
     });
+  }
+});
+
+// Wake the GPU when a signed-in shopper opens the app (throttled server-side).
+app.post('/api/warm-gpu', (_req: Request, res: Response) => res.json({ success: true, data: warmGpu() }));
+
+// Outfit try-on (Fiti Closet). Same rules: signed in, ids only, everything else read server-side.
+app.post('/api/generate-outfit', async (req: Request, res: Response) => {
+  try {
+    const userId = (req as any).user.id as string;
+    const r = await renderOutfit(userId, req.body?.garmentIds, { placement: req.body?.placement === true });
+    return res.json({ success: true, data: { generatedImageUrl: r.imageUrl, ...r } });
+  } catch (e: any) {
+    const status = e instanceof ApiError ? e.status : 500;
+    if (status === 500) console.error('outfit try-on error:', e);
+    return res.status(status).json({ success: false, error: status === 500 ? 'Something went wrong.' : e.message });
   }
 });
 

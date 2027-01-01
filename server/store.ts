@@ -10,6 +10,7 @@ import crypto from 'crypto';
 import { discoverMarketGarments, initialMagazineCovers } from '../src/data/mockDatabase';
 import { db, closeDb, dataDir, tx, metaGet, metaSet } from './db';
 import * as credits from './credits';
+import { isSizeLabel } from '../src/lib/sizes';
 import * as media from './media';
 
 export type Role = 'client' | 'affiliate' | 'seller';
@@ -49,6 +50,11 @@ export interface SellerInfo {
   tryOnsServed: number;
   verified: boolean;
   createdAt: string;
+  /** Neighbourhood shown on listings, e.g. "Westlands, Nairobi". */
+  area?: string;
+  /** Shop position rounded to about 100 m (optional; the seller chooses to share it). */
+  lat?: number;
+  lng?: number;
 }
 
 export interface AffiliateInfo {
@@ -70,10 +76,48 @@ export interface UserRecord {
   fit?: unknown; // private measurements (UserFitProfile)
   twin?: unknown; // private digital twin
   closet?: unknown[]; // private wardrobe
+  looks?: SavedLook[]; // private saved outfits (Fiti Closet)
+  favs?: FavPiece[]; // pieces the person hearted (Fiti Closet favourites)
   affiliate?: AffiliateInfo;
   seller?: SellerInfo;
   wardrobeExtra?: number; // extra wardrobe slots bought (bundles of 50)
 }
+
+export interface SavedLookItem {
+  id: string;
+  title: string;
+  category: string;
+  color: string;
+  price: number;
+  imageUrl: string;
+  owned: boolean;
+}
+
+export interface SavedLook {
+  id: string;
+  name: string;
+  occasion: string;
+  createdAt: string;
+  items: SavedLookItem[];
+  renderUrl: string; // the owner-only try-on image, if one was made
+}
+
+export const MAX_LOOKS = 60;
+
+export interface FavPiece {
+  id: string; // garment id
+  coverId: string;
+  title: string;
+  category: string;
+  price: number;
+  imageUrl: string;
+  sellerName: string;
+  savedAt: string;
+}
+export const MAX_FAVS = 200;
+
+/** A seller must hold this many credits to feature a piece on shoppers' Home. */
+export const MIN_SPONSOR_CREDITS = 3;
 
 export interface ListingRecord {
   id: string; // garment id
@@ -114,7 +158,7 @@ export interface OrderRecord {
 export interface TokenTx {
   id: string;
   sellerId: string;
-  type: 'try_on_deduction' | 'pack_purchase' | 'welcome_bonus' | 'refund' | 'adjustment';
+  type: 'try_on_deduction' | 'pack_purchase' | 'welcome_bonus' | 'refund' | 'adjustment' | 'placement';
   amount: number;
   description: string;
   shopperId?: string;
@@ -480,7 +524,9 @@ export function privateUser(u: UserRecord) {
     fit: u.fit ?? null,
     twin: u.twin ?? null,
     closet: u.closet ?? [],
-    wardrobe: { used: (u.closet ?? []).length, cap: wardrobeCap(u) },
+    looks: u.looks ?? [],
+    favs: u.favs ?? [],
+    wardrobe: { used: realPieces(u.closet), cap: wardrobeCap(u) },
     affiliate: u.affiliate ?? null,
     seller: u.seller ? { ...u.seller, tokenBalance: credits.balanceOf(u.id) } : null,
     createdAt: u.createdAt,
@@ -532,11 +578,14 @@ export function updateProfile(userId: string, input: any): UserRecord {
   if (input?.twin && typeof input.twin === 'object') u.twin = sanitizeBlob(media.externalize(input.twin, 'private', u.id));
   if (Array.isArray(input?.closet)) {
     const cap = wardrobeCap(u);
-    if (input.closet.length > cap) {
+    if (realPieces(input.closet) > cap) {
       throw new ApiError(402, `Your wardrobe is full (${cap} items). Get 50 more slots for KES 1,000.`);
     }
     u.closet = sanitizeBlob(media.externalize(input.closet, 'private', u.id));
   }
+
+  if (Array.isArray(input?.looks)) u.looks = cleanLooks(input.looks);
+  if (Array.isArray(input?.favs)) u.favs = cleanFavs(input.favs);
 
   const s = input?.seller;
   if (s && typeof s === 'object') {
@@ -575,6 +624,69 @@ export function updateProfile(userId: string, input: any): UserRecord {
   }
   save();
   return u;
+}
+
+/** An image address that is safe to keep inside a small record: never an inline data: image. */
+function smallUrl(v: unknown): string {
+  const u = url(v);
+  return u && !u.startsWith('data:') && u.length <= 500 ? u : '';
+}
+
+/** Favourite pieces: small snapshots only, capped, re-validated. */
+export function cleanFavs(input: unknown[]): FavPiece[] {
+  if (input.length > MAX_FAVS) throw new ApiError(413, `You can keep up to ${MAX_FAVS} favourites. Remove some to add more.`);
+  const seen = new Set<string>();
+  const out: FavPiece[] = [];
+  for (const raw of input) {
+    const f = raw as any;
+    const id = text(f?.id, 100);
+    if (!id || seen.has(id)) continue;
+    seen.add(id);
+    out.push({
+      id,
+      coverId: text(f?.coverId, 100),
+      title: text(f?.title, 120) || 'Saved piece',
+      category: text(f?.category, 20),
+      price: Math.max(0, Math.min(10_000_000, Number(f?.price) || 0)),
+      imageUrl: smallUrl(f?.imageUrl),
+      sellerName: text(f?.sellerName, 80),
+      savedAt: new Date(Date.parse(f?.savedAt) || Date.now()).toISOString(),
+    });
+  }
+  return out;
+}
+
+/** Saved outfits: small snapshots only, capped, every field re-validated. */
+export function cleanLooks(input: unknown[]): SavedLook[] {
+  if (input.length > MAX_LOOKS) throw new ApiError(413, `You can keep up to ${MAX_LOOKS} saved looks. Delete one to save another.`);
+  const seen = new Set<string>();
+  const out: SavedLook[] = [];
+  for (const raw of input) {
+    const l = raw as any;
+    if (!l || typeof l !== 'object') continue;
+    const id = text(l.id, 60).replace(/[^A-Za-z0-9_-]/g, '');
+    if (!id || seen.has(id)) continue;
+    seen.add(id);
+    const items: SavedLookItem[] = (Array.isArray(l.items) ? l.items : []).slice(0, 6).map((i: any) => ({
+      id: text(i?.id, 80),
+      title: text(i?.title, 120),
+      category: text(i?.category, 20),
+      color: text(i?.color, 40),
+      price: Math.max(0, Math.min(10_000_000, Number(i?.price) || 0)),
+      imageUrl: smallUrl(i?.imageUrl),
+      owned: !!i?.owned,
+    })).filter((i: SavedLookItem) => i.id && i.title);
+    if (!items.length) continue;
+    out.push({
+      id,
+      name: text(l.name, 80) || 'My look',
+      occasion: text(l.occasion, 120),
+      createdAt: new Date(Date.parse(l.createdAt) || Date.now()).toISOString(),
+      items,
+      renderUrl: /^\/api\/renders\/[a-f0-9]{64}$/.test(String(l.renderUrl || '')) ? String(l.renderUrl) : '',
+    });
+  }
+  return out;
 }
 
 function sanitizeBlob(o: any) {
@@ -689,6 +801,45 @@ function mustSeller(userId: string): UserRecord {
   return u;
 }
 
+/** For routes that only sellers may use. */
+export function assertSeller(userId: string): UserRecord {
+  return mustSeller(userId);
+}
+
+function cleanLatLng(lat: unknown, lng: unknown): { lat: number; lng: number } | null {
+  const a = Number(lat), b = Number(lng);
+  if (!Number.isFinite(a) || !Number.isFinite(b) || Math.abs(a) > 90 || Math.abs(b) > 180 || (a === 0 && b === 0)) return null;
+  return { lat: Math.round(a * 1000) / 1000, lng: Math.round(b * 1000) / 1000 };
+}
+
+/** Where a new listing is. A location sent with the listing is also remembered for the seller's next one. */
+function listingLocation(u: UserRecord, input: any) {
+  const s = u.seller!;
+  const loc = input && typeof input === 'object' ? input : null;
+  if (loc) {
+    const area = text(loc.area, 80);
+    if (area) s.area = area;
+    if (loc.clearPosition === true) {
+      delete s.lat;
+      delete s.lng;
+    }
+    const p = cleanLatLng(loc.lat, loc.lng);
+    if (p) {
+      s.lat = p.lat;
+      s.lng = p.lng;
+    }
+    save();
+  }
+  const city = s.area || s.city || u.profile.city;
+  const out: { city: string; distanceMiles: number; area?: string; lat?: number; lng?: number } = { city, distanceMiles: 0 };
+  if (s.area) out.area = s.area;
+  if (s.lat != null && s.lng != null) {
+    out.lat = s.lat;
+    out.lng = s.lng;
+  }
+  return out;
+}
+
 export function createListing(userId: string, input: any): ListingRecord {
   const u = mustSeller(userId);
   const g = input?.garment;
@@ -700,15 +851,24 @@ export function createListing(userId: string, input: any): ListingRecord {
   const imageUrl = media.externalize(url(g.imageUrl), 'public', u.id);
   if (!imageUrl) throw new ApiError(400, 'Add a garment photo.');
   const id = uid('lst');
+  const aiRender = g.photoSource === 'ai_render';
+  const realPhotoUrl = aiRender ? media.externalize(url(g.realPhotoUrl), 'public', u.id) : '';
   const garment = {
     ...media.externalize(g, 'public', u.id),
+    sponsored: false, // only the toggle below can turn this on
+    sizeRun: Array.isArray(g.sizeRun) ? [...new Set((g.sizeRun as unknown[]).filter(isSizeLabel))] : undefined,
+    unisex: g.unisex === true,
+    photoKind: g.photoKind === 'model' ? 'model' : 'flat-lay',
     id,
     title,
     price: round2(price),
     imageUrl,
     sellerId: u.id,
     sellerName: u.seller!.shopName,
-    sellerLocation: { city: u.seller!.city || u.profile.city, distanceMiles: 0 },
+    sellerLocation: listingLocation(u, input.location),
+    photoSource: aiRender ? 'ai_render' : 'photo',
+    realPhotoUrl: realPhotoUrl || undefined,
+    tags: Array.isArray(g.tags) ? [...new Set((g.tags as unknown[]).map((t) => text(t, 24).toLowerCase()).filter(Boolean))].slice(0, 8) : [],
     inStock: g.inStock !== false,
     createdAt: now(),
   };
@@ -736,6 +896,16 @@ export function updateListing(userId: string, listingId: string, input: any): Li
   const l = getListing(listingId);
   if (!l || l.sellerId !== userId) throw new ApiError(404, 'Listing not found.');
   if (typeof input?.inStock === 'boolean') l.garment.inStock = input.inStock;
+  if (typeof input?.sponsored === 'boolean') {
+    if (input.sponsored) {
+      if (!l.garment.inStock) throw new ApiError(400, 'Only pieces in stock can be featured.');
+      if (credits.balanceOf(userId) < MIN_SPONSOR_CREDITS) {
+        throw new ApiError(402, `Featuring a piece needs at least ${MIN_SPONSOR_CREDITS} try-on credits in your account.`);
+      }
+    }
+    l.garment.sponsored = input.sponsored;
+  }
+  if (!l.garment.inStock) l.garment.sponsored = false;
   if (input?.price != null) {
     const p = Number(input.price);
     if (!Number.isFinite(p) || p <= 0) throw new ApiError(400, 'Enter a price above zero.');
@@ -802,9 +972,11 @@ export function createTryOn(userId: string, input: any): TryOnRecord {
 function tryOnView(t: TryOnRecord) {
   const info = lookupGarment(t.garmentId);
   const creator = getUser(t.creatorId);
+  const seller = info?.sellerId ? getUser(info.sellerId) : null;
   const cover = {
     ...t.cover,
     garment: info?.garment || t.cover.garment,
+    sellerHandle: seller?.seller ? seller.handle : undefined,
     earnsCommission: !!creator?.affiliate,
     affiliateCommissionRate: info?.commissionRate ?? t.cover.affiliateCommissionRate,
   };
@@ -852,7 +1024,8 @@ export function feed() {
   const visible = (sellerId: string | null | undefined) => !sellerId || !getUser(sellerId)?.seller || credited.has(sellerId);
   const listingCovers = feedListings()
     .filter((l) => l.cover && l.garment.inStock && visible(l.sellerId))
-    .map((l) => ({ ...l.cover, garment: l.garment }));
+    // A piece is only shown as sponsored while its seller can still pay for the renders.
+    .map((l) => ({ ...l.cover, garment: { ...l.garment, sponsored: !!l.garment.sponsored && credits.balanceOf(l.sellerId) >= 1 } }));
   const tryOnCovers = listTryOns({ inStockOnly: true, limit: 200 })
     .filter((v) => visible(v.cover?.sellerId))
     .slice(0, 60)
@@ -959,6 +1132,32 @@ export function chargeTryOn(shopperId: string, garmentId: string): TryOnCharge {
   }
 }
 
+/** Extra credits a seller pays when a sponsored piece is shown to a shopper in a Home look (on top of the try-on credit). */
+export const PLACEMENT_FEE = 1;
+
+/**
+ * Charge the seller for a sponsored Home placement. Only a piece its seller currently features can be charged;
+ * a shopper cannot make a seller pay for a piece that is not sponsored.
+ */
+export function chargePlacement(shopperId: string, garmentId: string): TryOnCharge {
+  const info = lookupGarment(garmentId);
+  if (!info?.sellerId || info.sellerId === shopperId || !info.garment.sponsored) return { ledgerId: null, sellerId: null };
+  try {
+    const r = credits.applyCredit({
+      sellerId: info.sellerId,
+      delta: -PLACEMENT_FEE,
+      type: 'placement',
+      note: `Home placement: ${info.garment.title}`.slice(0, 200),
+      shopperId,
+      garmentTitle: String(info.garment.title || '').slice(0, 120),
+    });
+    return { ledgerId: r.ledgerId, sellerId: info.sellerId };
+  } catch (e) {
+    if (e instanceof credits.InsufficientCredits) return { ledgerId: null, sellerId: null }; // out of credits: no ad, no charge
+    throw e;
+  }
+}
+
 /** Give the credit back when the render failed. Safe to call twice (idempotent per charge). */
 export function refundTryOn(charge: TryOnCharge, reason = 'Try-on failed, credit returned') {
   if (!charge.ledgerId || !charge.sellerId) return;
@@ -985,6 +1184,22 @@ export function adminAddCredits(handle: string, amount: number, receipt: string,
     note: (note || `Credits added after payment (${receipt})`).slice(0, 200),
   });
 }
+
+/**
+ * Sample pieces never count toward the wardrobe limit, but only genuine ones: id starts with `demo_`,
+ * a stock image from our allowed host, and at most 12 of them (so the flag cannot be used to dodge the cap).
+ */
+const MAX_SAMPLES = 12;
+export const realPieces = (closet: unknown[] | undefined) => {
+  let samples = 0;
+  let real = 0;
+  for (const g of (closet ?? []) as any[]) {
+    const isSample = !!g?.demo && String(g?.id || '').startsWith('demo_') && /^https:\/\/images\.unsplash\.com\//.test(String(g?.imageUrl || ''));
+    if (isSample && samples < MAX_SAMPLES) samples++;
+    else real++;
+  }
+  return real;
+};
 
 export const wardrobeCap = (u: UserRecord) => FREE_WARDROBE_SLOTS + Math.max(0, Math.floor(u.wardrobeExtra || 0));
 
@@ -1069,6 +1284,7 @@ export function sellerDashboard(userId: string) {
         price: l.garment.price,
         imageUrl: l.garment.imageUrl,
         inStock: !!l.garment.inStock,
+        sponsored: !!l.garment.sponsored,
         commissionRate: l.commissionRate ?? u.seller!.defaultCommissionRate,
       })),
     defaultCommissionRate: u.seller!.defaultCommissionRate,

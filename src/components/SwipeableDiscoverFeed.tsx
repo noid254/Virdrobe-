@@ -5,7 +5,10 @@ import { MagazineCoverCard } from './MagazineCoverCard';
 import { PinDetailModal } from './PinDetailModal';
 import { PinterestFiltersDrawer, FilterState } from './PinterestFiltersDrawer';
 import { TrendingStylesChart } from './TrendingStylesChart';
+import { QuickSizes } from './QuickSizes';
+import { SizeInput } from '../lib/sizes';
 import { evaluateGarmentFit } from '../data/mockDatabase';
+import { distanceTo, useMyPosition } from '../lib/geo';
 import {
   Search,
   SlidersHorizontal,
@@ -22,6 +25,9 @@ import {
   Flame,
 } from 'lucide-react';
 
+/** Price ceiling in KES: the top of the slider means no limit. */
+const MAX_PRICE = 100000;
+
 interface Props {
   covers: MagazineCover[];
   userProfile: UserFitProfile;
@@ -30,6 +36,11 @@ interface Props {
   onBuy?: (cover: MagazineCover) => void;
   onOpenCalibration: () => void;
   triedOnGarmentIds: string[];
+  /** Without sizes the feed shows a size picker instead: Fiti only ever shows what fits. */
+  hasSizes: boolean;
+  onSizes: (s: SizeInput) => void | Promise<void>;
+  isFav?: (cover: MagazineCover) => boolean;
+  onToggleFav?: (cover: MagazineCover) => void;
 }
 
 export const SwipeableDiscoverFeed: React.FC<Props> = ({
@@ -40,19 +51,25 @@ export const SwipeableDiscoverFeed: React.FC<Props> = ({
   onBuy,
   onOpenCalibration,
   triedOnGarmentIds,
+  hasSizes,
+  onSizes,
+  isFav,
+  onToggleFav,
 }) => {
   // View mode: Pinterest Masonry Grid (default) or Editorial Single Cover Deck
   const [viewMode, setViewMode] = useState<'pinterest_masonry' | 'cover_deck'>('pinterest_masonry');
   const [deckIndex, setDeckIndex] = useState(0);
   const [selectedDetailCover, setSelectedDetailCover] = useState<MagazineCover | null>(null);
   const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState(false);
-  const [showTrendsChart, setShowTrendsChart] = useState(() => typeof window !== 'undefined' && window.innerWidth >= 768);
+  const [askSizes, setAskSizes] = useState(false);
+  const [showTrendsChart, setShowTrendsChart] = useState(() => false);
+  const { pos: myPos, locate, error: locateError } = useMyPosition();
 
   // Multi-Filter State
   const [filters, setFilters] = useState<FilterState>({
     searchQuery: '',
     category: 'all',
-    maxPrice: 1000,
+    maxPrice: MAX_PRICE,
     condition: 'all',
     fitType: 'all',
     maxDistance: userProfile.radiusMiles || 25,
@@ -107,8 +124,9 @@ export const SwipeableDiscoverFeed: React.FC<Props> = ({
         return false;
       }
 
-      // 6. Distance
-      if (garment.sellerLocation.distanceMiles > filters.maxDistance) {
+      // 6. Distance (real when the shop saved its position and you shared yours; unknown distances are kept)
+      const miles = distanceTo(garment, myPos);
+      if (miles != null && miles > filters.maxDistance) {
         outCount++;
         return false;
       }
@@ -119,7 +137,11 @@ export const SwipeableDiscoverFeed: React.FC<Props> = ({
       }
 
       // 8. Strict Anatomical Fit Rule (Enforces zero-miss and in-stock check)
-      if (filters.onlyStrictFit) {
+      if (!hasSizes) {
+        // No sizes yet: only pieces sold in many sizes for everyone (hoodies, tees, scarves).
+        if (!(garment.unisex && garment.sizeRun?.length)) return false;
+      } else {
+        // Core rule: never show what does not fit.
         const fit = evaluateGarmentFit(userProfile, garment);
         if (!fit.isMatch) {
           outCount++;
@@ -136,13 +158,13 @@ export const SwipeableDiscoverFeed: React.FC<Props> = ({
       filteredOutCount: outCount,
       filterReasons: reasons,
     };
-  }, [covers, userProfile, filters]);
+  }, [covers, userProfile, filters, hasSizes, myPos]);
 
   // Active filter count (excluding defaults)
   const activeFilterCount = useMemo(() => {
     let count = 0;
     if (filters.category !== 'all') count++;
-    if (filters.maxPrice < 1000) count++;
+    if (filters.maxPrice < MAX_PRICE) count++;
     if (filters.condition !== 'all') count++;
     if (filters.fitType !== 'all') count++;
     if (filters.maxDistance < 50) count++;
@@ -161,216 +183,82 @@ export const SwipeableDiscoverFeed: React.FC<Props> = ({
     setDeckIndex((prev) => (prev < filteredCovers.length - 1 ? prev + 1 : 0));
   };
 
+  if (!hasSizes && (askSizes || (filteredCovers.length === 0 && !filters.searchQuery.trim()))) return <QuickSizes onSubmit={onSizes} />;
+
   return (
-    <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 py-4">
-      {/* 1. Pinterest Search & Global Filters Bar */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mb-4">
-        {/* Search Input Bar (Pinterest Rounded Pill Style) */}
+    <div className="w-full max-w-7xl mx-auto px-2 sm:px-6 pt-3 pb-4">
+      {/* Search (only here) + one filter icon */}
+      <div className="flex items-center gap-2 mb-3">
         <div className="relative flex-1">
-          <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-400">
-            <Search className="w-4 h-4" />
-          </div>
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400 pointer-events-none" />
           <input
-            type="text"
+            type="search"
             value={filters.searchQuery}
             onChange={(e) => setFilters((prev) => ({ ...prev, searchQuery: e.target.value }))}
-            placeholder="Search clothes, brands, styles"
-            className="w-full pl-10 pr-10 py-2.5 rounded-full bg-zinc-900/90 border border-white/10 hover:border-white/25 focus:border-rose-500 text-xs text-white placeholder-zinc-500 shadow-inner focus:outline-none transition"
+            placeholder="Search"
+            className="w-full pl-10 pr-9 py-2.5 rounded-full bg-zinc-200/70 text-sm text-zinc-900 placeholder-zinc-500 focus:outline-none focus:bg-white focus:ring-1 focus:ring-black/10"
           />
           {filters.searchQuery && (
-            <button
-              onClick={() => setFilters((prev) => ({ ...prev, searchQuery: '' }))}
-              className="absolute inset-y-0 right-0 pr-3 flex items-center text-zinc-400 hover:text-white"
-            >
+            <button onClick={() => setFilters((prev) => ({ ...prev, searchQuery: '' }))} aria-label="Clear" className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500">
               <X className="w-4 h-4" />
             </button>
           )}
         </div>
-
-        {/* Action Controls */}
-        <div className="flex items-center gap-2 shrink-0">
-          {/* Advanced Filter Modal Button with Count Badge */}
-          <button
-            onClick={() => setIsFilterDrawerOpen(true)}
-            className={`px-4 py-2.5 rounded-full text-xs font-semibold flex items-center gap-2 transition border ${
-              activeFilterCount > 0
-                ? 'bg-rose-500/20 text-rose-300 border-rose-500 shadow-md shadow-rose-500/20'
-                : 'bg-zinc-900 border-white/10 text-zinc-300 hover:text-white hover:border-white/20'
-            }`}
-          >
-            <SlidersHorizontal className="w-3.5 h-3.5 text-rose-400" />
-            <span>Filters</span>
-            {activeFilterCount > 0 && (
-              <span className="w-5 h-5 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">
-                {activeFilterCount}
-              </span>
-            )}
-          </button>
-
-          {/* Trends Visualizer Toggle */}
-          <button
-            onClick={() => setShowTrendsChart((prev) => !prev)}
-            className={`px-3.5 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5 transition border ${
-              showTrendsChart
-                ? 'bg-rose-500/20 text-rose-300 border-rose-500/50 shadow-md shadow-rose-500/10'
-                : 'bg-zinc-900 border-white/10 text-zinc-400 hover:text-white hover:border-white/20'
-            }`}
-            title="Toggle Live Try-On Frequency Line Graph & Trends"
-          >
-            <TrendingUp className="w-3.5 h-3.5 text-rose-400" />
-            <span className="hidden sm:inline">Trends Chart</span>
-            <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" />
-          </button>
-
-          {/* Mode Switcher: Pinterest Masonry vs Single Deck */}
-          <div className="flex items-center bg-zinc-900 border border-white/10 rounded-full p-1 text-xs">
-            <button
-              onClick={() => setViewMode('pinterest_masonry')}
-              className={`p-1.5 px-3 rounded-full flex items-center gap-1.5 transition ${
-                viewMode === 'pinterest_masonry'
-                  ? 'bg-white/20 text-white font-semibold'
-                  : 'text-zinc-400 hover:text-white'
-              }`}
-              title="Pinterest Masonry Feed"
-            >
-              <LayoutGrid className="w-3.5 h-3.5" />
-              <span className="hidden md:inline">Pinterest Grid</span>
-            </button>
-
-            <button
-              onClick={() => setViewMode('cover_deck')}
-              className={`p-1.5 px-3 rounded-full flex items-center gap-1.5 transition ${
-                viewMode === 'cover_deck'
-                  ? 'bg-white/20 text-white font-semibold'
-                  : 'text-zinc-400 hover:text-white'
-              }`}
-              title="Editorial Cover Deck (Swipeable)"
-            >
-              <Layers className="w-3.5 h-3.5" />
-              <span className="hidden md:inline">Deck</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* 2. Pinterest Quick Filter Pill Chips (Horizontal Scrollable Strip) */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none mb-4">
-        {[
-          { label: 'All Pins', key: 'category', val: 'all' },
-          { label: 'Outerwear', key: 'category', val: 'outerwear' },
-          { label: 'Tops & Knits', key: 'category', val: 'tops' },
-          { label: 'Trousers & Denim', key: 'category', val: 'bottoms' },
-          { label: 'Evening Dresses', key: 'category', val: 'dresses' },
-          { label: 'Footwear & Boots', key: 'category', val: 'shoes' },
-          { label: 'Under $300', key: 'maxPrice', val: 300 },
-          { label: 'Archival Vintage', key: 'condition', val: 'vintage' },
-          { label: 'Within 5 Miles', key: 'maxDistance', val: 5 },
-          { label: 'Tailored Fit', key: 'fitType', val: 'tailored' },
-        ].map((chip, idx) => {
-          const isActive =
-            chip.key === 'category'
-              ? filters.category === chip.val
-              : chip.key === 'maxPrice'
-              ? filters.maxPrice === chip.val
-              : chip.key === 'condition'
-              ? filters.condition === chip.val
-              : chip.key === 'maxDistance'
-              ? filters.maxDistance === chip.val
-              : filters.fitType === chip.val;
-
-          return (
-            <button
-              key={idx}
-              onClick={() => {
-                setFilters((prev) => ({
-                  ...prev,
-                  [chip.key]: isActive ? (chip.key === 'maxPrice' ? 1000 : chip.key === 'maxDistance' ? 25 : 'all') : chip.val,
-                }));
-              }}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition border ${
-                isActive
-                  ? 'bg-white text-black font-semibold border-white shadow-md'
-                  : 'bg-zinc-900/80 text-zinc-300 hover:text-white border-white/5 hover:border-white/15'
-              }`}
-            >
-              {chip.label}
-            </button>
-          );
-        })}
-      </div>
-
-      {/* 3. Streamlined Status Bar */}
-      <div className="flex items-center justify-between text-xs text-zinc-400 mb-4 px-1">
-        <div className="flex items-center gap-2">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-          <span className="text-zinc-300 font-medium">
-            {filteredCovers.length} pins for {userProfile.name.split(' ')[0]} ({userProfile.waistInches}"W • {userProfile.chestInches}"B)
-          </span>
-          {filteredOutCount > 0 && (
-            <span className="text-[11px] text-zinc-500 font-mono">
-              ({filteredOutCount} non-fitting hidden)
-            </span>
-          )}
-        </div>
-
-        <button
-          onClick={onOpenCalibration}
-          className="text-[11px] font-mono text-zinc-400 hover:text-white underline underline-offset-2"
-        >
-          Edit Size
+        <button onClick={() => setIsFilterDrawerOpen(true)} aria-label="Filters" className="relative w-10 h-10 rounded-full bg-zinc-200/70 flex items-center justify-center text-zinc-800">
+          <SlidersHorizontal className="w-4 h-4" />
+          {activeFilterCount > 0 && <span className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-black text-white text-[9px] font-bold flex items-center justify-center">{activeFilterCount}</span>}
         </button>
       </div>
 
-      {/* 3.5. 'Trends' Section: Data visualization chart showing try-on frequency over time */}
-      {showTrendsChart && (
-        <TrendingStylesChart
-          onSelectTrendCategory={(category) => {
-            setFilters((prev) => ({
-              ...prev,
-              category,
-            }));
-          }}
-          onSelectSearchQuery={(query) => {
-            setFilters((prev) => ({
-              ...prev,
-              searchQuery: query,
-            }));
-          }}
-        />
-      )}
+      {/* Text tabs, Pinterest style */}
+      <div className="flex items-center gap-5 overflow-x-auto scrollbar-none mb-3 px-1 text-sm">
+        {[
+          ['all', 'All'], ['tops', 'Tops'], ['bottoms', 'Bottoms'], ['dresses', 'Dresses'], ['outerwear', 'Jackets'], ['shoes', 'Shoes'],
+        ].map(([val, label]) => (
+          <button
+            key={val}
+            onClick={() => setFilters((prev) => ({ ...prev, category: val as any }))}
+            className={`pb-1 whitespace-nowrap font-semibold border-b-2 transition ${filters.category === val ? 'text-zinc-900 border-zinc-900' : 'text-zinc-400 border-transparent'}`}
+          >
+            {label}
+          </button>
+        ))}
+        {!hasSizes && (
+          <button onClick={() => setAskSizes(true)} className="ml-auto pb-1 whitespace-nowrap text-xs text-zinc-500 underline">Add my sizes</button>
+        )}
+      </div>
 
-      {/* 4. MAIN FEED DISPLAY: PINTEREST MASONRY vs SINGLE DECK */}
       {filteredCovers.length === 0 ? (
-        <div className="text-center py-20 bg-zinc-950/50 rounded-3xl border border-white/10 p-8">
-          <Sparkles className="w-12 h-12 text-rose-400 mx-auto mb-3" />
-          <h3 className="text-xl font-serif-editorial text-white">
-            No Pins Match Active Filters
+        <div className="text-center py-20 bg-white0 rounded-3xl border border-black/5 p-8">
+          <Sparkles className="w-12 h-12 text-[#8a6038] mx-auto mb-3" />
+          <h3 className="text-xl font-serif-editorial text-zinc-900">
+            Nothing here yet
           </h3>
-          <p className="text-xs text-zinc-400 max-w-md mx-auto mt-1 mb-5">
-            Your Zero-Miss filter hid non-fitting sizes. Try relaxing the search keywords or broadening the price/distance filters.
+          <p className="text-xs text-zinc-500 max-w-md mx-auto mt-1 mb-5">
+            Nothing matches. Try relaxing the search keywords or broadening the price/distance filters.
           </p>
           <button
             onClick={() => {
               setFilters({
                 searchQuery: '',
                 category: 'all',
-                maxPrice: 1000,
+                maxPrice: MAX_PRICE,
                 condition: 'all',
                 fitType: 'all',
-                maxDistance: 50,
+                maxDistance: userProfile.radiusMiles || 25,
                 selectedBoutique: 'all',
                 selectedColor: 'all',
                 onlyStrictFit: true,
               });
             }}
-            className="px-5 py-2.5 rounded-full bg-white text-black text-xs font-semibold hover:bg-zinc-200 transition"
+            className="px-5 py-2.5 rounded-full bg-black text-white text-xs font-semibold hover:bg-zinc-200 transition"
           >
             Reset Filters
           </button>
         </div>
       ) : viewMode === 'pinterest_masonry' ? (
         /* PINTEREST MASONRY MULTI-COLUMN FEED */
-        <div className="columns-2 md:columns-3 lg:columns-4 gap-3 sm:gap-4 space-y-3 sm:space-y-4">
+        <div className="columns-2 md:columns-3 lg:columns-4 gap-2 sm:gap-3">
           {filteredCovers.map((cover) => (
             <PinterestPinCard
               key={cover.id}
@@ -380,6 +268,8 @@ export const SwipeableDiscoverFeed: React.FC<Props> = ({
               onShareAffiliate={onShareAffiliate}
               onOpenDetail={(c) => setSelectedDetailCover(c)}
               isTriedOn={triedOnGarmentIds.includes(cover.garmentId)}
+              isFav={isFav?.(cover)}
+              onToggleFav={onToggleFav}
             />
           ))}
         </div>
@@ -389,7 +279,7 @@ export const SwipeableDiscoverFeed: React.FC<Props> = ({
           <div className="relative w-full max-w-[440px] flex items-center justify-center">
             <button
               onClick={handlePrevDeck}
-              className="absolute -left-4 sm:-left-14 top-1/2 -translate-y-1/2 z-30 w-11 h-11 rounded-full bg-black/70 hover:bg-black border border-white/20 text-white flex items-center justify-center backdrop-blur-md transition shadow-2xl hover:scale-105"
+              className="absolute -left-4 sm:-left-14 top-1/2 -translate-y-1/2 z-30 w-11 h-11 rounded-full bg-black/70 hover:bg-black border border-black/10 text-white flex items-center justify-center backdrop-blur-md transition shadow-2xl hover:scale-105"
             >
               <ChevronLeft className="w-6 h-6" />
             </button>
@@ -406,13 +296,13 @@ export const SwipeableDiscoverFeed: React.FC<Props> = ({
 
             <button
               onClick={handleNextDeck}
-              className="absolute -right-4 sm:-right-14 top-1/2 -translate-y-1/2 z-30 w-11 h-11 rounded-full bg-black/70 hover:bg-black border border-white/20 text-white flex items-center justify-center backdrop-blur-md transition shadow-2xl hover:scale-105"
+              className="absolute -right-4 sm:-right-14 top-1/2 -translate-y-1/2 z-30 w-11 h-11 rounded-full bg-black/70 hover:bg-black border border-black/10 text-white flex items-center justify-center backdrop-blur-md transition shadow-2xl hover:scale-105"
             >
               <ChevronRight className="w-6 h-6" />
             </button>
           </div>
 
-          <div className="mt-5 flex items-center gap-3 text-xs font-mono text-zinc-400">
+          <div className="mt-5 flex items-center gap-3 text-xs font-mono text-zinc-500">
             <span>
               COVER {deckIndex + 1} OF {filteredCovers.length}
             </span>
@@ -429,6 +319,7 @@ export const SwipeableDiscoverFeed: React.FC<Props> = ({
         onTryOn={onTryOn}
         onShareAffiliate={onShareAffiliate}
         onBuy={onBuy}
+        myPos={myPos}
         isTriedOn={selectedDetailCover ? triedOnGarmentIds.includes(selectedDetailCover.garmentId) : false}
       />
 
@@ -442,6 +333,9 @@ export const SwipeableDiscoverFeed: React.FC<Props> = ({
         filteredOutCount={filteredOutCount}
         userWaist={userProfile.waistInches}
         userChest={userProfile.chestInches}
+        hasMyLocation={!!myPos}
+        onLocate={locate}
+        locateError={locateError}
       />
     </div>
   );

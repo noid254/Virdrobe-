@@ -5,7 +5,10 @@ import { api, money, pct } from '../lib/api';
 import { makeBasicCover } from '../lib/covers';
 import { useAuth } from '../auth/AuthContext';
 import { CoverGenerator } from './CoverGenerator';
+import { StoreQrCard } from './StoreQrCard';
 import { Coins, Loader2, PackageCheck, Sparkles, Store, TrendingUp, Wallet } from 'lucide-react';
+import { SIZES, SizeLabel, rangeForSizeRun } from '../lib/sizes';
+import { ListingLocation, ListingPhotoPicker, ListingTags, PhotoChoice } from './ListingPhotoPicker';
 
 interface Dash {
   ledger: { balance: number; totalTryOnsServed: number; costPerTryOnUsd: number; transactions: any[] };
@@ -19,15 +22,15 @@ interface Dash {
     topGarments: { id: string; title: string; orders: number; revenue: number }[];
   };
   orders: any[];
-  listings: { id: string; title: string; price: number; imageUrl: string; inStock: boolean; commissionRate: number }[];
+  listings: { id: string; title: string; price: number; imageUrl: string; inStock: boolean; sponsored: boolean; commissionRate: number }[];
   defaultCommissionRate: number;
 }
 
-const inputCls = 'w-full bg-black/60 border border-white/15 rounded-xl px-3 py-2.5 text-base sm:text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-rose-400';
+const inputCls = 'w-full bg-white border border-black/10 rounded-xl px-3 py-2.5 text-base sm:text-sm text-zinc-900 placeholder:text-zinc-600 focus:outline-none focus:border-[#b8895c]';
 
-const Stat: React.FC<{ label: string; value: string; sub?: string; accent?: string; icon: React.ElementType }> = ({ label, value, sub, accent = 'text-white', icon: Icon }) => (
-  <div className="bg-zinc-950/70 border border-white/10 rounded-2xl p-4">
-    <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-zinc-400">
+const Stat: React.FC<{ label: string; value: string; sub?: string; accent?: string; icon: React.ElementType }> = ({ label, value, sub, accent = 'text-zinc-900', icon: Icon }) => (
+  <div className="bg-white/70 border border-black/5 rounded-2xl p-4">
+    <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-zinc-500">
       <span>{label}</span>
       <Icon className="w-4 h-4" />
     </div>
@@ -36,9 +39,10 @@ const Stat: React.FC<{ label: string; value: string; sub?: string; accent?: stri
   </div>
 );
 
-const blankItem = {
+const blankItem: any = {
+  sizeRun: [] as string[], unisex: false, worn: false,
   title: '', brand: '', category: 'tops', color: '', fabric: '', price: '', imageUrl: '', labelSize: '',
-  chestMin: '', chestMax: '', waistMin: '', waistMax: '', hipsMin: '', hipsMax: '', commission: '',
+  chestMin: '', chestMax: '', waistMin: '', waistMax: '', hipsMin: '', hipsMax: '', commission: '', tags: [] as string[],
 };
 
 export const SellerStudio: React.FC<{ user: AccountUser; onToast: (m: string) => void; onFeedChanged: () => void }> = ({ user, onToast, onFeedChanged }) => {
@@ -48,6 +52,26 @@ export const SellerStudio: React.FC<{ user: AccountUser; onToast: (m: string) =>
   const [error, setError] = useState('');
   const [item, setItem] = useState(blankItem);
   const [busy, setBusy] = useState(false);
+  const [photo, setPhoto] = useState<PhotoChoice | null>(null);
+  const [pasteLink, setPasteLink] = useState(false);
+  const [area, setArea] = useState(user.seller?.area || user.seller?.city || '');
+  const [pin, setPin] = useState<{ lat: number; lng: number } | null>(
+    user.seller?.lat != null && user.seller?.lng != null ? { lat: user.seller.lat, lng: user.seller.lng } : null
+  );
+  const [pinTouched, setPinTouched] = useState(false);
+
+  // Fill only the fields the seller has not typed yet.
+  const applyTags = (t: ListingTags) =>
+    setItem((cur: any) => ({
+      ...cur,
+      title: cur.title || t.title,
+      category: t.category || cur.category,
+      color: cur.color || t.color,
+      fabric: cur.fabric || t.fabric,
+      labelSize: cur.labelSize || t.labelSize,
+      sizeRun: cur.sizeRun.length ? cur.sizeRun : t.sizeRun,
+      tags: t.tags,
+    }));
 
   const load = useCallback(async () => {
     try {
@@ -79,12 +103,20 @@ export const SellerStudio: React.FC<{ user: AccountUser; onToast: (m: string) =>
   const num = (v: string) => parseFloat(v);
   const addItem = (e: React.FormEvent) => {
     e.preventDefault();
-    const m = {
-      chestMin: num(item.chestMin), chestMax: num(item.chestMax),
-      waistMin: num(item.waistMin), waistMax: num(item.waistMax),
-      hipsMin: num(item.hipsMin), hipsMax: num(item.hipsMax),
-      labelSize: item.labelSize || 'One size',
-    };
+    const imageUrl = pasteLink ? item.imageUrl.trim() : photo?.imageUrl || '';
+    if (!imageUrl) {
+      onToast('Take or upload a photo of the item first.');
+      return;
+    }
+    const run: SizeLabel[] = SIZES.filter((s) => item.sizeRun.includes(s));
+    const m = run.length
+      ? { ...rangeForSizeRun(run), labelSize: run.length > 1 ? `${run[0]}–${run[run.length - 1]}` : run[0] }
+      : {
+          chestMin: num(item.chestMin), chestMax: num(item.chestMax),
+          waistMin: num(item.waistMin), waistMax: num(item.waistMax),
+          hipsMin: num(item.hipsMin), hipsMax: num(item.hipsMax),
+          labelSize: item.labelSize || 'One size',
+        };
     if (Object.values(m).some((v) => typeof v === 'number' && Number.isNaN(v))) {
       onToast('Fill in all chest, waist and hips measurements (inches) so the fit engine can match shoppers.');
       return;
@@ -92,8 +124,17 @@ export const SellerStudio: React.FC<{ user: AccountUser; onToast: (m: string) =>
     const garment: any = {
       title: item.title, brand: item.brand || user.seller!.shopName, category: item.category,
       color: item.color, fabric: item.fabric, condition: 'new_with_tags', fitType: 'regular',
-      price: num(item.price), originalRetailPrice: num(item.price), imageUrl: item.imageUrl.trim(),
-      measurements: m, tags: [], inStock: true, sellerBoutiqueType: 'independent_label',
+      price: num(item.price), originalRetailPrice: num(item.price), imageUrl,
+      photoSource: !pasteLink && photo?.source === 'ai_render' ? 'ai_render' : 'photo',
+      realPhotoUrl: !pasteLink && photo?.source === 'ai_render' ? photo.realPhotoUrl : undefined,
+      measurements: m, sizeRun: run.length ? run : undefined, unisex: !!item.unisex,
+      photoKind: item.worn && !(photo?.source === 'ai_render' && !pasteLink) ? 'model' : 'flat-lay',
+      tags: Array.isArray(item.tags) ? item.tags : [], inStock: true, sellerBoutiqueType: 'independent_label',
+    };
+    const location = {
+      area: area.trim(),
+      ...(pin ? { lat: pin.lat, lng: pin.lng } : {}),
+      ...(pinTouched && !pin ? { clearPosition: true } : {}),
     };
     act(
       () =>
@@ -102,8 +143,14 @@ export const SellerStudio: React.FC<{ user: AccountUser; onToast: (m: string) =>
             garment,
             cover: makeBasicCover(garment, user.seller!.shopName),
             commissionRate: item.commission ? num(item.commission) / 100 : undefined,
+            location,
           },
-        }).then(() => setItem(blankItem)),
+        }).then(() => {
+          setItem(blankItem);
+          setPhoto(null);
+          setPinTouched(false);
+          setUser({ ...user, seller: user.seller ? { ...user.seller, area: location.area, lat: pin?.lat, lng: pin?.lng } : null });
+        }),
       'Item published to Discover.'
     );
   };
@@ -116,8 +163,8 @@ export const SellerStudio: React.FC<{ user: AccountUser; onToast: (m: string) =>
     setTab('items');
   };
 
-  if (error) return <p className="text-center text-rose-300 py-16">{error}</p>;
-  if (!d) return <div className="flex justify-center py-24 text-zinc-400"><Loader2 className="w-6 h-6 animate-spin" /></div>;
+  if (error) return <p className="text-center text-[#8a6038] py-16">{error}</p>;
+  if (!d) return <div className="flex justify-center py-24 text-zinc-500"><Loader2 className="w-6 h-6 animate-spin" /></div>;
 
   const tabs = [
     ['overview', 'Overview'], ['items', `Items (${d.listings.length})`],
@@ -128,33 +175,34 @@ export const SellerStudio: React.FC<{ user: AccountUser; onToast: (m: string) =>
     <div className="max-w-5xl mx-auto px-3 sm:px-4 py-4 sm:py-8">
       <div className="flex items-start justify-between gap-3 mb-4">
         <div className="min-w-0">
-          <p className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-purple-500/10 border border-purple-500/30 text-purple-200 text-[11px] mb-1.5">
+          <p className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-purple-500/10 border border-purple-500/30 text-purple-700 text-[11px] mb-1.5">
             <Store className="w-3.5 h-3.5" /> Private seller studio
           </p>
-          <h1 className="text-2xl font-serif-editorial text-white truncate">{user.seller!.shopName}</h1>
-          <p className="text-xs text-zinc-400">Balances and performance are only visible to you.</p>
+          <h1 className="text-2xl font-serif-editorial text-zinc-900 truncate">{user.seller!.shopName}</h1>
+          <p className="text-xs text-zinc-500">Balances and performance are only visible to you.</p>
         </div>
-        <a href={`#/u/${user.handle}`} className="shrink-0 text-xs px-3 py-2 rounded-full bg-white/10 border border-white/15 text-white">Public shop</a>
+        <a href={`#/u/${user.handle}`} className="shrink-0 text-xs px-3 py-2 rounded-full bg-zinc-100 border border-black/10 text-zinc-900">Public shop</a>
       </div>
 
-      <div className="flex gap-1 bg-zinc-900 border border-white/10 rounded-xl p-1 text-sm mb-5 overflow-x-auto">
+      <div className="flex gap-1 bg-white border border-black/5 rounded-xl p-1 text-sm mb-5 overflow-x-auto">
         {tabs.map(([id, label]) => (
-          <button key={id} onClick={() => setTab(id)} className={`flex-1 whitespace-nowrap px-3 py-2 rounded-lg font-medium ${tab === id ? 'bg-white text-black' : 'text-zinc-400'}`}>{label}</button>
+          <button key={id} onClick={() => setTab(id)} className={`flex-1 whitespace-nowrap px-3 py-2 rounded-lg font-medium ${tab === id ? 'bg-black text-white' : 'text-zinc-500'}`}>{label}</button>
         ))}
       </div>
 
       {tab === 'overview' && (
         <div className="space-y-4">
+          <StoreQrCard handle={user.handle} shopName={user.seller!.shopName} onToast={onToast} />
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <Stat label="Try-on tokens" value={String(d.ledger.balance)} sub="1 used per shopper try-on" accent="text-amber-300" icon={Coins} />
+            <Stat label="Try-on tokens" value={String(d.ledger.balance)} sub="1 used per shopper try-on" accent="text-amber-700" icon={Coins} />
             <Stat label="Try-ons served" value={String(d.ledger.totalTryOnsServed)} icon={TrendingUp} />
             <Stat label="Orders" value={String(d.performance.orders)} sub={`${d.performance.conversionRate}% of try-ons`} icon={PackageCheck} />
             <Stat label="Sales" value={money(d.performance.revenue)} sub={`${money(d.performance.commissionsOwed)} owed to resellers`} icon={Wallet} />
           </div>
 
-          <div className="bg-zinc-950/70 border border-white/10 rounded-2xl p-4">
-            <h2 className="text-sm font-semibold text-white mb-1">Get try-on credits</h2>
-            <p className="text-[11px] text-zinc-400 mb-3">
+          <div className="bg-white/70 border border-black/5 rounded-2xl p-4">
+            <h2 className="text-sm font-semibold text-zinc-900 mb-1">Get try-on credits</h2>
+            <p className="text-[11px] text-zinc-500 mb-3">
               1 credit = 1 shopper try-on (KES 10). Without credits your catalogue is still visible when someone scans your QR,
               but shoppers cannot try items on and you do not appear in Discover.
             </p>
@@ -165,8 +213,8 @@ export const SellerStudio: React.FC<{ user: AccountUser; onToast: (m: string) =>
                 { n: 250, kes: '2,500' },
               ].map((p) => (
                 <div key={p.n} className="py-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30">
-                  <div className="text-sm font-semibold text-amber-300">{p.n} credits</div>
-                  <div className="text-[11px] text-zinc-400">KES {p.kes}</div>
+                  <div className="text-sm font-semibold text-amber-700">{p.n} credits</div>
+                  <div className="text-[11px] text-zinc-500">KES {p.kes}</div>
                 </div>
               ))}
             </div>
@@ -175,7 +223,7 @@ export const SellerStudio: React.FC<{ user: AccountUser; onToast: (m: string) =>
               {(import.meta as any).env?.VITE_SUPPORT_WHATSAPP ? (
                 <>
                   {' '}on{' '}
-                  <a className="text-amber-300 underline" href={`https://wa.me/${(import.meta as any).env.VITE_SUPPORT_WHATSAPP}`}>WhatsApp</a>
+                  <a className="text-amber-700 underline" href={`https://wa.me/${(import.meta as any).env.VITE_SUPPORT_WHATSAPP}`}>WhatsApp</a>
                 </>
               ) : null}
               . Credits are added within the hour. Automatic top-up is coming soon.
@@ -183,27 +231,27 @@ export const SellerStudio: React.FC<{ user: AccountUser; onToast: (m: string) =>
           </div>
 
           {d.performance.topGarments.length > 0 && (
-            <div className="bg-zinc-950/70 border border-white/10 rounded-2xl p-4">
-              <h2 className="text-sm font-semibold text-white mb-2">Best sellers</h2>
+            <div className="bg-white/70 border border-black/5 rounded-2xl p-4">
+              <h2 className="text-sm font-semibold text-zinc-900 mb-2">Best sellers</h2>
               {d.performance.topGarments.map((g) => (
-                <div key={g.id} className="flex justify-between text-sm py-1.5 border-t border-white/5 first:border-0">
-                  <span className="text-zinc-200 truncate pr-3">{g.title}</span>
-                  <span className="text-zinc-400 shrink-0">{g.orders} · {money(g.revenue)}</span>
+                <div key={g.id} className="flex justify-between text-sm py-1.5 border-t border-black/5 first:border-0">
+                  <span className="text-zinc-700 truncate pr-3">{g.title}</span>
+                  <span className="text-zinc-500 shrink-0">{g.orders} · {money(g.revenue)}</span>
                 </div>
               ))}
             </div>
           )}
 
-          <div className="bg-zinc-950/70 border border-white/10 rounded-2xl p-4">
-            <h2 className="text-sm font-semibold text-white mb-2">Token activity</h2>
+          <div className="bg-white/70 border border-black/5 rounded-2xl p-4">
+            <h2 className="text-sm font-semibold text-zinc-900 mb-2">Token activity</h2>
             {d.ledger.transactions.length === 0 && <p className="text-sm text-zinc-500">No activity yet.</p>}
             {d.ledger.transactions.map((t) => (
-              <div key={t.id} className="flex items-center justify-between gap-3 text-xs py-2 border-t border-white/5 first:border-0">
+              <div key={t.id} className="flex items-center justify-between gap-3 text-xs py-2 border-t border-black/5 first:border-0">
                 <div className="min-w-0">
-                  <p className="text-zinc-200 truncate">{t.description}</p>
+                  <p className="text-zinc-700 truncate">{t.description}</p>
                   <p className="text-zinc-500">{new Date(t.createdAt).toLocaleString()}</p>
                 </div>
-                <span className={`font-mono font-bold ${t.amount < 0 ? 'text-rose-400' : 'text-emerald-400'}`}>{t.amount > 0 ? `+${t.amount}` : t.amount}</span>
+                <span className={`font-mono font-bold ${t.amount < 0 ? 'text-[#8a6038]' : 'text-emerald-600'}`}>{t.amount > 0 ? `+${t.amount}` : t.amount}</span>
               </div>
             ))}
           </div>
@@ -212,9 +260,17 @@ export const SellerStudio: React.FC<{ user: AccountUser; onToast: (m: string) =>
 
       {tab === 'items' && (
         <div className="space-y-4">
-          <form onSubmit={addItem} className="bg-zinc-950/70 border border-white/10 rounded-2xl p-4 space-y-3">
-            <h2 className="text-sm font-semibold text-white">Add an item</h2>
+          <form onSubmit={addItem} className="bg-white/70 border border-black/5 rounded-2xl p-4 space-y-3">
+            <h2 className="text-sm font-semibold text-zinc-900">Add an item</h2>
             <div className="grid sm:grid-cols-2 gap-3">
+              {pasteLink ? (
+                <input required className={`${inputCls} sm:col-span-2`} placeholder="Photo link (https://...)" value={item.imageUrl} onChange={(e) => setItem({ ...item, imageUrl: e.target.value })} />
+              ) : (
+                <ListingPhotoPicker value={photo} onChange={setPhoto} onTags={applyTags} onToast={onToast} />
+              )}
+              <button type="button" onClick={() => setPasteLink(!pasteLink)} className="sm:col-span-2 text-left text-[11px] text-zinc-500 underline">
+                {pasteLink ? 'Use the camera instead' : 'Or paste a photo link'}
+              </button>
               <input required className={inputCls} placeholder="Title" value={item.title} onChange={(e) => setItem({ ...item, title: e.target.value })} />
               <input className={inputCls} placeholder="Brand (optional)" value={item.brand} onChange={(e) => setItem({ ...item, brand: e.target.value })} />
               <select className={inputCls} value={item.category} onChange={(e) => setItem({ ...item, category: e.target.value })}>
@@ -222,37 +278,71 @@ export const SellerStudio: React.FC<{ user: AccountUser; onToast: (m: string) =>
               </select>
               <input className={inputCls} placeholder="Colour" value={item.color} onChange={(e) => setItem({ ...item, color: e.target.value })} />
               <input className={inputCls} placeholder="Fabric" value={item.fabric} onChange={(e) => setItem({ ...item, fabric: e.target.value })} />
-              <input required className={inputCls} type="number" inputMode="decimal" min="0" step="0.01" placeholder="Price (USD)" value={item.price} onChange={(e) => setItem({ ...item, price: e.target.value })} />
-              <input required className={`${inputCls} sm:col-span-2`} placeholder="Photo link (https://...)" value={item.imageUrl} onChange={(e) => setItem({ ...item, imageUrl: e.target.value })} />
+              <input required className={inputCls} type="number" inputMode="decimal" min="0" step="1" placeholder="Price (KES)" value={item.price} onChange={(e) => setItem({ ...item, price: e.target.value })} />
+              <ListingLocation area={area} onArea={setArea} pin={pin} onPin={(p) => { setPin(p); setPinTouched(true); }} onToast={onToast} />
               <input className={inputCls} placeholder="Label size (e.g. M, UK 10)" value={item.labelSize} onChange={(e) => setItem({ ...item, labelSize: e.target.value })} />
               <input className={inputCls} type="number" inputMode="decimal" step="0.1" placeholder={`Commission % (default ${pct(d.defaultCommissionRate)})`} value={item.commission} onChange={(e) => setItem({ ...item, commission: e.target.value })} />
             </div>
-            <p className="text-[11px] text-zinc-400">Garment measurements in inches (min and max) so shoppers see only what fits them:</p>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            {item.tags.length > 0 && (
+              <div className="flex flex-wrap gap-1.5 items-center">
+                <span className="text-[11px] text-zinc-500">Search tags:</span>
+                {item.tags.map((t: string) => (
+                  <button type="button" key={t} onClick={() => setItem({ ...item, tags: item.tags.filter((x: string) => x !== t) })} className="px-2.5 py-1 rounded-full bg-zinc-100 border border-black/10 text-[11px] text-zinc-700">
+                    {t} ✕
+                  </button>
+                ))}
+              </div>
+            )}
+            <label className="flex items-center gap-2 text-xs text-zinc-700">
+              <input type="checkbox" checked={item.worn} onChange={(e) => setItem({ ...item, worn: e.target.checked })} /> A person is wearing it in the photo (leave unticked for hanger or flat photos)
+            </label>
+            <p className="text-[11px] text-zinc-500">Sold in several sizes (hoodie, tee, scarf)? Tick the sizes you stock. Shoppers whose size is ticked will see it; no measurements needed.</p>
+            <div className="flex flex-wrap gap-1.5">
+              {SIZES.map((sz) => {
+                const on = item.sizeRun.includes(sz);
+                return (
+                  <button type="button" key={sz} onClick={() => setItem({ ...item, sizeRun: on ? item.sizeRun.filter((x: string) => x !== sz) : [...item.sizeRun, sz] })} className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border ${on ? 'bg-black text-white border-black' : 'bg-white text-zinc-700 border-black/10'}`}>{sz}</button>
+                );
+              })}
+            </div>
+            <label className="flex items-center gap-2 text-xs text-zinc-700">
+              <input type="checkbox" checked={item.unisex} onChange={(e) => setItem({ ...item, unisex: e.target.checked })} /> Unisex: also show to people who have not set their sizes yet
+            </label>
+            {item.sizeRun.length === 0 && <p className="text-[11px] text-zinc-500">Otherwise, garment measurements in inches (min and max) so shoppers see only what fits them:</p>}
+            <div className={`grid grid-cols-2 sm:grid-cols-3 gap-2 ${item.sizeRun.length ? 'hidden' : ''}`}>
               {(['chest', 'waist', 'hips'] as const).map((k) => (
                 <React.Fragment key={k}>
-                  <input required className={inputCls} type="number" inputMode="decimal" step="0.1" placeholder={`${k} min`} value={(item as any)[`${k}Min`]} onChange={(e) => setItem({ ...item, [`${k}Min`]: e.target.value })} />
-                  <input required className={inputCls} type="number" inputMode="decimal" step="0.1" placeholder={`${k} max`} value={(item as any)[`${k}Max`]} onChange={(e) => setItem({ ...item, [`${k}Max`]: e.target.value })} />
+                  <input required={!item.sizeRun.length} className={inputCls} type="number" inputMode="decimal" step="0.1" placeholder={`${k} min`} value={(item as any)[`${k}Min`]} onChange={(e) => setItem({ ...item, [`${k}Min`]: e.target.value })} />
+                  <input required={!item.sizeRun.length} className={inputCls} type="number" inputMode="decimal" step="0.1" placeholder={`${k} max`} value={(item as any)[`${k}Max`]} onChange={(e) => setItem({ ...item, [`${k}Max`]: e.target.value })} />
                 </React.Fragment>
               ))}
             </div>
-            <button disabled={busy} className="w-full py-3 rounded-xl bg-gradient-to-r from-rose-500 to-amber-500 text-white font-semibold text-sm disabled:opacity-60">Publish item</button>
+            <button disabled={busy} className="w-full py-3 rounded-xl bg-gradient-to-r from-[#b8895c] to-amber-500 text-white font-semibold text-sm disabled:opacity-60">Publish item</button>
           </form>
 
-          {d.listings.length === 0 && <p className="text-sm text-zinc-400 text-center py-6">No items yet. Add your first item above.</p>}
+          {d.listings.length === 0 && <p className="text-sm text-zinc-500 text-center py-6">No items yet. Add your first item above.</p>}
           {d.listings.map((l) => (
-            <div key={l.id} className="flex gap-3 bg-zinc-950/70 border border-white/10 rounded-2xl p-3">
-              <img src={l.imageUrl} alt="" className="w-16 h-20 sm:w-20 sm:h-24 rounded-lg object-cover bg-zinc-900 shrink-0" referrerPolicy="no-referrer" />
+            <div key={l.id} className="flex gap-3 bg-white/70 border border-black/5 rounded-2xl p-3">
+              <img src={l.imageUrl} alt="" className="w-16 h-20 sm:w-20 sm:h-24 rounded-lg object-cover bg-white shrink-0" referrerPolicy="no-referrer" />
               <div className="flex-1 min-w-0">
-                <p className="text-sm text-white font-semibold truncate">{l.title}</p>
-                <p className="text-xs text-zinc-400">{money(l.price)} · reseller earns {pct(l.commissionRate)}</p>
+                <p className="text-sm text-zinc-900 font-semibold truncate">{l.title}</p>
+                <p className="text-xs text-zinc-500">{money(l.price)} · reseller earns {pct(l.commissionRate)}</p>
                 <button
                   disabled={busy}
                   onClick={() => act(() => api(`/api/seller/listings/${l.id}`, { method: 'PATCH', body: { inStock: !l.inStock } }), l.inStock ? 'Marked out of stock. Reseller shops hide it.' : 'Back in stock.')}
-                  className={`mt-2 px-3 py-1.5 rounded-full text-xs font-semibold ${l.inStock ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30' : 'bg-rose-500/15 text-rose-300 border border-rose-500/30'}`}
+                  className={`mt-2 px-3 py-1.5 rounded-full text-xs font-semibold ${l.inStock ? 'bg-emerald-500/15 text-emerald-700 border border-emerald-500/30' : 'bg-[#b8895c]/15 text-[#8a6038] border border-[#b8895c]/30'}`}
                 >
                   {l.inStock ? 'In stock · tap to mark sold out' : 'Sold out · tap to restock'}
                 </button>
+                {l.inStock && (
+                  <button
+                    disabled={busy}
+                    onClick={() => act(() => api(`/api/seller/listings/${l.id}`, { method: 'PATCH', body: { sponsored: !l.sponsored } }), l.sponsored ? 'No longer featured on Home.' : 'Featured on Home for shoppers it fits. Each new look it appears in costs 2 credits (1 try-on + 1 placement).')}
+                    className={`mt-2 ml-2 px-3 py-1.5 rounded-full text-xs font-semibold border ${l.sponsored ? 'bg-black text-white border-black' : 'bg-white text-zinc-700 border-black/10'}`}
+                  >
+                    {l.sponsored ? 'Featured on Home · tap to stop' : 'Feature on Home'}
+                  </button>
+                )}
               </div>
             </div>
           ))}
@@ -261,18 +351,18 @@ export const SellerStudio: React.FC<{ user: AccountUser; onToast: (m: string) =>
 
       {tab === 'orders' && (
         <div className="space-y-2">
-          {d.orders.length === 0 && <p className="text-sm text-zinc-400 text-center py-10">No orders yet.</p>}
+          {d.orders.length === 0 && <p className="text-sm text-zinc-500 text-center py-10">No orders yet.</p>}
           {d.orders.map((o) => (
-            <div key={o.id} className="bg-zinc-950/70 border border-white/10 rounded-2xl p-3 flex items-center gap-3">
+            <div key={o.id} className="bg-white/70 border border-black/5 rounded-2xl p-3 flex items-center gap-3">
               <div className="flex-1 min-w-0">
-                <p className="text-sm text-white font-semibold truncate">{o.garmentTitle}</p>
-                <p className="text-xs text-zinc-400">{money(o.orderTotal)} · {o.shopperCity} · {new Date(o.timestamp).toLocaleDateString()}</p>
-                {o.hasAffiliate && <p className="text-[11px] text-amber-300">Reseller commission {money(o.commissionEarned)} ({pct(o.commissionRate)})</p>}
+                <p className="text-sm text-zinc-900 font-semibold truncate">{o.garmentTitle}</p>
+                <p className="text-xs text-zinc-500">{money(o.orderTotal)} · {o.shopperCity} · {new Date(o.timestamp).toLocaleDateString()}</p>
+                {o.hasAffiliate && <p className="text-[11px] text-amber-700">Reseller commission {money(o.commissionEarned)} ({pct(o.commissionRate)})</p>}
               </div>
               {o.status === 'pending' ? (
                 <button disabled={busy} onClick={() => act(() => api(`/api/seller/orders/${o.id}/confirm`, { body: {} }), 'Order confirmed.')} className="shrink-0 px-3 py-2 rounded-xl bg-emerald-500 text-black text-xs font-bold">Confirm paid</button>
               ) : (
-                <span className="shrink-0 text-xs text-emerald-300">Confirmed</span>
+                <span className="shrink-0 text-xs text-emerald-700">Confirmed</span>
               )}
             </div>
           ))}

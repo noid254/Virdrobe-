@@ -5,7 +5,7 @@
  */
 import { db, tx } from './db';
 
-export type CreditType = 'welcome_bonus' | 'pack_purchase' | 'try_on_deduction' | 'refund' | 'adjustment';
+export type CreditType = 'welcome_bonus' | 'pack_purchase' | 'try_on_deduction' | 'refund' | 'adjustment' | 'placement';
 
 export class InsufficientCredits extends Error {
   constructor() {

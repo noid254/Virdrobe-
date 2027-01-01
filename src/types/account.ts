@@ -35,6 +35,9 @@ export interface SellerInfo {
   tryOnsServed: number;
   verified: boolean;
   createdAt: string;
+  area?: string;
+  lat?: number;
+  lng?: number;
 }
 
 export interface AffiliateInfo {
@@ -42,6 +45,26 @@ export interface AffiliateInfo {
   code: string;
   payoutMethod: string;
   payoutDetails: string;
+}
+
+export interface FavPiece {
+  id: string;
+  coverId: string;
+  title: string;
+  category: string;
+  price: number;
+  imageUrl: string;
+  sellerName: string;
+  savedAt: string;
+}
+
+export interface SavedLook {
+  id: string;
+  name: string;
+  occasion: string;
+  createdAt: string;
+  items: { id: string; title: string; category: string; color: string; price: number; imageUrl: string; owned: boolean }[];
+  renderUrl: string;
 }
 
 /** The signed-in person's OWN account (private fields included). */
@@ -55,6 +78,8 @@ export interface AccountUser {
   fit: any | null;
   twin: any | null;
   closet: any[];
+  looks?: SavedLook[];
+  favs?: FavPiece[];
   wardrobe?: { used: number; cap: number };
   affiliate: AffiliateInfo | null;
   seller: SellerInfo | null;
