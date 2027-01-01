@@ -5,6 +5,7 @@ import { api, money, pct } from '../lib/api';
 import { makeBasicCover } from '../lib/covers';
 import { useAuth } from '../auth/AuthContext';
 import { CoverGenerator } from './CoverGenerator';
+import { StoreQrCard } from './StoreQrCard';
 import { Coins, Loader2, PackageCheck, Sparkles, Store, TrendingUp, Wallet } from 'lucide-react';
 import { SIZES, SizeLabel, rangeForSizeRun } from '../lib/sizes';
 
@@ -150,6 +151,7 @@ export const SellerStudio: React.FC<{ user: AccountUser; onToast: (m: string) =>
 
       {tab === 'overview' && (
         <div className="space-y-4">
+          <StoreQrCard handle={user.handle} shopName={user.seller!.shopName} onToast={onToast} />
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <Stat label="Try-on tokens" value={String(d.ledger.balance)} sub="1 used per shopper try-on" accent="text-amber-700" icon={Coins} />
             <Stat label="Try-ons served" value={String(d.ledger.totalTryOnsServed)} icon={TrendingUp} />
