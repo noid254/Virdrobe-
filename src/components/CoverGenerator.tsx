@@ -378,7 +378,7 @@ export const CoverGenerator: React.FC<Props> = ({
 
                 <div className="absolute bottom-2 right-2 z-20">
                   <QRCodeBadge
-                    data={`https://virdrobe.fashion/discover/preview`}
+                    data={`${window.location.origin}/#/`}
                     size={48}
                     label="QR CODE"
                   />
