@@ -65,7 +65,16 @@ export interface Garment {
   sellerLocation: {
     city: string;
     distanceMiles: number;
+    /** Neighbourhood the seller typed, e.g. "Westlands, Nairobi". */
+    area?: string;
+    /** The shop's position, rounded to about 100 m. Distance is worked out on the shopper's phone. */
+    lat?: number;
+    lng?: number;
   };
+  /** 'ai_render' when the listing picture is an AI studio render of the seller's real photo. */
+  photoSource?: 'photo' | 'ai_render';
+  /** The seller's own photo, kept beside an AI render so shoppers can see the real piece. */
+  realPhotoUrl?: string;
   title: string;
   brand: string;
   category: 'tops' | 'bottoms' | 'outerwear' | 'shoes' | 'dresses';

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { MagazineCover, UserFitProfile } from '../types/schema';
 import { QRCodeBadge } from './QRCodeBadge';
+import { LatLng, placeLabel } from '../lib/geo';
 import { money } from '../lib/api';
 import {
   Sparkles,
@@ -25,6 +26,7 @@ interface Props {
   onShareAffiliate: (cover: MagazineCover) => void;
   onBuy?: (cover: MagazineCover) => void;
   isTriedOn?: boolean;
+  myPos?: LatLng | null;
 }
 
 export const PinDetailModal: React.FC<Props> = ({
@@ -36,6 +38,7 @@ export const PinDetailModal: React.FC<Props> = ({
   onShareAffiliate,
   onBuy,
   isTriedOn = false,
+  myPos = null,
 }) => {
   const [copied, setCopied] = useState(false);
 
@@ -97,8 +100,13 @@ export const PinDetailModal: React.FC<Props> = ({
                 </span>
                 <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono text-zinc-700 bg-zinc-100 border border-black/5 flex items-center gap-1">
                   <MapPin className="w-3 h-3 text-[#8a6038]" />
-                  {garment.sellerLocation.distanceMiles} mi • {garment.sellerLocation.city}
+                  {placeLabel(garment, myPos) || 'Location not set'}
                 </span>
+                {garment.photoSource === 'ai_render' && garment.realPhotoUrl && (
+                  <a href={garment.realPhotoUrl} target="_blank" rel="noopener noreferrer" className="px-2.5 py-0.5 rounded-full text-[10px] font-mono text-zinc-700 bg-zinc-100 border border-black/5 underline">
+                    AI render · see real photo
+                  </a>
+                )}
               </div>
 
               <h2 className="text-2xl sm:text-3xl font-serif-editorial text-zinc-900 font-bold leading-tight">

@@ -562,6 +562,68 @@ test('gemini engine: whole outfit in one call (jacket and shoes drawn), key in h
   }
 });
 
+test('listing location: area and a rounded pin are kept and remembered; the pin can be removed', () => {
+  freshDir();
+  store._resetForTests();
+  const seller = mkSeller('loc@x.com', 'Loc Shop');
+  const g = { title: 'Linen shirt', price: 1800, imageUrl: PNG, category: 'tops' };
+  const a = store.createListing(seller.id, { garment: g, location: { area: 'Westlands, Nairobi', lat: -1.26789, lng: 36.80456 } });
+  assert.deepEqual(a.garment.sellerLocation, { city: 'Westlands, Nairobi', distanceMiles: 0, area: 'Westlands, Nairobi', lat: -1.268, lng: 36.805 });
+  const b = store.createListing(seller.id, { garment: g });
+  assert.equal(b.garment.sellerLocation.lat, -1.268, 'remembered for the next item');
+  const c = store.createListing(seller.id, { garment: g, location: { area: 'Kilimani', lat: 'x', lng: 999 } });
+  assert.equal(c.garment.sellerLocation.area, 'Kilimani');
+  assert.equal(c.garment.sellerLocation.lat, -1.268, 'a bad pin is ignored, the old one stays');
+  const d = store.createListing(seller.id, { garment: g, location: { area: 'Kilimani', clearPosition: true } });
+  assert.equal(d.garment.sellerLocation.lat, undefined);
+  assert.equal(d.garment.sellerLocation.lng, undefined);
+});
+
+test('listing photo source: an AI render keeps the real photo beside it; tags are cleaned', () => {
+  freshDir();
+  store._resetForTests();
+  const seller = mkSeller('ai@x.com', 'AI Shop');
+  const rec = store.createListing(seller.id, {
+    garment: { title: 'Dress', price: 3000, imageUrl: PNG, realPhotoUrl: PNG, photoSource: 'ai_render', category: 'dresses', tags: ['Linen', 'linen', ' ', 'Maxi'] },
+  });
+  assert.equal(rec.garment.photoSource, 'ai_render');
+  assert.match(rec.garment.realPhotoUrl, /^\/media\/[a-f0-9]{64}\.png$/);
+  assert.deepEqual(rec.garment.tags, ['linen', 'maxi']);
+  const plain = store.createListing(seller.id, { garment: { title: 'Tee', price: 900, imageUrl: PNG, realPhotoUrl: PNG, photoSource: 'weird', category: 'tops' } });
+  assert.equal(plain.garment.photoSource, 'photo');
+  assert.equal(plain.garment.realPhotoUrl, undefined);
+});
+
+test('listing AI: tags from messy model text are made safe; sizes come only from the label', async () => {
+  const ai = await import('./listingAi');
+  const t = ai.parseTags('Here you go: {"title":"Red <b>wrap</b> dress","category":"Dresses","color":"red","fabric":"crepe","labelSize":"M","tags":["Wrap","midi","wrap"]}');
+  assert.equal(t.category, 'dresses');
+  assert.equal(t.title, 'Red  b wrap /b  dress'.replace(/\s+/g, ' '));
+  assert.deepEqual(t.sizeRun, ['M']);
+  assert.deepEqual(t.tags, ['wrap', 'midi']);
+  const none = ai.parseTags('no json at all');
+  assert.equal(none.category, 'tops');
+  assert.deepEqual(none.sizeRun, []);
+  assert.deepEqual(ai.parseTags('{"labelSize":"UK 12"}').sizeRun, []);
+});
+
+test('listing AI: renders per day are capped and a failed one is given back', async () => {
+  freshDir();
+  store._resetForTests();
+  const ai = await import('./listingAi');
+  process.env.LISTING_RENDERS_PER_DAY = '2';
+  try {
+    assert.equal(ai.rendersLeft('s1'), 2);
+    ai.takeRender('s1');
+    ai.takeRender('s1');
+    assert.throws(() => ai.takeRender('s1'), (e: any) => e.status === 429);
+    ai.returnRender('s1');
+    assert.equal(ai.rendersLeft('s1'), 1);
+  } finally {
+    delete process.env.LISTING_RENDERS_PER_DAY;
+  }
+});
+
 test.after(() => {
   globalThis.fetch = realFetch;
   store._resetForTests();

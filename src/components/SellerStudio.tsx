@@ -7,6 +7,7 @@ import { useAuth } from '../auth/AuthContext';
 import { CoverGenerator } from './CoverGenerator';
 import { Coins, Loader2, PackageCheck, Sparkles, Store, TrendingUp, Wallet } from 'lucide-react';
 import { SIZES, SizeLabel, rangeForSizeRun } from '../lib/sizes';
+import { ListingLocation, ListingPhotoPicker, ListingTags, PhotoChoice } from './ListingPhotoPicker';
 
 interface Dash {
   ledger: { balance: number; totalTryOnsServed: number; costPerTryOnUsd: number; transactions: any[] };
@@ -40,7 +41,7 @@ const Stat: React.FC<{ label: string; value: string; sub?: string; accent?: stri
 const blankItem: any = {
   sizeRun: [] as string[], unisex: false, worn: false,
   title: '', brand: '', category: 'tops', color: '', fabric: '', price: '', imageUrl: '', labelSize: '',
-  chestMin: '', chestMax: '', waistMin: '', waistMax: '', hipsMin: '', hipsMax: '', commission: '',
+  chestMin: '', chestMax: '', waistMin: '', waistMax: '', hipsMin: '', hipsMax: '', commission: '', tags: [] as string[],
 };
 
 export const SellerStudio: React.FC<{ user: AccountUser; onToast: (m: string) => void; onFeedChanged: () => void }> = ({ user, onToast, onFeedChanged }) => {
@@ -50,6 +51,26 @@ export const SellerStudio: React.FC<{ user: AccountUser; onToast: (m: string) =>
   const [error, setError] = useState('');
   const [item, setItem] = useState(blankItem);
   const [busy, setBusy] = useState(false);
+  const [photo, setPhoto] = useState<PhotoChoice | null>(null);
+  const [pasteLink, setPasteLink] = useState(false);
+  const [area, setArea] = useState(user.seller?.area || user.seller?.city || '');
+  const [pin, setPin] = useState<{ lat: number; lng: number } | null>(
+    user.seller?.lat != null && user.seller?.lng != null ? { lat: user.seller.lat, lng: user.seller.lng } : null
+  );
+  const [pinTouched, setPinTouched] = useState(false);
+
+  // Fill only the fields the seller has not typed yet.
+  const applyTags = (t: ListingTags) =>
+    setItem((cur: any) => ({
+      ...cur,
+      title: cur.title || t.title,
+      category: t.category || cur.category,
+      color: cur.color || t.color,
+      fabric: cur.fabric || t.fabric,
+      labelSize: cur.labelSize || t.labelSize,
+      sizeRun: cur.sizeRun.length ? cur.sizeRun : t.sizeRun,
+      tags: t.tags,
+    }));
 
   const load = useCallback(async () => {
     try {
@@ -81,6 +102,11 @@ export const SellerStudio: React.FC<{ user: AccountUser; onToast: (m: string) =>
   const num = (v: string) => parseFloat(v);
   const addItem = (e: React.FormEvent) => {
     e.preventDefault();
+    const imageUrl = pasteLink ? item.imageUrl.trim() : photo?.imageUrl || '';
+    if (!imageUrl) {
+      onToast('Take or upload a photo of the item first.');
+      return;
+    }
     const run: SizeLabel[] = SIZES.filter((s) => item.sizeRun.includes(s));
     const m = run.length
       ? { ...rangeForSizeRun(run), labelSize: run.length > 1 ? `${run[0]}–${run[run.length - 1]}` : run[0] }
@@ -97,8 +123,17 @@ export const SellerStudio: React.FC<{ user: AccountUser; onToast: (m: string) =>
     const garment: any = {
       title: item.title, brand: item.brand || user.seller!.shopName, category: item.category,
       color: item.color, fabric: item.fabric, condition: 'new_with_tags', fitType: 'regular',
-      price: num(item.price), originalRetailPrice: num(item.price), imageUrl: item.imageUrl.trim(),
-      measurements: m, sizeRun: run.length ? run : undefined, unisex: !!item.unisex, photoKind: item.worn ? 'model' : 'flat-lay', tags: [], inStock: true, sellerBoutiqueType: 'independent_label',
+      price: num(item.price), originalRetailPrice: num(item.price), imageUrl,
+      photoSource: !pasteLink && photo?.source === 'ai_render' ? 'ai_render' : 'photo',
+      realPhotoUrl: !pasteLink && photo?.source === 'ai_render' ? photo.realPhotoUrl : undefined,
+      measurements: m, sizeRun: run.length ? run : undefined, unisex: !!item.unisex,
+      photoKind: item.worn && !(photo?.source === 'ai_render' && !pasteLink) ? 'model' : 'flat-lay',
+      tags: Array.isArray(item.tags) ? item.tags : [], inStock: true, sellerBoutiqueType: 'independent_label',
+    };
+    const location = {
+      area: area.trim(),
+      ...(pin ? { lat: pin.lat, lng: pin.lng } : {}),
+      ...(pinTouched && !pin ? { clearPosition: true } : {}),
     };
     act(
       () =>
@@ -107,8 +142,14 @@ export const SellerStudio: React.FC<{ user: AccountUser; onToast: (m: string) =>
             garment,
             cover: makeBasicCover(garment, user.seller!.shopName),
             commissionRate: item.commission ? num(item.commission) / 100 : undefined,
+            location,
           },
-        }).then(() => setItem(blankItem)),
+        }).then(() => {
+          setItem(blankItem);
+          setPhoto(null);
+          setPinTouched(false);
+          setUser({ ...user, seller: user.seller ? { ...user.seller, area: location.area, lat: pin?.lat, lng: pin?.lng } : null });
+        }),
       'Item published to Discover.'
     );
   };
@@ -220,6 +261,14 @@ export const SellerStudio: React.FC<{ user: AccountUser; onToast: (m: string) =>
           <form onSubmit={addItem} className="bg-white/70 border border-black/5 rounded-2xl p-4 space-y-3">
             <h2 className="text-sm font-semibold text-zinc-900">Add an item</h2>
             <div className="grid sm:grid-cols-2 gap-3">
+              {pasteLink ? (
+                <input required className={`${inputCls} sm:col-span-2`} placeholder="Photo link (https://...)" value={item.imageUrl} onChange={(e) => setItem({ ...item, imageUrl: e.target.value })} />
+              ) : (
+                <ListingPhotoPicker value={photo} onChange={setPhoto} onTags={applyTags} onToast={onToast} />
+              )}
+              <button type="button" onClick={() => setPasteLink(!pasteLink)} className="sm:col-span-2 text-left text-[11px] text-zinc-500 underline">
+                {pasteLink ? 'Use the camera instead' : 'Or paste a photo link'}
+              </button>
               <input required className={inputCls} placeholder="Title" value={item.title} onChange={(e) => setItem({ ...item, title: e.target.value })} />
               <input className={inputCls} placeholder="Brand (optional)" value={item.brand} onChange={(e) => setItem({ ...item, brand: e.target.value })} />
               <select className={inputCls} value={item.category} onChange={(e) => setItem({ ...item, category: e.target.value })}>
@@ -228,10 +277,20 @@ export const SellerStudio: React.FC<{ user: AccountUser; onToast: (m: string) =>
               <input className={inputCls} placeholder="Colour" value={item.color} onChange={(e) => setItem({ ...item, color: e.target.value })} />
               <input className={inputCls} placeholder="Fabric" value={item.fabric} onChange={(e) => setItem({ ...item, fabric: e.target.value })} />
               <input required className={inputCls} type="number" inputMode="decimal" min="0" step="1" placeholder="Price (KES)" value={item.price} onChange={(e) => setItem({ ...item, price: e.target.value })} />
-              <input required className={`${inputCls} sm:col-span-2`} placeholder="Photo link (https://...)" value={item.imageUrl} onChange={(e) => setItem({ ...item, imageUrl: e.target.value })} />
+              <ListingLocation area={area} onArea={setArea} pin={pin} onPin={(p) => { setPin(p); setPinTouched(true); }} onToast={onToast} />
               <input className={inputCls} placeholder="Label size (e.g. M, UK 10)" value={item.labelSize} onChange={(e) => setItem({ ...item, labelSize: e.target.value })} />
               <input className={inputCls} type="number" inputMode="decimal" step="0.1" placeholder={`Commission % (default ${pct(d.defaultCommissionRate)})`} value={item.commission} onChange={(e) => setItem({ ...item, commission: e.target.value })} />
             </div>
+            {item.tags.length > 0 && (
+              <div className="flex flex-wrap gap-1.5 items-center">
+                <span className="text-[11px] text-zinc-500">Search tags:</span>
+                {item.tags.map((t: string) => (
+                  <button type="button" key={t} onClick={() => setItem({ ...item, tags: item.tags.filter((x: string) => x !== t) })} className="px-2.5 py-1 rounded-full bg-zinc-100 border border-black/10 text-[11px] text-zinc-700">
+                    {t} ✕
+                  </button>
+                ))}
+              </div>
+            )}
             <label className="flex items-center gap-2 text-xs text-zinc-700">
               <input type="checkbox" checked={item.worn} onChange={(e) => setItem({ ...item, worn: e.target.checked })} /> A person is wearing it in the photo (leave unticked for hanger or flat photos)
             </label>

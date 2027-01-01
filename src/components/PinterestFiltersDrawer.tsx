@@ -34,6 +34,10 @@ interface Props {
   filteredOutCount: number;
   userWaist: number;
   userChest: number;
+  /** True once the shopper has shared their position, so distances are real. */
+  hasMyLocation?: boolean;
+  onLocate?: () => void;
+  locateError?: string;
 }
 
 export const PinterestFiltersDrawer: React.FC<Props> = ({
@@ -45,6 +49,9 @@ export const PinterestFiltersDrawer: React.FC<Props> = ({
   filteredOutCount,
   userWaist,
   userChest,
+  hasMyLocation = false,
+  onLocate,
+  locateError = '',
 }) => {
   if (!isOpen) return null;
 
@@ -174,6 +181,16 @@ export const PinterestFiltersDrawer: React.FC<Props> = ({
               onChange={(e) => handleUpdate('maxDistance', Number(e.target.value))}
               className="w-full accent-[#b8895c] cursor-pointer"
             />
+            {onLocate && (
+              <div className="flex items-center justify-between gap-2 mt-2 text-[11px]">
+                <span className="text-zinc-500">
+                  {hasMyLocation ? 'Measured from where you are now.' : locateError || 'Share your location to measure real distances to shops.'}
+                </span>
+                <button type="button" onClick={onLocate} className="shrink-0 px-3 py-1.5 rounded-full border border-black/10 bg-white text-zinc-900 font-semibold">
+                  {hasMyLocation ? 'Update' : 'Use my location'}
+                </button>
+              </div>
+            )}
           </div>
 
           {/* 4. Condition */}
