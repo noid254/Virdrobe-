@@ -5,6 +5,7 @@ import {
   DigitalTwin,
 } from '../types/schema';
 import { QRCodeBadge } from './QRCodeBadge';
+import { ShareCoverImage } from './ShareCoverImage';
 import { money } from '../lib/api';
 import {
   Sparkles,
@@ -382,6 +383,19 @@ export const VirtualTryOnModal: React.FC<Props> = ({
                   Copy
                 </button>
               </div>
+            )}
+            {shareLink && (
+              <ShareCoverImage
+                onToast={(m) => setPublishError(m)}
+                cover={{
+                  imageUrl: tryOnImage || cover.coverImageUrl,
+                  shopName: cover.sellerName || garment.brand,
+                  title: garment.title,
+                  price: money(garment.price),
+                  creatorName: userProfile.name,
+                  link: shareLink,
+                }}
+              />
             )}
 
             {/* Action Buttons */}

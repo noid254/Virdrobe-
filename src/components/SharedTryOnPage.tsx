@@ -63,7 +63,20 @@ export const SharedTryOnPage: React.FC<Props> = ({ id, signedIn, onBuy, onTryOn 
           <div className="border-t border-black/5 pt-3 text-sm text-zinc-700 space-y-1">
             <p><strong className="text-zinc-900">{g.title}</strong> · {g.brand}</p>
             <p className="text-zinc-500">{g.color} · {g.fabric} · size {g.measurements?.labelSize}</p>
-            <p className="text-zinc-500">Sold by {t.cover.sellerName}{g.sellerLocation?.city ? ` · ${g.sellerLocation.city}` : ''}</p>
+            <p className="text-zinc-500">
+              Sold by{' '}
+              {(t.cover as any).sellerHandle ? (
+                <a href={`#/u/${encodeURIComponent((t.cover as any).sellerHandle)}`} className="text-zinc-900 underline">{t.cover.sellerName}</a>
+              ) : (
+                t.cover.sellerName
+              )}
+              {g.sellerLocation?.city ? ` · ${g.sellerLocation.city}` : ''}
+            </p>
+            {(t.cover as any).sellerHandle && (
+              <a href={`#/u/${encodeURIComponent((t.cover as any).sellerHandle)}`} className="inline-flex w-fit text-xs px-3 py-1.5 rounded-full bg-white border border-black/10 text-zinc-900">
+                Visit {t.cover.sellerName}
+              </a>
+            )}
           </div>
 
           <p className="text-2xl font-mono text-amber-700">{money(g.price)}</p>

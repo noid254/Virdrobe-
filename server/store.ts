@@ -923,9 +923,11 @@ export function createTryOn(userId: string, input: any): TryOnRecord {
 function tryOnView(t: TryOnRecord) {
   const info = lookupGarment(t.garmentId);
   const creator = getUser(t.creatorId);
+  const seller = info?.sellerId ? getUser(info.sellerId) : null;
   const cover = {
     ...t.cover,
     garment: info?.garment || t.cover.garment,
+    sellerHandle: seller?.seller ? seller.handle : undefined,
     earnsCommission: !!creator?.affiliate,
     affiliateCommissionRate: info?.commissionRate ?? t.cover.affiliateCommissionRate,
   };

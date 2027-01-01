@@ -32,7 +32,7 @@ import { OutfitMatcher } from './components/OutfitMatcher';
 import { SavedLookSheet } from './components/SavedLookSheet';
 import { Outfit, outfitItems } from './lib/stylist';
 import { Weather, loadWeather } from './lib/weather';
-import { QRCodeBadge } from './components/QRCodeBadge';
+import { ShareCoverImage } from './components/ShareCoverImage';
 import { Copy, Loader2, Share2, ShieldCheck, Sparkles, Tag } from 'lucide-react';
 
 /** A short, stable id for a saved look (the server keeps ids to letters, digits, _ and -). */
@@ -764,14 +764,24 @@ export default function App() {
             </div>
 
             <div className="flex flex-col items-center text-center">
-              <QRCodeBadge data={shareCover.link} size={120} label="SCAN TO SHOP" showScanEffect />
+              <ShareCoverImage
+                onToast={showToast}
+                cover={{
+                  imageUrl: shareCover.cover.coverImageUrl || shareCover.cover.garment.imageUrl,
+                  shopName: shareCover.cover.sellerName || shareCover.cover.masthead || shareCover.cover.garment.brand,
+                  title: shareCover.cover.garment.title,
+                  price: money(shareCover.cover.garment.price),
+                  creatorName: (shareCover.cover as any).creatorName,
+                  link: shareCover.link,
+                }}
+              />
               <h4 className="font-semibold text-zinc-900 mt-3 text-sm">{shareCover.cover.garment.title}</h4>
               <p className="text-xs text-zinc-500 mt-0.5">{shareCover.cover.garment.brand} · {money(shareCover.cover.garment.price)}</p>
 
               {isAffiliate ? (
                 <div className="mt-3 p-3 bg-amber-950/30 border border-amber-500/20 rounded-xl w-full text-xs">
                   <span className="text-amber-700 font-bold block mb-1">You earn {pct(shareCover.cover.affiliateCommissionRate ?? 0.1)} when someone buys through this link</span>
-                  <span className="text-xl font-bold font-mono text-zinc-900">+${(shareCover.cover.garment.price * (shareCover.cover.affiliateCommissionRate ?? 0.1)).toFixed(2)}</span>
+                  <span className="text-xl font-bold font-mono text-zinc-900">+{money(shareCover.cover.garment.price * (shareCover.cover.affiliateCommissionRate ?? 0.1))}</span>
                 </div>
               ) : (
                 <div className="mt-3 p-3 bg-white border border-black/5 rounded-xl w-full text-xs text-zinc-700">
