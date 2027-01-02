@@ -78,11 +78,11 @@ export const PinterestFiltersDrawer: React.FC<Props> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md">
-      <div className="relative w-full max-w-xl max-h-[94dvh] overflow-y-auto bg-[#f4f2ee] border border-black/10 rounded-3xl p-5 sm:p-7 shadow-2xl text-zinc-800">
+      <div className="relative w-full max-w-xl max-h-[94dvh] overflow-y-auto bg-white border border-black/10 rounded-3xl p-5 sm:p-7 shadow-2xl text-zinc-800">
         {/* Header */}
         <div className="flex items-center justify-between pb-4 border-b border-black/5">
           <div className="flex items-center gap-2">
-            <SlidersHorizontal className="w-5 h-5 text-[#8a6038]" />
+            <SlidersHorizontal className="w-5 h-5 text-fiti-acc" />
             <h3 className="text-xl font-serif-editorial text-zinc-900">
               Pinterest Discovery Filters
             </h3>
@@ -126,7 +126,7 @@ export const PinterestFiltersDrawer: React.FC<Props> = ({
                   onClick={() => handleUpdate('category', c.id)}
                   className={`py-2 px-3 rounded-xl font-medium transition border text-center ${
                     filters.category === c.id
-                      ? 'bg-[#b8895c]/20 text-[#8a6038] border-[#b8895c] font-semibold'
+                      ? 'bg-fiti-acc/20 text-fiti-acc border-fiti-acc font-semibold'
                       : 'bg-white border-black/5 text-zinc-500 hover:text-zinc-900'
                   }`}
                 >
@@ -142,7 +142,7 @@ export const PinterestFiltersDrawer: React.FC<Props> = ({
               <label className="text-[11px] font-mono uppercase tracking-wider text-zinc-500">
                 Max price (KES)
               </label>
-              <span className="font-bold text-[#8a6038] font-mono text-sm">
+              <span className="font-bold text-fiti-acc font-mono text-sm">
                 Up to {money(filters.maxPrice)}
               </span>
             </div>
@@ -153,7 +153,7 @@ export const PinterestFiltersDrawer: React.FC<Props> = ({
               step="500"
               value={filters.maxPrice}
               onChange={(e) => handleUpdate('maxPrice', Number(e.target.value))}
-              className="w-full accent-[#b8895c] cursor-pointer"
+              className="w-full accent-fiti-acc cursor-pointer"
             />
             <div className="flex justify-between text-[10px] text-zinc-500 font-mono mt-1">
               <span>KES 500</span>
@@ -168,7 +168,7 @@ export const PinterestFiltersDrawer: React.FC<Props> = ({
               <label className="text-[11px] font-mono uppercase tracking-wider text-zinc-500">
                 Boutique Geofence Radius
               </label>
-              <span className="font-bold text-[#8a6038] font-mono text-sm">
+              <span className="font-bold text-fiti-acc font-mono text-sm">
                 Within {filters.maxDistance} miles
               </span>
             </div>
@@ -179,7 +179,7 @@ export const PinterestFiltersDrawer: React.FC<Props> = ({
               step="1"
               value={filters.maxDistance}
               onChange={(e) => handleUpdate('maxDistance', Number(e.target.value))}
-              className="w-full accent-[#b8895c] cursor-pointer"
+              className="w-full accent-fiti-acc cursor-pointer"
             />
             {onLocate && (
               <div className="flex items-center justify-between gap-2 mt-2 text-[11px]">
@@ -211,7 +211,7 @@ export const PinterestFiltersDrawer: React.FC<Props> = ({
                   onClick={() => handleUpdate('condition', cond.id)}
                   className={`py-2 px-2.5 rounded-xl font-medium transition border text-center truncate ${
                     filters.condition === cond.id
-                      ? 'bg-[#b8895c]/20 text-[#8a6038] border-[#b8895c] font-semibold'
+                      ? 'bg-fiti-acc/20 text-fiti-acc border-fiti-acc font-semibold'
                       : 'bg-white border-black/5 text-zinc-500 hover:text-zinc-900'
                   }`}
                 >
@@ -239,7 +239,7 @@ export const PinterestFiltersDrawer: React.FC<Props> = ({
                   onClick={() => handleUpdate('fitType', f.id)}
                   className={`py-2 px-2.5 rounded-xl font-medium transition border text-center truncate ${
                     filters.fitType === f.id
-                      ? 'bg-[#b8895c]/20 text-[#8a6038] border-[#b8895c] font-semibold'
+                      ? 'bg-fiti-acc/20 text-fiti-acc border-fiti-acc font-semibold'
                       : 'bg-white border-black/5 text-zinc-500 hover:text-zinc-900'
                   }`}
                 >
@@ -302,7 +302,7 @@ export const PinterestFiltersDrawer: React.FC<Props> = ({
           </div>
           <button
             onClick={onClose}
-            className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#b8895c] to-amber-500 text-white font-semibold text-xs tracking-wide shadow-lg shadow-[#b8895c]/20 hover:opacity-95 transition"
+            className="px-6 py-2.5 rounded-xl bg-fiti-acc text-white font-semibold text-xs tracking-wide shadow-lg shadow-fiti-acc/20 hover:opacity-95 transition"
           >
             Show {totalMatches} Results
           </button>

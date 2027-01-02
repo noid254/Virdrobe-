@@ -114,13 +114,13 @@ export const TwinHero: React.FC<Props> = ({ closet, ctx, twinPhoto, sponsor, onB
         )}
         <div className="absolute top-3 left-3 flex gap-1.5">
           {outfits.map((o, k) => (
-            <button key={o.outfit.id} onClick={() => setI(k)} className={`px-3 py-1 rounded-full text-[11px] font-semibold backdrop-blur ${k === i ? 'bg-black text-white' : 'bg-white/80 text-zinc-700'}`}>{o.label}</button>
+            <button key={o.outfit.id} onClick={() => setI(k)} className={`px-3 py-1 rounded-full text-[11px] font-semibold backdrop-blur ${k === i ? 'bg-fiti-ink text-white' : 'bg-white/80 text-zinc-700'}`}>{o.label}</button>
           ))}
         </div>
         <div className="absolute bottom-3 left-3 right-3 flex gap-1.5 overflow-x-auto">
           {items.map((g) => (
             <div key={g.id} className="relative shrink-0">
-              <img src={g.cutoutImageUrl || g.imageUrl} alt={g.title} className={`w-11 h-14 rounded-lg object-cover bg-white shadow border ${ad?.id === g.id ? 'border-[#b8895c] border-2' : 'border-white'} ${notDrawn[cur.outfit.id]?.includes(g.id) ? 'opacity-40' : ''}`} />
+              <img src={g.cutoutImageUrl || g.imageUrl} alt={g.title} className={`w-11 h-14 rounded-lg object-cover bg-white shadow border ${ad?.id === g.id ? 'border-fiti-acc border-2' : 'border-white'} ${notDrawn[cur.outfit.id]?.includes(g.id) ? 'opacity-40' : ''}`} />
               {notDrawn[cur.outfit.id]?.includes(g.id) && <span className="absolute bottom-0.5 inset-x-0.5 text-[8px] leading-tight text-center bg-white/90 rounded">not shown</span>}
             </div>
           ))}
@@ -128,19 +128,19 @@ export const TwinHero: React.FC<Props> = ({ closet, ctx, twinPhoto, sponsor, onB
       </div>
       <div className="p-3 flex items-center gap-2">
         {renders[cur.outfit.id] || busy === cur.outfit.id ? (
-          <button onClick={() => onOpen(cur.outfit)} className="flex-1 py-2.5 rounded-full bg-black text-white text-sm font-semibold">Open look</button>
+          <button onClick={() => onOpen(cur.outfit)} className="flex-1 py-2.5 rounded-full bg-fiti-ink text-white text-sm font-semibold">Open look</button>
         ) : (
-          <button onClick={() => dress(cur.outfit)} className="flex-1 py-2.5 rounded-full bg-[#b8895c] text-white text-sm font-semibold flex items-center justify-center gap-1.5"><Sparkles className="w-4 h-4" /> Dress me</button>
+          <button onClick={() => dress(cur.outfit)} className="flex-1 py-2.5 rounded-full bg-fiti-acc text-white text-sm font-semibold flex items-center justify-center gap-1.5"><Sparkles className="w-4 h-4" /> Dress me</button>
         )}
       </div>
       {ad && (
-        <div className="mx-3 mb-3 flex items-center gap-2 rounded-2xl bg-[#f4f2ee] p-2.5">
+        <div className="mx-3 mb-3 flex items-center gap-2 rounded-2xl bg-white p-2.5">
           <img src={ad.imageUrl} alt="" className="w-10 h-12 rounded-lg object-cover bg-white" />
           <div className="flex-1 min-w-0">
-            <p className="text-[10px] uppercase tracking-widest text-[#8a6038] font-semibold">Sponsored · {ad.sellerName}</p>
+            <p className="text-[10px] uppercase tracking-widest text-fiti-acc font-semibold">Sponsored · {ad.sellerName}</p>
             <p className="text-xs font-semibold truncate">{ad.title}</p>
           </div>
-          <button onClick={() => onBuySponsor(ad)} className="px-3 py-1.5 rounded-full bg-black text-white text-[11px] font-semibold">Order</button>
+          <button onClick={() => onBuySponsor(ad)} className="px-3 py-1.5 rounded-full bg-fiti-ink text-white text-[11px] font-semibold">Order</button>
         </div>
       )}
       {error && <p className="px-4 pb-3 -mt-1 text-xs text-red-600">{error}</p>}

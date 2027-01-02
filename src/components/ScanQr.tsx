@@ -52,7 +52,7 @@ export const ScanQr: React.FC<Props> = ({ onClose, onResult }) => {
         {(!supported || err) && <p className="text-xs text-zinc-500">{err || 'This browser cannot scan codes. Open your phone camera on the QR, or paste the link here.'}</p>}
         <form onSubmit={(e) => { e.preventDefault(); if (link.trim()) onResult(link.trim()); }} className="flex gap-2">
           <input value={link} onChange={(e) => setLink(e.target.value)} placeholder="Paste shop link" className="flex-1 px-3 py-2 rounded-xl border border-black/10 text-sm" />
-          <button className="px-4 rounded-xl bg-black text-white text-xs font-semibold">Open</button>
+          <button className="px-4 rounded-xl bg-fiti-ink text-white text-xs font-semibold">Open</button>
         </form>
       </div>
     </div>

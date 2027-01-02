@@ -14,6 +14,8 @@ interface Props {
   onBecomeAffiliate: () => void;
   onBecomeSeller: () => void;
   onLogOut: () => void;
+  /** Opens the account page with sizes, twin photo and closet links. */
+  onProfile?: () => void;
 }
 
 export const Avatar: React.FC<{ src?: string; name: string; className?: string }> = ({ src, name, className = 'w-8 h-8' }) =>
@@ -21,13 +23,13 @@ export const Avatar: React.FC<{ src?: string; name: string; className?: string }
     <img src={src} alt="" className={`${className} rounded-full object-cover bg-zinc-100`} referrerPolicy="no-referrer" />
   ) : (
     <span
-      className={`${className} rounded-full bg-gradient-to-tr from-[#b8895c] to-amber-500 text-white font-bold flex items-center justify-center text-xs shrink-0`}
+      className={`${className} rounded-full bg-fiti-acc text-white font-bold flex items-center justify-center text-xs shrink-0`}
     >
       {(name || '?').trim().charAt(0).toUpperCase()}
     </span>
   );
 
-export const UserMenu: React.FC<Props> = ({ user, onSwitchRole, onBecomeAffiliate, onBecomeSeller, onLogOut }) => {
+export const UserMenu: React.FC<Props> = ({ user, onSwitchRole, onBecomeAffiliate, onBecomeSeller, onLogOut, onProfile }) => {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -53,7 +55,7 @@ export const UserMenu: React.FC<Props> = ({ user, onSwitchRole, onBecomeAffiliat
     <div className="relative" ref={ref}>
       <button
         onClick={() => setOpen((o) => !o)}
-        className="flex items-center gap-1.5 pl-1 pr-2 py-1 rounded-full bg-white/80 hover:bg-zinc-100 border border-black/10 transition"
+        className="flex items-center gap-1 p-0.5 sm:pr-2 rounded-full hover:bg-zinc-100 border border-fiti-line transition"
         aria-haspopup="menu"
         aria-expanded={open}
       >
@@ -61,13 +63,13 @@ export const UserMenu: React.FC<Props> = ({ user, onSwitchRole, onBecomeAffiliat
         <span className="hidden sm:inline text-xs text-zinc-900 font-medium max-w-[90px] truncate">
           {roleLabel[user.activeRole]}
         </span>
-        <ChevronDown className="w-3.5 h-3.5 text-zinc-500" />
+        <ChevronDown className="hidden sm:block w-3.5 h-3.5 text-zinc-500" />
       </button>
 
       {open && (
         <div
           role="menu"
-          className="absolute right-0 mt-2 w-[min(18rem,calc(100vw-1.5rem))] bg-[#f4f2ee] border border-black/10 rounded-2xl shadow-2xl p-2 z-50"
+          className="absolute right-0 mt-2 w-[min(18rem,calc(100vw-1.5rem))] bg-white border border-fiti-line rounded-2xl shadow-[0_18px_50px_rgba(0,0,0,.12)] p-2 z-50"
         >
           <div className="px-3 py-2 border-b border-black/5 mb-1">
             <p className="text-sm font-semibold text-zinc-900 truncate">{user.profile.displayName}</p>
@@ -96,7 +98,7 @@ export const UserMenu: React.FC<Props> = ({ user, onSwitchRole, onBecomeAffiliat
                 setOpen(false);
                 onBecomeAffiliate();
               }}
-              className="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm text-amber-700 hover:bg-amber-500/10"
+              className="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm text-fiti-acc hover:bg-fiti-acc/10"
             >
               <Tag className="w-4 h-4" /> Become a reseller (earn commission)
             </button>
@@ -107,13 +109,21 @@ export const UserMenu: React.FC<Props> = ({ user, onSwitchRole, onBecomeAffiliat
                 setOpen(false);
                 onBecomeSeller();
               }}
-              className="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm text-purple-700 hover:bg-purple-500/10"
+              className="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm text-fiti-acc hover:bg-fiti-acc/10"
             >
               <Store className="w-4 h-4" /> Open a seller shop
             </button>
           )}
 
           <div className="border-t border-black/5 mt-1 pt-1">
+            {onProfile && (
+              <button
+                onClick={() => { setOpen(false); window.location.hash = '#/'; onProfile(); }}
+                className="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm text-zinc-700 hover:bg-zinc-100"
+              >
+                <User className="w-4 h-4" /> Your sizes, twin and account
+              </button>
+            )}
             <button
               onClick={() => go(`#/u/${user.handle}`)}
               className="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm text-zinc-700 hover:bg-zinc-100"
@@ -131,7 +141,7 @@ export const UserMenu: React.FC<Props> = ({ user, onSwitchRole, onBecomeAffiliat
                 setOpen(false);
                 onLogOut();
               }}
-              className="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm text-[#8a6038] hover:bg-[#b8895c]/10"
+              className="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm text-zinc-700 hover:bg-zinc-100"
             >
               <LogOut className="w-4 h-4" /> Sign out
             </button>

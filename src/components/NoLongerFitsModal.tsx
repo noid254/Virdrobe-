@@ -85,19 +85,19 @@ export const NoLongerFitsModal: React.FC<Props> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/85 backdrop-blur-md">
-      <div className="relative w-full max-w-2xl bg-[#f4f2ee] border border-amber-500/30 rounded-3xl p-6 sm:p-8 shadow-2xl text-zinc-800">
+      <div className="relative w-full max-w-2xl bg-white border border-fiti-acc/30 rounded-3xl p-6 sm:p-8 shadow-2xl text-zinc-800">
         {/* Header */}
         <div className="flex items-start justify-between border-b border-black/5 pb-5">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-amber-500/20 border border-amber-500/40 text-amber-600 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-2xl bg-fiti-acc/20 border border-fiti-acc/40 text-fiti-acc flex items-center justify-center">
               <ArrowRightLeft className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-mono uppercase tracking-widest text-amber-700">
+                <span className="text-[10px] font-mono uppercase tracking-widest text-fiti-acc">
                   Circular Fashion Storefront
                 </span>
-                <span className="text-xs px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 border border-amber-500/30 font-semibold">
+                <span className="text-xs px-2 py-0.5 rounded-full bg-fiti-acc/15 text-fiti-acc border border-fiti-acc/30 font-semibold">
                   1-Tap Resale
                 </span>
               </div>
@@ -115,13 +115,13 @@ export const NoLongerFitsModal: React.FC<Props> = ({
         </div>
 
         {/* Comparison: User's Current Measurements vs Outgrown Garment Specs */}
-        <div className="mt-5 p-4 bg-amber-950/20 border border-amber-500/20 rounded-2xl">
+        <div className="mt-5 p-4 bg-fiti-acc/10 border border-fiti-acc/20 rounded-2xl">
           <div className="flex items-center justify-between text-xs mb-2">
             <span className="font-semibold text-zinc-900 flex items-center gap-1.5">
-              <Ruler className="w-4 h-4 text-amber-600" />
+              <Ruler className="w-4 h-4 text-fiti-acc" />
               Fit Discrepancy Analysis
             </span>
-            <span className="text-amber-700 font-mono text-[11px]">
+            <span className="text-fiti-acc font-mono text-[11px]">
               Ready for size-matched discovery
             </span>
           </div>
@@ -139,7 +139,7 @@ export const NoLongerFitsModal: React.FC<Props> = ({
               <span className="text-zinc-500 block text-[10px] uppercase font-mono">
                 Garment Fit Range
               </span>
-              <span className="font-semibold text-amber-700">
+              <span className="font-semibold text-fiti-acc">
                 Waist {garment.measurements.waistMin}"-{garment.measurements.waistMax}" ({garment.measurements.labelSize})
               </span>
             </div>
@@ -153,7 +153,7 @@ export const NoLongerFitsModal: React.FC<Props> = ({
             <img
               src={garment.imageUrl}
               alt={garment.title}
-              className="w-16 h-20 rounded-xl object-cover bg-[#f4f2ee]"
+              className="w-16 h-20 rounded-xl object-cover bg-white"
             />
             <div>
               <p className="text-[11px] font-mono text-zinc-500 uppercase">{garment.brand}</p>
@@ -172,7 +172,7 @@ export const NoLongerFitsModal: React.FC<Props> = ({
                 Recommended Secondhand Price
               </label>
               {loadingAi && (
-                <span className="text-[11px] text-amber-700 flex items-center gap-1">
+                <span className="text-[11px] text-fiti-acc flex items-center gap-1">
                   <Sparkles className="w-3 h-3 animate-spin" />
                   Gemini optimizing fair market valuation...
                 </span>
@@ -184,7 +184,7 @@ export const NoLongerFitsModal: React.FC<Props> = ({
                 type="number"
                 value={resalePrice}
                 onChange={(e) => setResalePrice(Number(e.target.value))}
-                className="w-full bg-white border border-black/5 rounded-xl pl-8 pr-4 py-2.5 text-sm text-zinc-900 font-semibold focus:outline-none focus:border-amber-400"
+                className="w-full bg-white border border-black/5 rounded-xl pl-8 pr-4 py-2.5 text-sm text-zinc-900 font-semibold focus:outline-none focus:border-fiti-acc"
               />
             </div>
             <p className="text-[11px] text-zinc-500 mt-1">
@@ -201,7 +201,7 @@ export const NoLongerFitsModal: React.FC<Props> = ({
               rows={3}
               value={resaleDescription}
               onChange={(e) => setResaleDescription(e.target.value)}
-              className="w-full bg-white border border-black/5 rounded-xl p-3 text-xs text-zinc-200 leading-relaxed focus:outline-none focus:border-amber-400"
+              className="w-full bg-white border border-black/5 rounded-xl p-3 text-xs text-zinc-200 leading-relaxed focus:outline-none focus:border-fiti-acc"
             />
           </div>
 
@@ -230,7 +230,7 @@ export const NoLongerFitsModal: React.FC<Props> = ({
             </button>
             <button
               type="submit"
-              className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-[#b8895c] text-white font-semibold text-xs tracking-wide shadow-lg shadow-amber-500/20 hover:opacity-95 transition flex items-center gap-2"
+              className="px-6 py-2.5 rounded-xl bg-fiti-acc text-white font-semibold text-xs tracking-wide shadow-lg shadow-fiti-acc/20 hover:opacity-95 transition flex items-center gap-2"
             >
               <CheckCircle2 className="w-4 h-4" />
               <span>List on Thrift Storefront & Generate QR</span>

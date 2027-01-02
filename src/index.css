@@ -1,23 +1,48 @@
 @import "tailwindcss";
 
+/* Fiti look: white ground, near-black ink, warm stone surfaces, one plum accent.
+   Instrument Serif for display, Inter for everything else. */
+@theme {
+  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-mono: 'Inter', system-ui, sans-serif;
+  --color-fiti-ink: #141414;
+  --color-fiti-mute: #6b6864;
+  --color-fiti-line: #ebe8e4;
+  --color-fiti-surf: #f5f3f0;
+  --color-fiti-acc: #4a2241;
+  --color-fiti-acc2: #5e2c53;
+  --color-fiti-tint: #f6eef3;
+}
+
+@layer base {
+  body { font-family: var(--font-sans); color: var(--color-fiti-ink); background: #fff; -webkit-font-smoothing: antialiased; }
+  .font-mono { font-variant-numeric: tabular-nums; }
+  :focus-visible { outline: 2px solid var(--color-fiti-acc); outline-offset: 2px; }
+}
+
 @layer utilities {
   .font-serif-editorial {
-    font-family: 'Bodoni Moda', 'Playfair Display', Georgia, serif;
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-weight: 400;
+    letter-spacing: -0.01em;
   }
   .font-masthead {
-    font-family: 'Cinzel', 'Bodoni Moda', serif;
-    letter-spacing: 0.2em;
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-weight: 400;
+    letter-spacing: 0.02em;
   }
   .font-italic-serif {
     font-family: 'Instrument Serif', Georgia, serif;
     font-style: italic;
   }
   .font-display {
-    font-family: 'Syne', sans-serif;
+    font-family: 'Instrument Serif', Georgia, serif;
   }
   .font-sans-clean {
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   }
+  .glass { background: rgba(255,255,255,.86); -webkit-backdrop-filter: saturate(1.4) blur(14px); backdrop-filter: saturate(1.4) blur(14px); }
 }
 
 /* Custom subtle scrollbar */
@@ -42,4 +67,8 @@ body { overflow-x: hidden; }
 @media (max-width: 640px) {
   input, select, textarea { font-size: 16px !important; }
   button { min-height: 36px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }

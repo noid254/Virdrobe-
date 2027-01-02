@@ -130,11 +130,11 @@ export const DigitalTwinOnboardingModal: React.FC<Props> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/80 backdrop-blur-md">
-      <div className="relative w-full max-w-3xl max-h-[94dvh] overflow-y-auto bg-[#f4f2ee] border border-black/5 rounded-2xl shadow-2xl text-zinc-800 p-4 sm:p-6 md:p-8">
+      <div className="relative w-full max-w-3xl max-h-[94dvh] overflow-y-auto bg-white border border-black/5 rounded-2xl shadow-2xl text-zinc-800 p-4 sm:p-6 md:p-8">
         {/* Header */}
         <div className="flex items-start justify-between border-b border-black/5 pb-5">
           <div>
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#b8895c]/10 border border-[#b8895c]/30 text-[#8a6038] text-xs font-medium tracking-wide mb-2">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-fiti-acc/10 border border-fiti-acc/30 text-fiti-acc text-xs font-medium tracking-wide mb-2">
               <Sparkles className="w-3.5 h-3.5" />
               <span>Exact Fit Digital Twin Engine</span>
             </div>
@@ -159,7 +159,7 @@ export const DigitalTwinOnboardingModal: React.FC<Props> = ({
             onClick={() => setActiveTab('measurements')}
             className={`pb-3 text-xs font-semibold tracking-wider uppercase transition border-b-2 flex items-center gap-1.5 ${
               activeTab === 'measurements'
-                ? 'border-[#b8895c] text-[#8a6038]'
+                ? 'border-fiti-acc text-fiti-acc'
                 : 'border-transparent text-zinc-500 hover:text-zinc-700'
             }`}
           >
@@ -170,7 +170,7 @@ export const DigitalTwinOnboardingModal: React.FC<Props> = ({
             onClick={() => setActiveTab('avatar')}
             className={`pb-3 text-xs font-semibold tracking-wider uppercase transition border-b-2 flex items-center gap-1.5 ${
               activeTab === 'avatar'
-                ? 'border-[#b8895c] text-[#8a6038]'
+                ? 'border-fiti-acc text-fiti-acc'
                 : 'border-transparent text-zinc-500 hover:text-zinc-700'
             }`}
           >
@@ -181,7 +181,7 @@ export const DigitalTwinOnboardingModal: React.FC<Props> = ({
             onClick={() => setActiveTab('location')}
             className={`pb-3 text-xs font-semibold tracking-wider uppercase transition border-b-2 flex items-center gap-1.5 ${
               activeTab === 'location'
-                ? 'border-[#b8895c] text-[#8a6038]'
+                ? 'border-fiti-acc text-fiti-acc'
                 : 'border-transparent text-zinc-500 hover:text-zinc-700'
             }`}
           >
@@ -195,7 +195,7 @@ export const DigitalTwinOnboardingModal: React.FC<Props> = ({
           <div className="space-y-6">
             <div className="bg-white/60 border border-black/5 p-4 rounded-xl flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-[#b8895c]/20 text-[#8a6038] flex items-center justify-center font-bold">
+                <div className="w-10 h-10 rounded-full bg-fiti-acc/20 text-fiti-acc flex items-center justify-center font-bold">
                   {twinData.bodyType.slice(0, 2).toUpperCase()}
                 </div>
                 <div>
@@ -212,7 +212,7 @@ export const DigitalTwinOnboardingModal: React.FC<Props> = ({
                 disabled={isAiEstimating}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-100 hover:bg-white/20 text-xs font-medium text-zinc-900 transition disabled:opacity-50"
               >
-                <Sparkles className="w-3.5 h-3.5 text-[#8a6038]" />
+                <Sparkles className="w-3.5 h-3.5 text-fiti-acc" />
                 {isAiEstimating ? 'Analyzing...' : 'Recalibrate Silhouette'}
               </button>
             </div>
@@ -224,7 +224,7 @@ export const DigitalTwinOnboardingModal: React.FC<Props> = ({
                   <label className="text-xs font-mono text-zinc-500 uppercase tracking-wider">
                     Height
                   </label>
-                  <span className="text-sm font-bold text-[#8a6038]">
+                  <span className="text-sm font-bold text-fiti-acc">
                     {Math.floor(formData.heightInches / 12)}'{formData.heightInches % 12}" ({formData.heightInches}")
                   </span>
                 </div>
@@ -234,7 +234,7 @@ export const DigitalTwinOnboardingModal: React.FC<Props> = ({
                   max="78"
                   value={formData.heightInches}
                   onChange={(e) => handleMeasurementChange('heightInches', Number(e.target.value))}
-                  className="w-full accent-[#b8895c] cursor-pointer"
+                  className="w-full accent-fiti-acc cursor-pointer"
                 />
               </div>
 
@@ -244,7 +244,7 @@ export const DigitalTwinOnboardingModal: React.FC<Props> = ({
                   <label className="text-xs font-mono text-zinc-500 uppercase tracking-wider">
                     Chest / Bust
                   </label>
-                  <span className="text-sm font-bold text-[#8a6038]">
+                  <span className="text-sm font-bold text-fiti-acc">
                     {formData.chestInches}"
                   </span>
                 </div>
@@ -255,7 +255,7 @@ export const DigitalTwinOnboardingModal: React.FC<Props> = ({
                   step="0.5"
                   value={formData.chestInches}
                   onChange={(e) => handleMeasurementChange('chestInches', Number(e.target.value))}
-                  className="w-full accent-[#b8895c] cursor-pointer"
+                  className="w-full accent-fiti-acc cursor-pointer"
                 />
               </div>
 
@@ -265,7 +265,7 @@ export const DigitalTwinOnboardingModal: React.FC<Props> = ({
                   <label className="text-xs font-mono text-zinc-500 uppercase tracking-wider">
                     Waist (Exact)
                   </label>
-                  <span className="text-sm font-bold text-[#8a6038]">
+                  <span className="text-sm font-bold text-fiti-acc">
                     {formData.waistInches}"
                   </span>
                 </div>
@@ -276,7 +276,7 @@ export const DigitalTwinOnboardingModal: React.FC<Props> = ({
                   step="0.5"
                   value={formData.waistInches}
                   onChange={(e) => handleMeasurementChange('waistInches', Number(e.target.value))}
-                  className="w-full accent-[#b8895c] cursor-pointer"
+                  className="w-full accent-fiti-acc cursor-pointer"
                 />
               </div>
 
@@ -286,7 +286,7 @@ export const DigitalTwinOnboardingModal: React.FC<Props> = ({
                   <label className="text-xs font-mono text-zinc-500 uppercase tracking-wider">
                     Hips
                   </label>
-                  <span className="text-sm font-bold text-[#8a6038]">
+                  <span className="text-sm font-bold text-fiti-acc">
                     {formData.hipsInches}"
                   </span>
                 </div>
@@ -297,7 +297,7 @@ export const DigitalTwinOnboardingModal: React.FC<Props> = ({
                   step="0.5"
                   value={formData.hipsInches}
                   onChange={(e) => handleMeasurementChange('hipsInches', Number(e.target.value))}
-                  className="w-full accent-[#b8895c] cursor-pointer"
+                  className="w-full accent-fiti-acc cursor-pointer"
                 />
               </div>
 
@@ -307,7 +307,7 @@ export const DigitalTwinOnboardingModal: React.FC<Props> = ({
                   <label className="text-xs font-mono text-zinc-500 uppercase tracking-wider">
                     Inseam
                   </label>
-                  <span className="text-sm font-bold text-[#8a6038]">
+                  <span className="text-sm font-bold text-fiti-acc">
                     {formData.inseamInches}"
                   </span>
                 </div>
@@ -318,7 +318,7 @@ export const DigitalTwinOnboardingModal: React.FC<Props> = ({
                   step="0.5"
                   value={formData.inseamInches}
                   onChange={(e) => handleMeasurementChange('inseamInches', Number(e.target.value))}
-                  className="w-full accent-[#b8895c] cursor-pointer"
+                  className="w-full accent-fiti-acc cursor-pointer"
                 />
               </div>
 
@@ -328,7 +328,7 @@ export const DigitalTwinOnboardingModal: React.FC<Props> = ({
                   <label className="text-xs font-mono text-zinc-500 uppercase tracking-wider">
                     Shoe Size (US)
                   </label>
-                  <span className="text-sm font-bold text-[#8a6038]">
+                  <span className="text-sm font-bold text-fiti-acc">
                     {formData.shoeSizeUS} US
                   </span>
                 </div>
@@ -339,7 +339,7 @@ export const DigitalTwinOnboardingModal: React.FC<Props> = ({
                   step="0.5"
                   value={formData.shoeSizeUS}
                   onChange={(e) => handleMeasurementChange('shoeSizeUS', Number(e.target.value))}
-                  className="w-full accent-[#b8895c] cursor-pointer"
+                  className="w-full accent-fiti-acc cursor-pointer"
                 />
               </div>
             </div>
@@ -357,7 +357,7 @@ export const DigitalTwinOnboardingModal: React.FC<Props> = ({
                     onClick={() => handleMeasurementChange('fitPreference', pref)}
                     className={`py-2 px-3 rounded-lg text-xs font-semibold capitalize border transition ${
                       formData.fitPreference === pref
-                        ? 'bg-[#b8895c]/20 border-[#b8895c] text-[#8a6038]'
+                        ? 'bg-fiti-acc/20 border-fiti-acc text-fiti-acc'
                         : 'bg-white border-black/5 text-zinc-500 hover:text-zinc-900'
                     }`}
                   >
@@ -391,7 +391,7 @@ export const DigitalTwinOnboardingModal: React.FC<Props> = ({
                     }
                     className={`group relative rounded-xl overflow-hidden border transition text-left ${
                       twinData.photoUrl === preset.photoUrl
-                        ? 'border-[#b8895c] ring-2 ring-[#b8895c]/50'
+                        ? 'border-fiti-acc ring-2 ring-fiti-acc/50'
                         : 'border-black/5 hover:border-white/30'
                     }`}
                   >
@@ -412,7 +412,7 @@ export const DigitalTwinOnboardingModal: React.FC<Props> = ({
             </div>
 
             {/* Real photo upload: resized in the browser, stored privately on your account */}
-            <div className="p-4 bg-white0 rounded-xl border border-black/5">
+            <div className="p-4 bg-fiti-surf rounded-xl border border-black/5">
               <label className="text-xs font-mono text-zinc-500 uppercase tracking-wider block mb-2">
                 Upload a full-body photo (only you can see it)
               </label>
@@ -429,7 +429,7 @@ export const DigitalTwinOnboardingModal: React.FC<Props> = ({
                     alert('Could not read that photo. Try a JPG or PNG.');
                   }
                 }}
-                className="block w-full text-xs text-zinc-700 file:mr-3 file:rounded-lg file:border-0 file:bg-[#b8895c] file:px-3 file:py-2 file:text-xs file:font-semibold file:text-white"
+                className="block w-full text-xs text-zinc-700 file:mr-3 file:rounded-lg file:border-0 file:bg-fiti-acc file:px-3 file:py-2 file:text-xs file:font-semibold file:text-white"
               />
               <p className="mt-2 text-[11px] text-zinc-500">
                 Stand straight, full body, plain background, fitted clothes. The photo is never shown to sellers or other shoppers.
@@ -441,7 +441,7 @@ export const DigitalTwinOnboardingModal: React.FC<Props> = ({
         {/* Tab 3: Location */}
         {activeTab === 'location' && (
           <div className="space-y-6">
-            <div className="p-4 bg-white0 rounded-xl border border-black/5 space-y-4">
+            <div className="p-4 bg-fiti-surf rounded-xl border border-black/5 space-y-4">
               <div>
                 <label className="text-xs font-mono text-zinc-500 uppercase tracking-wider block mb-1.5">
                   Home City & Neighborhood
@@ -455,7 +455,7 @@ export const DigitalTwinOnboardingModal: React.FC<Props> = ({
                       location: { ...prev.location, city: e.target.value },
                     }))
                   }
-                  className="w-full bg-white border border-black/5 rounded-lg px-3 py-2 text-sm text-zinc-900 focus:outline-none focus:border-[#b8895c]"
+                  className="w-full bg-white border border-black/5 rounded-lg px-3 py-2 text-sm text-zinc-900 focus:outline-none focus:border-fiti-acc"
                 />
               </div>
 
@@ -464,7 +464,7 @@ export const DigitalTwinOnboardingModal: React.FC<Props> = ({
                   <label className="text-xs font-mono text-zinc-500 uppercase tracking-wider">
                     Discovery Geofence Radius
                   </label>
-                  <span className="text-sm font-bold text-[#8a6038]">
+                  <span className="text-sm font-bold text-fiti-acc">
                     Within {formData.radiusMiles} miles
                   </span>
                 </div>
@@ -475,7 +475,7 @@ export const DigitalTwinOnboardingModal: React.FC<Props> = ({
                   step="5"
                   value={formData.radiusMiles}
                   onChange={(e) => handleMeasurementChange('radiusMiles', Number(e.target.value))}
-                  className="w-full accent-[#b8895c] cursor-pointer"
+                  className="w-full accent-fiti-acc cursor-pointer"
                 />
                 <p className="text-[11px] text-zinc-500 mt-1">
                   Filters local vintage boutiques, consignment shops, and independent designers nearby for instant same-day pickup or local courier fitting.
@@ -486,8 +486,8 @@ export const DigitalTwinOnboardingModal: React.FC<Props> = ({
         )}
 
         {/* Strict Filtering Notice */}
-        <div className="mt-6 p-3.5 bg-rose-950/20 border border-[#b8895c]/20 rounded-xl flex items-start gap-3">
-          <ShieldCheck className="w-5 h-5 text-[#8a6038] shrink-0 mt-0.5" />
+        <div className="mt-6 p-3.5 bg-rose-950/20 border border-fiti-acc/20 rounded-xl flex items-start gap-3">
+          <ShieldCheck className="w-5 h-5 text-fiti-acc shrink-0 mt-0.5" />
           <div className="text-xs text-zinc-700 leading-relaxed">
             <strong className="text-zinc-900 font-semibold">Zero-Miss Exact Fit Enforced:</strong>{' '}
             Items outside your measurements ({formData.chestInches}" chest, {formData.waistInches}" waist, {formData.hipsInches}" hips) will be completely hidden from your Discover Feed.
@@ -504,7 +504,7 @@ export const DigitalTwinOnboardingModal: React.FC<Props> = ({
           </button>
           <button
             onClick={handleSave}
-            className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#b8895c] to-amber-500 text-white font-semibold text-xs tracking-wide shadow-lg shadow-[#b8895c]/20 hover:opacity-95 transition"
+            className="px-6 py-2.5 rounded-xl bg-fiti-acc text-white font-semibold text-xs tracking-wide shadow-lg shadow-fiti-acc/20 hover:opacity-95 transition"
           >
             Save Digital Twin & Update Feed
           </button>

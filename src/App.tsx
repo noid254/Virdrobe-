@@ -471,7 +471,7 @@ export default function App() {
   // ---- Screens ----
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#f4f2ee] flex items-center justify-center text-zinc-500">
+      <div className="min-h-screen bg-white flex items-center justify-center text-zinc-500">
         <Loader2 className="w-6 h-6 animate-spin" />
       </div>
     );
@@ -492,9 +492,9 @@ export default function App() {
   const toast = toastMessage && (
     <div
       role="status"
-      className="fixed top-16 sm:top-20 inset-x-3 sm:inset-x-auto sm:right-6 z-[60] bg-white border border-black/10 text-zinc-900 px-4 py-3 rounded-2xl shadow-2xl flex items-start gap-2.5 text-xs font-semibold sm:max-w-sm"
+      className="fixed bottom-[calc(76px+env(safe-area-inset-bottom))] sm:bottom-7 left-1/2 -translate-x-1/2 w-[min(92vw,26rem)] z-[60] bg-fiti-ink text-white px-4 py-3 rounded-[22px] shadow-[0_10px_30px_rgba(0,0,0,.2)] flex items-start gap-2.5 text-sm font-medium"
     >
-      <Sparkles className="w-4 h-4 text-[#8a6038] shrink-0 mt-0.5" />
+      <Sparkles className="w-4 h-4 text-white/70 shrink-0 mt-0.5" />
       <span>{toastMessage}</span>
     </div>
   );
@@ -502,17 +502,17 @@ export default function App() {
   // Signed-out visitor following a shared link or a public profile
   if (!user) {
     return (
-      <div className="min-h-screen bg-[#f4f2ee] text-zinc-900">
+      <div className="min-h-screen bg-white text-zinc-900">
         {toast}
-        <header className="sticky top-0 z-40 bg-[#f4f2ee]/90 backdrop-blur-xl border-b border-black/5 h-14 px-3 sm:px-4 flex items-center justify-between">
-          <a href="#/" className="font-masthead text-lg font-black tracking-[0.14em] uppercase">FITI CLOSET</a>
-          <button onClick={() => requireSignIn()} className="px-4 py-2 rounded-full bg-black text-white text-xs font-semibold">Sign in / Join</button>
+        <header className="sticky top-0 z-40 glass border-b border-fiti-line h-14 sm:h-16 px-4 sm:px-[max(16px,3vw)] flex items-center justify-between" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
+          <a href="#/" className="font-serif-editorial text-[30px] leading-none">Fiti</a>
+          <button onClick={() => requireSignIn()} className="h-10 px-4 rounded-full bg-fiti-ink text-white text-sm font-semibold">Sign up</button>
         </header>
         {!publicRoute && (
           <>
-            <div className="max-w-7xl mx-auto px-4 pt-5">
-              <h1 className="text-2xl sm:text-3xl font-serif-editorial">See it on you before you buy.</h1>
-              <p className="mt-1 text-sm text-zinc-600">Only clothes that fit you, from sellers near you. Tell us your size, then tap <strong>Try on me</strong>.</p>
+            <div className="max-w-[1440px] mx-auto px-4 sm:px-[max(16px,3vw)] pt-6 sm:pt-10">
+              <h1 className="text-[34px] sm:text-[48px] leading-[1.05] font-serif-editorial">See it on you before you buy.</h1>
+              <p className="mt-2 text-[15px] sm:text-base text-fiti-mute max-w-xl">Only clothes that fit you, from sellers near you. Tell us your size, then tap <strong>Try on me</strong>.</p>
             </div>
             <SwipeableDiscoverFeed
               covers={covers}
@@ -538,7 +538,7 @@ export default function App() {
   const isAffiliate = !!user.affiliate;
 
   return (
-    <div className="min-h-screen bg-[#f4f2ee] text-zinc-900 flex flex-col selection:bg-[#b8895c]/30">
+    <div className="min-h-screen bg-white text-zinc-900 flex flex-col selection:bg-fiti-acc/30">
       {toast}
 
       <Navbar
@@ -554,7 +554,7 @@ export default function App() {
         onLogOut={logOut}
       />
 
-      <main className={`flex-1 pb-24 sm:pb-16 bg-[#f4f2ee] text-zinc-900`}>
+      <main className="flex-1 pb-[calc(96px+env(safe-area-inset-bottom))] sm:pb-16 bg-white text-zinc-900">
         {route.name === 'profile' && (
           <ProfileView
             handle={route.handle}
@@ -671,9 +671,9 @@ export default function App() {
         )}
       </main>
 
-      <footer className="hidden sm:block border-t border-black/5 py-6 px-4 bg-white/80 text-center text-xs text-zinc-500 font-mono">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
-          <span className="font-masthead tracking-widest text-zinc-900 uppercase font-bold">FITI CLOSET · Where it fits</span>
+      <footer className="hidden sm:block border-t border-fiti-line py-6 px-[max(16px,3vw)] bg-white text-[13px] text-fiti-mute">
+        <div className="max-w-[1440px] mx-auto flex items-center justify-between gap-4">
+          <span><span className="font-serif-editorial text-xl text-fiti-ink mr-2">Fiti</span>Your closet, restyled every morning.</span>
           <span className="flex items-center gap-1 text-emerald-600">
             <ShieldCheck className="w-3.5 h-3.5" /> Exact-fit matching
           </span>
@@ -753,11 +753,11 @@ export default function App() {
 
       {/* Share dialog: tracked link for this try-on */}
       {shareCover && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/85 backdrop-blur-md sm:p-4" onClick={() => setShareCover(null)}>
-          <div onClick={(e) => e.stopPropagation()} className="relative w-full sm:max-w-md bg-[#f4f2ee] border border-amber-500/30 rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl text-zinc-800 max-h-[92vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[rgba(10,10,12,.45)] sm:p-4" onClick={() => setShareCover(null)}>
+          <div onClick={(e) => e.stopPropagation()} className="relative w-full sm:max-w-md bg-white rounded-t-[22px] sm:rounded-[24px] p-5 shadow-2xl text-zinc-800 max-h-[92vh] overflow-y-auto">
             <div className="flex items-start justify-between border-b border-black/5 pb-3 mb-3">
               <div className="flex items-center gap-2">
-                <Tag className="w-5 h-5 text-amber-600" />
+                <Tag className="w-5 h-5 text-fiti-acc" />
                 <h3 className="text-lg font-serif-editorial text-zinc-900">Share this look</h3>
               </div>
               <button onClick={() => setShareCover(null)} className="p-2 text-zinc-500 hover:text-zinc-900" aria-label="Close">✕</button>
@@ -779,8 +779,8 @@ export default function App() {
               <p className="text-xs text-zinc-500 mt-0.5">{shareCover.cover.garment.brand} · {money(shareCover.cover.garment.price)}</p>
 
               {isAffiliate ? (
-                <div className="mt-3 p-3 bg-amber-950/30 border border-amber-500/20 rounded-xl w-full text-xs">
-                  <span className="text-amber-700 font-bold block mb-1">You earn {pct(shareCover.cover.affiliateCommissionRate ?? 0.1)} when someone buys through this link</span>
+                <div className="mt-3 p-3 bg-fiti-acc/10 border border-fiti-acc/20 rounded-xl w-full text-xs">
+                  <span className="text-fiti-acc font-bold block mb-1">You earn {pct(shareCover.cover.affiliateCommissionRate ?? 0.1)} when someone buys through this link</span>
                   <span className="text-xl font-bold font-mono text-zinc-900">+{money(shareCover.cover.garment.price * (shareCover.cover.affiliateCommissionRate ?? 0.1))}</span>
                 </div>
               ) : (
@@ -791,7 +791,7 @@ export default function App() {
                       setShareCover(null);
                       setRoleSetup('affiliate');
                     }}
-                    className="mt-2 w-full py-2.5 rounded-lg bg-amber-500 text-black font-bold"
+                    className="mt-2 w-full py-2.5 rounded-lg bg-fiti-acc text-white font-bold"
                   >
                     Register as a reseller to earn
                   </button>
@@ -817,7 +817,7 @@ export default function App() {
                 {typeof navigator !== 'undefined' && 'share' in navigator && (
                   <button
                     onClick={() => navigator.share({ title: shareCover.cover.garment.title, url: shareCover.link }).catch(() => undefined)}
-                    className="flex-1 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-[#b8895c] text-xs font-semibold text-white flex items-center justify-center gap-1.5"
+                    className="flex-1 py-3 rounded-xl bg-fiti-acc text-xs font-semibold text-white flex items-center justify-center gap-1.5"
                   >
                     <Share2 className="w-4 h-4" /> Share
                   </button>

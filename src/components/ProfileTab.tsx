@@ -19,7 +19,7 @@ interface Props {
 export const ProfileTab: React.FC<Props> = ({ user, profile, closetCount, hasTwin, onEditFit, onCloset, onMatch, onEditTwin, onEarnings, onLogOut }) => {
   const Row = ({ Icon, title, sub, go }: { Icon: React.ElementType; title: string; sub?: string; go: () => void }) => (
     <button onClick={go} className="w-full flex items-center gap-3 p-3.5 bg-white border border-black/5 rounded-2xl text-left">
-      <Icon className="w-5 h-5 text-[#8a6038] shrink-0" />
+      <Icon className="w-5 h-5 text-fiti-acc shrink-0" />
       <span className="flex-1 min-w-0"><span className="block text-sm font-semibold">{title}</span>{sub && <span className="block text-[11px] text-zinc-500 truncate">{sub}</span>}</span>
       <ChevronRight className="w-4 h-4 text-zinc-400" />
     </button>

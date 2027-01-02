@@ -22,7 +22,7 @@ const Pill: React.FC<{ on: boolean; onClick: () => void; children: React.ReactNo
     type="button"
     onClick={onClick}
     className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition ${
-      on ? 'bg-black text-white border-black' : 'bg-white text-zinc-700 border-black/10'
+      on ? 'bg-fiti-ink text-white border-black' : 'bg-white text-zinc-700 border-black/10'
     }`}
   >
     {children}
@@ -39,7 +39,7 @@ export const QuickSizes: React.FC<Props> = ({ onSubmit, title = 'Tell us your si
   return (
     <div className="max-w-md mx-auto my-6 mx-4 p-5 rounded-3xl bg-white border border-black/5 shadow-sm space-y-4">
       <div className="flex items-center gap-2">
-        <Ruler className="w-5 h-5 text-[#8a6038]" />
+        <Ruler className="w-5 h-5 text-fiti-acc" />
         <h2 className="text-lg font-serif-editorial">{title}</h2>
       </div>
       <p className="text-xs text-zinc-500">
@@ -62,7 +62,7 @@ export const QuickSizes: React.FC<Props> = ({ onSubmit, title = 'Tell us your si
       <button
         disabled={busy}
         onClick={() => onSubmit({ gender, heightCm: Number(height) || 165, topSize: top, bottomSize: bottom })}
-        className="w-full py-3 rounded-full bg-black text-white text-sm font-semibold disabled:opacity-50"
+        className="w-full py-3 rounded-full bg-fiti-ink text-white text-sm font-semibold disabled:opacity-50"
       >
         {busy ? 'Saving…' : submitLabel || 'Show what fits me'}
       </button>

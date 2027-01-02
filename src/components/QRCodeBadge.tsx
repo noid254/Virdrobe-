@@ -49,7 +49,7 @@ export const QRCodeBadge: React.FC<QRCodeProps> = ({
         </svg>
 
         {showScanEffect && (
-          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#b8895c]/20 to-transparent animate-pulse pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-fiti-acc/20 to-transparent animate-pulse pointer-events-none" />
         )}
       </div>
 

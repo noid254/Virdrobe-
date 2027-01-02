@@ -158,7 +158,7 @@ export const CoverGenerator: React.FC<Props> = ({
       {(
         <div className="bg-white/70 border border-black/5 rounded-3xl p-4 sm:p-6 shadow-2xl">
           <div className="flex items-center gap-3 mb-6 pb-4 border-b border-black/5">
-            <div className="w-10 h-10 rounded-2xl bg-purple-500/20 border border-purple-500/30 text-purple-600 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-2xl bg-fiti-acc/20 border border-fiti-acc/30 text-fiti-acc flex items-center justify-center">
               <Sparkles className="w-5 h-5" />
             </div>
             <div>
@@ -253,8 +253,8 @@ export const CoverGenerator: React.FC<Props> = ({
               </div>
 
               {/* Exact Measurements Section */}
-              <div className="p-4 bg-white0 rounded-2xl border border-black/5 space-y-3">
-                <span className="text-xs font-mono uppercase tracking-wider text-[#8a6038] font-bold block">
+              <div className="p-4 bg-fiti-surf rounded-2xl border border-black/5 space-y-3">
+                <span className="text-xs font-mono uppercase tracking-wider text-fiti-acc font-bold block">
                   Exact Anatomical Measurement Fit Bounds
                 </span>
                 <div className="grid grid-cols-2 gap-3 text-xs">
@@ -330,14 +330,14 @@ export const CoverGenerator: React.FC<Props> = ({
               </div>
 
               {formError && (
-                <p role="alert" className="text-xs text-[#8a6038] bg-[#b8895c]/10 border border-[#b8895c]/30 rounded-xl px-3 py-2 mb-3">
+                <p role="alert" className="text-xs text-fiti-acc bg-fiti-acc/10 border border-fiti-acc/30 rounded-xl px-3 py-2 mb-3">
                   {formError}
                 </p>
               )}
               <button
                 type="submit"
                 disabled={isGeneratingCover}
-                className="w-full py-3 rounded-xl bg-gradient-to-r from-purple-500 to-[#b8895c] text-white font-semibold text-xs tracking-wider uppercase transition shadow-lg flex items-center justify-center gap-2 disabled:opacity-50"
+                className="w-full py-3 rounded-xl bg-fiti-acc text-white font-semibold text-xs tracking-wider uppercase transition shadow-lg flex items-center justify-center gap-2 disabled:opacity-50"
               >
                 <Sparkles className="w-4 h-4" />
                 <span>{isGeneratingCover ? 'Generating Editorial Cover...' : 'Generate Magazine Cover with Gemini'}</span>

@@ -43,7 +43,7 @@ export const MagazineCoverCard: React.FC<Props> = ({
   return (
     <div className="relative w-full max-w-[420px] mx-auto select-none group">
       {/* Magazine Cover Shell */}
-      <div className="relative aspect-[3/4.2] w-full rounded-2xl overflow-hidden bg-[#f4f2ee] border border-black/5 shadow-2xl transition-all duration-300">
+      <div className="relative aspect-[3/4.2] w-full rounded-2xl overflow-hidden bg-white border border-black/5 shadow-2xl transition-all duration-300">
         {/* Background Image */}
         <img
           src={cover.coverImageUrl}
@@ -61,7 +61,7 @@ export const MagazineCoverCard: React.FC<Props> = ({
           </p>
           <h1
             onClick={() => onViewBoutique?.(cover.sellerId)}
-            className="font-masthead text-2xl sm:text-3xl text-zinc-900 font-black tracking-[0.2em] uppercase mt-1 drop-shadow cursor-pointer pointer-events-auto hover:text-[#8a6038] transition"
+            className="font-masthead text-2xl sm:text-3xl text-zinc-900 font-black tracking-[0.2em] uppercase mt-1 drop-shadow cursor-pointer pointer-events-auto hover:text-fiti-acc transition"
           >
             {cover.masthead}
           </h1>
@@ -73,7 +73,7 @@ export const MagazineCoverCard: React.FC<Props> = ({
             onClick={toggleLike}
             className={`w-8 h-8 rounded-full backdrop-blur-md border flex items-center justify-center transition shadow-md ${
               liked
-                ? 'bg-[#b8895c] border-[#b8895c] text-white'
+                ? 'bg-fiti-acc border-fiti-acc text-white'
                 : 'bg-black/50 border-black/10 text-white hover:bg-black/80'
             }`}
             title="Like Cover"
@@ -86,7 +86,7 @@ export const MagazineCoverCard: React.FC<Props> = ({
               e.stopPropagation();
               onShareAffiliate(cover);
             }}
-            className="w-8 h-8 rounded-full bg-black/50 backdrop-blur-md border border-black/10 text-amber-700 hover:bg-black/80 flex items-center justify-center transition shadow-md"
+            className="w-8 h-8 rounded-full bg-black/50 backdrop-blur-md border border-black/10 text-fiti-acc hover:bg-black/80 flex items-center justify-center transition shadow-md"
             title="10% Creator Affiliate QR"
           >
             <Share2 className="w-3.5 h-3.5" />
@@ -119,7 +119,7 @@ export const MagazineCoverCard: React.FC<Props> = ({
                 : 'bg-black hover:bg-zinc-100 text-white'
             }`}
           >
-            <Sparkles className="w-4 h-4 text-[#8a6038]" />
+            <Sparkles className="w-4 h-4 text-fiti-acc" />
             <span>{isTriedOn ? 'Wearing on Twin (Tap to View)' : 'Try On Digital Twin'}</span>
           </button>
         </div>

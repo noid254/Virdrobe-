@@ -34,19 +34,19 @@ export const AffiliateHub: React.FC<{ user: AccountUser; onToast: (m: string) =>
     }
   };
 
-  if (error) return <p className="text-center text-[#8a6038] py-16">{error}</p>;
+  if (error) return <p className="text-center text-fiti-acc py-16">{error}</p>;
   if (!d) return <div className="flex justify-center py-24 text-zinc-500"><Loader2 className="w-6 h-6 animate-spin" /></div>;
 
   return (
     <div className="max-w-4xl mx-auto px-3 sm:px-4 py-4 sm:py-8 space-y-4">
       <div>
-        <p className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-700 text-[11px] mb-1.5">
+        <p className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-fiti-acc/10 border border-fiti-acc/30 text-fiti-acc text-[11px] mb-1.5">
           <Tag className="w-3.5 h-3.5" /> Private reseller earnings
         </p>
         <h1 className="text-2xl font-serif-editorial text-zinc-900">Your earnings</h1>
         <p className="text-xs text-zinc-500">
           Try clothes on, share them, and earn the seller's commission when someone buys through your link.{' '}
-          <a className="underline text-amber-700" href={`#/u/${user.handle}`}>See your shop</a>
+          <a className="underline text-fiti-acc" href={`#/u/${user.handle}`}>See your shop</a>
         </p>
       </div>
 
@@ -72,7 +72,7 @@ export const AffiliateHub: React.FC<{ user: AccountUser; onToast: (m: string) =>
       </div>
 
       {!d.payoutDetails && (
-        <p className="text-xs text-amber-700 bg-amber-500/10 border border-amber-500/20 rounded-xl px-3 py-2">
+        <p className="text-xs text-fiti-acc bg-fiti-acc/10 border border-fiti-acc/20 rounded-xl px-3 py-2">
           Add your {d.payoutMethod === 'mpesa' ? 'M-Pesa number' : 'payout details'} in <a className="underline" href="#/me">Edit profile</a> so sellers can pay you.
         </p>
       )}
@@ -88,7 +88,7 @@ export const AffiliateHub: React.FC<{ user: AccountUser; onToast: (m: string) =>
                 <p className="text-sm text-zinc-900 truncate">{t.cover.garment.title}</p>
                 <p className="text-[11px] text-zinc-500">
                   {money(t.cover.garment.price)} · earn {pct(t.cover.affiliateCommissionRate)} · {t.views} views ·{' '}
-                  <span className={t.inStock ? 'text-emerald-700' : 'text-[#8a6038]'}>{t.inStock ? 'in stock' : 'sold out (hidden from shop)'}</span>
+                  <span className={t.inStock ? 'text-emerald-700' : 'text-fiti-acc'}>{t.inStock ? 'in stock' : 'sold out (hidden from shop)'}</span>
                 </p>
               </div>
               <button onClick={() => copy(t)} className="shrink-0 p-2.5 rounded-xl bg-zinc-100 text-zinc-900" aria-label="Copy link"><Copy className="w-4 h-4" /></button>
@@ -107,7 +107,7 @@ export const AffiliateHub: React.FC<{ user: AccountUser; onToast: (m: string) =>
               <p className="text-[11px] text-zinc-500">{money(o.orderTotal)} · {o.shopperCity} · {new Date(o.timestamp).toLocaleDateString()}</p>
             </div>
             <div className="text-right shrink-0">
-              <p className="font-mono text-amber-700">+{money(o.commissionEarned)}</p>
+              <p className="font-mono text-fiti-acc">+{money(o.commissionEarned)}</p>
               <p className={`text-[11px] ${o.status === 'cleared' ? 'text-emerald-700' : 'text-zinc-500'}`}>{o.status}</p>
             </div>
           </div>

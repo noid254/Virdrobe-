@@ -7,7 +7,7 @@ export const SavedLookSheet: React.FC<{ look: SavedLook | null; onClose: () => v
   if (!look) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 sm:p-4" onClick={onClose}>
-      <div onClick={(e) => e.stopPropagation()} className="w-full sm:max-w-md bg-[#f4f2ee] border border-black/10 rounded-t-3xl sm:rounded-3xl p-4 max-h-[92dvh] overflow-y-auto">
+      <div onClick={(e) => e.stopPropagation()} className="w-full sm:max-w-md bg-white border border-black/10 rounded-t-3xl sm:rounded-3xl p-4 max-h-[92dvh] overflow-y-auto">
         <div className="flex items-start justify-between">
           <div>
             <h3 className="text-lg text-zinc-900 font-serif-editorial">{look.name}</h3>
@@ -27,7 +27,7 @@ export const SavedLookSheet: React.FC<{ look: SavedLook | null; onClose: () => v
             </li>
           ))}
         </ul>
-        <button onClick={() => onDelete(look.id)} className="mt-4 w-full py-3 rounded-full bg-white border border-black/10 text-[#8a6038] text-sm font-semibold flex items-center justify-center gap-2">
+        <button onClick={() => onDelete(look.id)} className="mt-4 w-full py-3 rounded-full bg-white border border-black/10 text-fiti-acc text-sm font-semibold flex items-center justify-center gap-2">
           <Trash2 className="w-4 h-4" /> Delete look
         </button>
       </div>

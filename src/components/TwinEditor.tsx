@@ -30,7 +30,7 @@ export const TwinEditor: React.FC<Props> = ({ photoUrl, sizes, onSavePhoto, onSa
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 sm:p-4" onClick={onClose}>
-      <div onClick={(e) => e.stopPropagation()} className="w-full sm:max-w-md bg-[#f4f2ee] rounded-t-3xl sm:rounded-3xl p-5 max-h-[94dvh] overflow-y-auto">
+      <div onClick={(e) => e.stopPropagation()} className="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 max-h-[94dvh] overflow-y-auto">
         <div className="flex items-center justify-between pb-3">
           <h3 className="text-lg font-serif-editorial">Edit my twin</h3>
           <button onClick={onClose} aria-label="Close" className="p-2 -mr-2"><X className="w-5 h-5" /></button>
@@ -42,7 +42,7 @@ export const TwinEditor: React.FC<Props> = ({ photoUrl, sizes, onSavePhoto, onSa
         <p className="mt-2 text-center text-[11px] text-zinc-500">Stand straight, face the camera, arms relaxed at your sides, whole body from head to shoes, plain wall behind you, good light. Fill the frame: no props, no leaning. Only you can see this photo.</p>
 
         <div className="mt-3 grid grid-cols-2 gap-2">
-          <button disabled={busy} onClick={() => cam.current?.click()} className="py-2.5 rounded-xl bg-black text-white text-xs font-semibold flex items-center justify-center gap-1.5"><Camera className="w-4 h-4" /> Take photo</button>
+          <button disabled={busy} onClick={() => cam.current?.click()} className="py-2.5 rounded-xl bg-fiti-ink text-white text-xs font-semibold flex items-center justify-center gap-1.5"><Camera className="w-4 h-4" /> Take photo</button>
           <button disabled={busy} onClick={() => gal.current?.click()} className="py-2.5 rounded-xl bg-white border border-black/10 text-xs font-semibold flex items-center justify-center gap-1.5"><ImagePlus className="w-4 h-4" /> From gallery</button>
           <button disabled={busy || !photo} onClick={() => run(async () => setPhoto(await rotateDataUrl(photo, 90)))} className="py-2.5 rounded-xl bg-white border border-black/10 text-xs font-semibold flex items-center justify-center gap-1.5 disabled:opacity-40"><RotateCw className="w-4 h-4" /> Rotate</button>
           <button disabled={busy || !photo} onClick={() => { if (window.confirm('Delete your twin photo? You can add a new one any time.')) setPhoto(''); }} className="py-2.5 rounded-xl bg-white border border-black/10 text-xs font-semibold flex items-center justify-center gap-1.5 disabled:opacity-40"><Trash2 className="w-4 h-4" /> Delete photo</button>
@@ -51,7 +51,7 @@ export const TwinEditor: React.FC<Props> = ({ photoUrl, sizes, onSavePhoto, onSa
         <input ref={gal} type="file" accept="image/*" hidden onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ''; }} />
 
         {changed && (
-          <button disabled={busy} onClick={() => run(async () => { await onSavePhoto(photo); })} className="mt-3 w-full py-3 rounded-full bg-[#b8895c] text-white text-sm font-semibold flex items-center justify-center gap-2">
+          <button disabled={busy} onClick={() => run(async () => { await onSavePhoto(photo); })} className="mt-3 w-full py-3 rounded-full bg-fiti-acc text-white text-sm font-semibold flex items-center justify-center gap-2">
             {busy && <Loader2 className="w-4 h-4 animate-spin" />} {photo ? 'Save new photo' : 'Delete photo'}
           </button>
         )}

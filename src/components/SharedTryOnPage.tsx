@@ -27,7 +27,7 @@ export const SharedTryOnPage: React.FC<Props> = ({ id, signedIn, onBuy, onTryOn 
     return (
       <div className="max-w-xl mx-auto px-4 py-16 text-center text-zinc-700">
         <p className="mb-4">{error}</p>
-        <a href="#/" className="text-[#8a6038] underline">Back to Discover</a>
+        <a href="#/" className="text-fiti-acc underline">Back to Discover</a>
       </div>
     );
   if (!t)
@@ -45,7 +45,7 @@ export const SharedTryOnPage: React.FC<Props> = ({ id, signedIn, onBuy, onTryOn 
       <a href="#/" className="inline-flex items-center gap-1.5 text-xs text-zinc-500 hover:text-zinc-900 mb-3">
         <ArrowLeft className="w-3.5 h-3.5" /> Discover
       </a>
-      <div className="grid md:grid-cols-2 gap-5 bg-[#f4f2ee] border border-black/5 rounded-3xl overflow-hidden">
+      <div className="grid md:grid-cols-2 gap-5 bg-white border border-black/5 rounded-3xl overflow-hidden">
         <img src={img} alt={g.title} className="w-full max-h-[70vh] md:max-h-none md:h-full object-cover bg-white" referrerPolicy="no-referrer" />
         <div className="p-5 flex flex-col gap-3">
           {t.creator && (
@@ -79,13 +79,13 @@ export const SharedTryOnPage: React.FC<Props> = ({ id, signedIn, onBuy, onTryOn 
             )}
           </div>
 
-          <p className="text-2xl font-mono text-amber-700">{money(g.price)}</p>
+          <p className="text-2xl font-mono text-fiti-acc">{money(g.price)}</p>
 
           {t.inStock ? (
             <div className="flex flex-col sm:flex-row gap-2 mt-1">
               <button
                 onClick={() => onBuy(g.id, t.id)}
-                className="flex-1 py-3 rounded-xl bg-gradient-to-r from-[#b8895c] to-amber-500 text-white font-semibold text-sm flex items-center justify-center gap-2"
+                className="flex-1 py-3 rounded-xl bg-fiti-acc text-white font-semibold text-sm flex items-center justify-center gap-2"
               >
                 <ShoppingBag className="w-4 h-4" /> {signedIn ? 'Buy now' : 'Sign in to buy'}
               </button>
@@ -93,11 +93,11 @@ export const SharedTryOnPage: React.FC<Props> = ({ id, signedIn, onBuy, onTryOn 
                 onClick={() => onTryOn(t.cover)}
                 className="flex-1 py-3 rounded-xl bg-zinc-100 border border-black/10 text-zinc-900 font-semibold text-sm flex items-center justify-center gap-2"
               >
-                <Sparkles className="w-4 h-4 text-[#8a6038]" /> Try it on me
+                <Sparkles className="w-4 h-4 text-fiti-acc" /> Try it on me
               </button>
             </div>
           ) : (
-            <p className="text-sm text-[#8a6038] bg-[#b8895c]/10 border border-[#b8895c]/30 rounded-xl px-3 py-2">This item is out of stock.</p>
+            <p className="text-sm text-fiti-acc bg-fiti-acc/10 border border-fiti-acc/30 rounded-xl px-3 py-2">This item is out of stock.</p>
           )}
           <p className="text-[11px] text-zinc-500">
             {t.cover.earnsCommission

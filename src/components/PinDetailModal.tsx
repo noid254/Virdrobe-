@@ -54,7 +54,7 @@ export const PinDetailModal: React.FC<Props> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-5 bg-black/50 backdrop-blur-md">
-      <div className="relative w-full max-w-4xl max-h-[96dvh] overflow-y-auto bg-[#f4f2ee] border border-black/10 rounded-3xl p-4 sm:p-7 shadow-2xl text-zinc-800">
+      <div className="relative w-full max-w-4xl max-h-[96dvh] overflow-y-auto bg-white border border-black/10 rounded-3xl p-4 sm:p-7 shadow-2xl text-zinc-800">
         {/* Top Dismiss Button */}
         <button
           onClick={onClose}
@@ -95,11 +95,11 @@ export const PinDetailModal: React.FC<Props> = ({
             {/* Header info */}
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono uppercase bg-[#b8895c]/20 text-[#8a6038] border border-[#b8895c]/30 font-semibold">
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono uppercase bg-fiti-acc/20 text-fiti-acc border border-fiti-acc/30 font-semibold">
                   {garment.condition.replace(/_/g, ' ')}
                 </span>
                 <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono text-zinc-700 bg-zinc-100 border border-black/5 flex items-center gap-1">
-                  <MapPin className="w-3 h-3 text-[#8a6038]" />
+                  <MapPin className="w-3 h-3 text-fiti-acc" />
                   {placeLabel(garment, myPos) || 'Location not set'}
                 </span>
                 {garment.photoSource === 'ai_render' && garment.realPhotoUrl && (
@@ -171,9 +171,9 @@ export const PinDetailModal: React.FC<Props> = ({
                 {cover.editorialCopy}
               </p>
               <div className="p-3 bg-white/60 rounded-xl border border-black/5 flex items-start gap-2">
-                <Sparkles className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                <Sparkles className="w-4 h-4 text-fiti-acc shrink-0 mt-0.5" />
                 <p className="text-[11px] text-zinc-700">
-                  <strong className="text-amber-700 font-semibold">Closet Match:</strong> {cover.stylingTip}
+                  <strong className="text-fiti-acc font-semibold">Closet Match:</strong> {cover.stylingTip}
                 </p>
               </div>
             </div>
@@ -188,7 +188,7 @@ export const PinDetailModal: React.FC<Props> = ({
                 className={`flex-1 py-3 px-5 rounded-2xl font-semibold text-xs tracking-wider uppercase transition shadow-xl flex items-center justify-center gap-2 ${
                   isTriedOn
                     ? 'bg-emerald-600 text-white'
-                    : 'bg-[#b8895c] hover:bg-[#b8895c] text-white'
+                    : 'bg-fiti-acc hover:bg-fiti-acc text-white'
                 }`}
               >
                 <Sparkles className="w-4 h-4" />
@@ -198,7 +198,7 @@ export const PinDetailModal: React.FC<Props> = ({
               {onBuy && garment.inStock !== false && (
                 <button
                   onClick={() => onBuy(cover)}
-                  className="py-3 px-5 rounded-2xl bg-gradient-to-r from-amber-500 to-[#b8895c] text-white font-semibold text-xs tracking-wider uppercase shadow-xl flex items-center justify-center gap-2"
+                  className="py-3 px-5 rounded-2xl bg-fiti-acc text-white font-semibold text-xs tracking-wider uppercase shadow-xl flex items-center justify-center gap-2"
                 >
                   <span>Buy · {money(garment.price)}</span>
                 </button>
@@ -208,7 +208,7 @@ export const PinDetailModal: React.FC<Props> = ({
                 onClick={handleCopyLink}
                 className="py-3 px-4 rounded-2xl bg-zinc-100 hover:bg-white/20 border border-black/10 text-zinc-900 text-xs font-semibold uppercase tracking-wider transition flex items-center justify-center gap-1.5"
               >
-                <Copy className="w-4 h-4 text-amber-600" />
+                <Copy className="w-4 h-4 text-fiti-acc" />
                 <span>Share link</span>
               </button>
 
@@ -217,7 +217,7 @@ export const PinDetailModal: React.FC<Props> = ({
                   onShareAffiliate(cover);
                   onClose();
                 }}
-                className="p-3 rounded-2xl bg-white hover:bg-zinc-100 border border-black/10 text-amber-700 transition flex items-center justify-center"
+                className="p-3 rounded-2xl bg-white hover:bg-zinc-100 border border-black/10 text-fiti-acc transition flex items-center justify-center"
                 title="Share this look"
               >
                 <Share2 className="w-4 h-4" />

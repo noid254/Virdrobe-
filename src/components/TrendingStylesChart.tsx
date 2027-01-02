@@ -161,7 +161,7 @@ export const TrendingStylesChart: React.FC<Props> = ({
   const currentHoveredPoint = hoverIndex !== null ? chartPoints[hoverIndex] : chartPoints[chartPoints.length - 1];
 
   return (
-    <div className="w-full bg-gradient-to-b from-[#11131a] to-[#f4f2ee] border border-black/5 rounded-3xl p-4 sm:p-6 shadow-2xl relative overflow-hidden mb-6">
+    <div className="w-full bg-gradient-to-b from-[#11131a] to-white border border-black/5 rounded-3xl p-4 sm:p-6 shadow-2xl relative overflow-hidden mb-6">
       {/* Background Subtle Ambient Glow */}
       <div
         className="absolute top-0 right-0 w-96 h-64 rounded-full blur-3xl opacity-15 pointer-events-none transition-colors duration-700"
@@ -171,8 +171,8 @@ export const TrendingStylesChart: React.FC<Props> = ({
       {/* Header Row: Title, Live Trend Badge, and Time Range Selector */}
       <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-black/5">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-2xl bg-[#b8895c]/20 border border-[#b8895c]/40 text-[#8a6038] flex items-center justify-center shrink-0">
-            <Flame className="w-5 h-5 text-[#8a6038]" />
+          <div className="w-9 h-9 rounded-2xl bg-fiti-acc/20 border border-fiti-acc/40 text-fiti-acc flex items-center justify-center shrink-0">
+            <Flame className="w-5 h-5 text-fiti-acc" />
           </div>
           <div>
             <div className="flex items-center gap-2">
@@ -198,7 +198,7 @@ export const TrendingStylesChart: React.FC<Props> = ({
               onClick={() => setTimeRange(range)}
               className={`px-3 py-1 rounded-full transition ${
                 timeRange === range
-                  ? 'bg-black text-white font-bold shadow-md'
+                  ? 'bg-fiti-ink text-white font-bold shadow-md'
                   : 'text-zinc-500 hover:text-zinc-900'
               }`}
             >
@@ -264,7 +264,7 @@ export const TrendingStylesChart: React.FC<Props> = ({
             <span className="text-[10px] font-mono uppercase tracking-widest text-zinc-500 block">
               Featured Boutique Hub
             </span>
-            <span className="text-sm font-semibold text-[#8a6038] font-mono">
+            <span className="text-sm font-semibold text-fiti-acc font-mono">
               {activeStyle.topBoutique}
             </span>
             <span className="text-[11px] text-zinc-500 block truncate max-w-xs">
@@ -394,7 +394,7 @@ export const TrendingStylesChart: React.FC<Props> = ({
       {/* Footer Action Strip: Direct Filter Action */}
       <div className="mt-3 pt-3 border-t border-black/5 flex flex-wrap items-center justify-between gap-3 text-xs">
         <div className="flex items-center gap-2 text-zinc-500">
-          <Sparkles className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+          <Sparkles className="w-3.5 h-3.5 text-fiti-acc shrink-0" />
           <span>
             Shoppers with exact 27" waist and 35" bust are trying on{' '}
             <strong className="text-zinc-900">{activeStyle.name}</strong> 3.4x more this week.

@@ -12,8 +12,8 @@ interface Props {
 export const AddSheet: React.FC<Props> = ({ onClose, onAddToCloset, onCameraPhoto, onScanQr }) => {
   const cam = useRef<HTMLInputElement>(null);
   const Row = ({ Icon, title, sub, go }: { Icon: React.ElementType; title: string; sub: string; go: () => void }) => (
-    <button onClick={go} className="w-full flex items-center gap-3 p-3 rounded-2xl bg-[#f4f2ee] text-left active:scale-[0.99] transition">
-      <span className="w-11 h-11 rounded-full bg-black text-white flex items-center justify-center shrink-0"><Icon className="w-5 h-5" /></span>
+    <button onClick={go} className="w-full flex items-center gap-3 p-3 rounded-2xl bg-white text-left active:scale-[0.99] transition">
+      <span className="w-11 h-11 rounded-full bg-fiti-ink text-white flex items-center justify-center shrink-0"><Icon className="w-5 h-5" /></span>
       <span>
         <span className="block text-sm font-semibold text-zinc-900">{title}</span>
         <span className="block text-xs text-zinc-500">{sub}</span>

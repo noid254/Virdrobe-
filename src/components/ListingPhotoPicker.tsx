@@ -120,7 +120,7 @@ export const ListingPhotoPicker: React.FC<Props> = ({ value, onChange, onTags, o
         <Sparkles className="w-3.5 h-3.5" /> Also make a clean AI studio render
         {left != null && <span className="text-zinc-500">({left} left today)</span>}
       </label>
-      {note && <p className="text-[11px] text-[#8a6038]">{note}</p>}
+      {note && <p className="text-[11px] text-fiti-acc">{note}</p>}
     </div>
   );
 };
@@ -149,7 +149,7 @@ export const ListingLocation: React.FC<{
       <div className="flex gap-2">
         <input
           required
-          className="flex-1 bg-white border border-black/10 rounded-xl px-3 py-2.5 text-base sm:text-sm text-zinc-900 placeholder:text-zinc-600 focus:outline-none focus:border-[#b8895c]"
+          className="flex-1 bg-white border border-black/10 rounded-xl px-3 py-2.5 text-base sm:text-sm text-zinc-900 placeholder:text-zinc-600 focus:outline-none focus:border-fiti-acc"
           placeholder="Area (e.g. Westlands, Nairobi)"
           value={area}
           onChange={(e) => onArea(e.target.value)}

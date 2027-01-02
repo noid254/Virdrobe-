@@ -53,7 +53,7 @@ export const ShareCoverImage: React.FC<{ cover: CoverInput; onToast: (m: string)
         <button
           disabled={!blob}
           onClick={() => blob && downloadBlob(blob, filename)}
-          className="flex-1 py-2.5 rounded-xl bg-black text-white text-xs font-semibold flex items-center justify-center gap-1.5 disabled:opacity-50"
+          className="flex-1 py-2.5 rounded-xl bg-fiti-ink text-white text-xs font-semibold flex items-center justify-center gap-1.5 disabled:opacity-50"
         >
           <Download className="w-4 h-4" /> Save cover
         </button>
@@ -64,7 +64,7 @@ export const ShareCoverImage: React.FC<{ cover: CoverInput; onToast: (m: string)
                 .share({ files: [file], title: cover.title, text: `${cover.title} at ${cover.shopName}: ${cover.link}` })
                 .catch((e: any) => e?.name !== 'AbortError' && onToast('Could not open sharing. Save the cover and post it instead.'))
             }
-            className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-[#b8895c] text-white text-xs font-semibold flex items-center justify-center gap-1.5"
+            className="flex-1 py-2.5 rounded-xl bg-fiti-acc text-white text-xs font-semibold flex items-center justify-center gap-1.5"
           >
             <Share2 className="w-4 h-4" /> Share cover
           </button>

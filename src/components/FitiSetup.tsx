@@ -76,13 +76,13 @@ export const FitiSetup: React.FC<Props> = ({ name, saving, error, onFinish, onSk
     });
 
   const sizeChip = (on: boolean) =>
-    `min-w-[3rem] px-3 py-2.5 rounded-full text-sm font-semibold border transition ${on ? 'bg-black text-white border-black' : 'bg-white text-zinc-700 border-black/10'}`;
+    `min-w-[3rem] px-3 py-2.5 rounded-full text-sm font-semibold border transition ${on ? 'bg-fiti-ink text-white border-black' : 'bg-white text-zinc-700 border-black/10'}`;
 
   const canNext = step === 0 ? !!photo : step === 1 ? heightOk : interests.length > 0;
   const titles = ['Your photo', 'Your sizes', 'What do you love?'];
 
   return (
-    <div className="fixed inset-0 z-[60] bg-[#f4f2ee] text-zinc-900 overflow-y-auto">
+    <div className="fixed inset-0 z-[60] bg-white text-zinc-900 overflow-y-auto">
       <div className="max-w-md mx-auto px-5 pt-5 pb-10 min-h-full flex flex-col">
         <div className="flex items-center justify-between h-10">
           {step > 0 ? (
@@ -108,7 +108,7 @@ export const FitiSetup: React.FC<Props> = ({ name, saving, error, onFinish, onSk
                 </div>
               ) : (
                 <div className="mt-4 grid grid-cols-2 gap-3">
-                  <button disabled={busy} onClick={() => camera.current?.click()} className="aspect-[4/3] rounded-3xl bg-black text-white flex flex-col items-center justify-center gap-2 text-sm font-semibold">
+                  <button disabled={busy} onClick={() => camera.current?.click()} className="aspect-[4/3] rounded-3xl bg-fiti-ink text-white flex flex-col items-center justify-center gap-2 text-sm font-semibold">
                     {busy ? <Loader2 className="w-6 h-6 animate-spin" /> : <Camera className="w-6 h-6" />} Take photo
                   </button>
                   <button disabled={busy} onClick={() => gallery.current?.click()} className="aspect-[4/3] rounded-3xl bg-white border border-black/10 flex flex-col items-center justify-center gap-2 text-sm font-semibold">
@@ -118,7 +118,7 @@ export const FitiSetup: React.FC<Props> = ({ name, saving, error, onFinish, onSk
               )}
               <input ref={camera} type="file" accept="image/*" capture="user" hidden onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ''; }} />
               <input ref={gallery} type="file" accept="image/*" hidden onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ''; }} />
-              {photoNote && <p className="mt-3 text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">{photoNote}</p>}
+              {photoNote && <p className="mt-3 text-xs text-fiti-acc bg-fiti-tint border border-fiti-acc/20 rounded-xl px-3 py-2">{photoNote}</p>}
               <p className="mt-5 flex items-start gap-2 text-xs text-zinc-500"><Lock className="w-3.5 h-3.5 mt-0.5 shrink-0" /> Only you can see this photo. It is used to show clothes on you, and you can delete it any time.</p>
             </>
           )}
@@ -136,7 +136,7 @@ export const FitiSetup: React.FC<Props> = ({ name, saving, error, onFinish, onSk
               <div>
                 <label className="text-xs font-mono uppercase tracking-wider text-zinc-500" htmlFor="h">Height (cm)</label>
                 <input id="h" inputMode="numeric" value={height} onChange={(e) => setHeight(e.target.value.replace(/\D/g, '').slice(0, 3))}
-                  className="mt-2 w-28 bg-white border border-black/10 rounded-xl px-3.5 py-3 text-base focus:outline-none focus:border-[#b8895c]" />
+                  className="mt-2 w-28 bg-white border border-black/10 rounded-xl px-3.5 py-3 text-base focus:outline-none focus:border-fiti-acc" />
                 {!heightOk && <p className="mt-1 text-xs text-rose-600">Enter a height between 120 and 220 cm.</p>}
               </div>
               <div>
@@ -159,7 +159,7 @@ export const FitiSetup: React.FC<Props> = ({ name, saving, error, onFinish, onSk
                   const on = interests.includes(i.id);
                   return (
                     <button key={i.id} onClick={() => toggle(i.id)} aria-pressed={on}
-                      className={`relative text-left rounded-3xl p-4 min-h-[96px] border ${on ? 'bg-black text-white border-black' : 'bg-white border-black/5'}`}>
+                      className={`relative text-left rounded-3xl p-4 min-h-[96px] border ${on ? 'bg-fiti-ink text-white border-black' : 'bg-white border-black/5'}`}>
                       <span className="text-2xl">{i.emoji}</span>
                       <span className="block mt-2 text-sm font-semibold">{i.label}</span>
                       {on && <Check className="absolute top-3 right-3 w-4 h-4" />}
@@ -176,7 +176,7 @@ export const FitiSetup: React.FC<Props> = ({ name, saving, error, onFinish, onSk
         <button
           disabled={!canNext || saving || busy}
           onClick={() => (step < 2 ? setStep(step + 1) : finish())}
-          className="mt-6 w-full py-4 rounded-full bg-black text-white font-semibold text-sm disabled:opacity-35 flex items-center justify-center gap-2"
+          className="mt-6 w-full py-4 rounded-full bg-fiti-ink text-white font-semibold text-sm disabled:opacity-35 flex items-center justify-center gap-2"
         >
           {saving && <Loader2 className="w-4 h-4 animate-spin" />}
           {step < 2 ? (step === 0 && !photo ? 'Add your photo to continue' : 'Continue') : saving ? 'Setting up your closet…' : 'Start'}

@@ -66,9 +66,9 @@ export const OutfitResult: React.FC<Props> = ({ outfit, ownedIds, twinPhoto, has
           <p className="text-xs font-semibold text-zinc-900">{owned ? 'Yours' : money(g.price)}</p>
         </div>
         {owned ? (
-          <span className="w-6 h-6 rounded-full bg-[#b8895c] text-white flex items-center justify-center shrink-0" aria-label="In your closet"><Check className="w-3.5 h-3.5" /></span>
+          <span className="w-6 h-6 rounded-full bg-fiti-acc text-white flex items-center justify-center shrink-0" aria-label="In your closet"><Check className="w-3.5 h-3.5" /></span>
         ) : (
-          <button onClick={() => onBuy(g)} aria-label={`Buy ${g.title}`} className="w-6 h-6 rounded-full bg-[#b8895c] text-white flex items-center justify-center shrink-0"><Plus className="w-4 h-4" /></button>
+          <button onClick={() => onBuy(g)} aria-label={`Buy ${g.title}`} className="w-6 h-6 rounded-full bg-fiti-acc text-white flex items-center justify-center shrink-0"><Plus className="w-4 h-4" /></button>
         )}
       </div>
     );
@@ -103,7 +103,7 @@ export const OutfitResult: React.FC<Props> = ({ outfit, ownedIds, twinPhoto, has
         )}
       </div>
 
-      {error && <p className="mt-3 text-xs rounded-2xl bg-rose-50 border border-rose-200 text-[#8a6038] p-3">{error}</p>}
+      {error && <p className="mt-3 text-xs rounded-2xl bg-rose-50 border border-rose-200 text-fiti-acc p-3">{error}</p>}
       {render && (
         <p className="mt-3 text-[11px] text-zinc-500 px-1">
           {render.skipped.length > 0 && 'Not drawn: ' + render.skipped.map((s) => s.title).join(', ') + '. '}
@@ -112,11 +112,11 @@ export const OutfitResult: React.FC<Props> = ({ outfit, ownedIds, twinPhoto, has
       )}
 
       <div className="mt-4 grid grid-cols-2 gap-3">
-        <button onClick={tryOn} disabled={busy} className="py-4 rounded-full bg-[#b8895c] text-white font-semibold text-sm flex items-center justify-center gap-2 disabled:opacity-60">
+        <button onClick={tryOn} disabled={busy} className="py-4 rounded-full bg-fiti-acc text-white font-semibold text-sm flex items-center justify-center gap-2 disabled:opacity-60">
           {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
           {!hasTwin ? 'Create twin' : render ? 'Try again' : 'Try on me'}
         </button>
-        <button onClick={() => onSave(outfit, render?.imageUrl || '')} className="py-4 rounded-full bg-black text-white font-semibold text-sm flex items-center justify-center gap-2">
+        <button onClick={() => onSave(outfit, render?.imageUrl || '')} className="py-4 rounded-full bg-fiti-ink text-white font-semibold text-sm flex items-center justify-center gap-2">
           {saved ? <BookmarkCheck className="w-4 h-4" /> : <Bookmark className="w-4 h-4" />}
           {saved ? 'Saved' : 'Save look'}
         </button>

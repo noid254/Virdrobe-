@@ -2,12 +2,12 @@ import React from 'react';
 import { AccountUser, Role } from '../types/account';
 import { UserFitProfile } from '../types/schema';
 import { UserMenu } from './UserMenu';
-import { Coins, Compass, Heart, Home, Plus, SlidersHorizontal, Store, Tag, User } from 'lucide-react';
+import { Coins, Compass, Heart, Plus, Shirt, Sparkles, Store, WandSparkles } from 'lucide-react';
 
 export type TabId = 'home' | 'discover' | 'closet' | 'match' | 'favs' | 'profile' | 'affiliate' | 'studio';
 
-/** Pages that live under a tab but are not in the bar (Closet and Match open from Home and Profile). */
-export const SUB_TABS: TabId[] = ['closet', 'match'];
+/** Pages that live under a tab but are not in the bar (the account page opens from the avatar menu). */
+export const SUB_TABS: TabId[] = ['profile'];
 
 interface Props {
   activeTab: TabId;
@@ -22,20 +22,26 @@ interface Props {
   onLogOut: () => void;
 }
 
-export const tabsForRole = (role: Role): { id: TabId; label: string; Icon: React.ElementType; color: string }[] => {
+type Tab = { id: TabId; label: string; Icon: React.ElementType; color: string };
+
+/**
+ * Shoppers: Looks, Discover, Try on, Closet, Saved, with Try on raised in the middle on phones.
+ * Sellers: Shop and My Shop.
+ */
+export const tabsForRole = (role: Role): Tab[] => {
   if (role === 'seller') {
     return [
-      { id: 'discover', label: 'Shop', Icon: Compass, color: 'text-[#8a6038]' },
-      { id: 'studio', label: 'My Shop', Icon: Store, color: 'text-purple-600' },
+      { id: 'discover', label: 'Shop', Icon: Compass, color: '' },
+      { id: 'studio', label: 'My Shop', Icon: Store, color: '' },
     ];
   }
-  const tabs = [
-    { id: 'home' as TabId, label: 'Home', Icon: Home, color: 'text-[#b8895c]' },
-    { id: 'discover' as TabId, label: 'Discover', Icon: Compass, color: 'text-[#8a6038]' },
-    { id: 'favs' as TabId, label: 'Favourites', Icon: Heart, color: 'text-[#b8895c]' },
-    { id: 'profile' as TabId, label: 'Profile', Icon: User, color: 'text-[#8a6038]' },
+  return [
+    { id: 'home', label: 'Looks', Icon: Sparkles, color: '' },
+    { id: 'discover', label: 'Discover', Icon: Compass, color: '' },
+    { id: 'match', label: 'Try on', Icon: WandSparkles, color: '' },
+    { id: 'closet', label: 'Closet', Icon: Shirt, color: '' },
+    { id: 'favs', label: 'Saved', Icon: Heart, color: '' },
   ];
-  return tabs;
 };
 
 export const Navbar: React.FC<Props> = ({
@@ -51,82 +57,73 @@ export const Navbar: React.FC<Props> = ({
   onLogOut,
 }) => {
   const tabs = tabsForRole(user.activeRole);
-  const showFit = user.activeRole !== 'seller';
+  const shopper = user.activeRole !== 'seller';
+  const go = (id: TabId) => {
+    window.location.hash = '#/';
+    onSelectTab(id);
+  };
 
   return (
     <>
-      <header className="sticky top-0 z-40 w-full bg-[#f4f2ee]/90 backdrop-blur-xl">
-        <div className="max-w-7xl mx-auto px-4 h-12 sm:h-16 flex items-center justify-between gap-2 sm:gap-4">
+      <header
+        className="sticky top-0 z-40 w-full glass border-b border-fiti-line"
+        style={{ paddingTop: 'env(safe-area-inset-top)' }}
+      >
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-[max(16px,3vw)] h-14 sm:h-16 flex items-center justify-between gap-3">
           <button
-            onClick={() => {
-              window.location.hash = '#/';
-              onSelectTab(user.activeRole === 'seller' ? 'studio' : 'home');
-            }}
-            className="flex items-center gap-2 group shrink-0"
-            aria-label="Fiti Closet home"
+            onClick={() => go(shopper ? 'home' : 'studio')}
+            className="shrink-0 font-serif-editorial text-[30px] leading-none text-fiti-ink"
+            aria-label="Fiti home"
           >
-            <div className="hidden sm:block w-9 h-9 rounded-xl bg-gradient-to-tr from-[#b8895c] via-amber-500 to-[#b8895c] p-[1px] shadow-lg shadow-[#b8895c]/20 group-hover:scale-105 transition">
-              <div className="w-full h-full bg-[#f4f2ee] rounded-[11px] flex items-center justify-center">
-                <span className="font-masthead text-[#8a6038] font-black text-sm">F</span>
-              </div>
-            </div>
-            <div className="text-left">
-              <span className="font-masthead text-sm sm:text-xl font-black text-zinc-900 tracking-[0.2em] uppercase block leading-none">
-                FITI CLOSET
-              </span>
-              <p className="text-[9px] font-mono text-zinc-500 tracking-wider hidden md:block mt-1">
-                WHERE IT FITS — SHOP • FIT • THRIFT
-              </p>
-            </div>
+            Fiti
           </button>
 
-          {/* Desktop / tablet tabs */}
-          <nav className="hidden sm:flex items-center bg-white/90 border border-black/5 rounded-2xl p-1 text-xs">
-            {tabs.map(({ id, label, Icon, color }) => (
+          {/* Laptop and tablet: plain text tabs */}
+          <nav className="hidden sm:flex items-center gap-1 text-[15px]" aria-label="Sections">
+            {tabs.map(({ id, label }) => (
               <button
                 key={id}
-                onClick={() => {
-                  window.location.hash = '#/';
-                  onSelectTab(id);
-                }}
-                className={`px-3 md:px-4 py-1.5 rounded-xl font-medium transition flex items-center gap-1.5 ${
-                  activeTab === id ? 'bg-black text-white font-semibold shadow-md' : 'text-zinc-500 hover:text-zinc-900'
+                onClick={() => go(id)}
+                aria-current={activeTab === id ? 'page' : undefined}
+                className={`px-3 md:px-4 h-10 rounded-full font-medium transition ${
+                  activeTab === id ? 'bg-fiti-surf text-fiti-ink' : 'text-fiti-mute hover:text-fiti-ink'
                 }`}
               >
-                <Icon className={`w-3.5 h-3.5 ${color}`} />
-                <span>{label}</span>
+                {label}
               </button>
             ))}
           </nav>
 
           <div className="flex items-center gap-2 min-w-0">
-            {showFit && (
-              <button onClick={onScan} className="hidden sm:flex items-center gap-1 px-3 py-1.5 rounded-xl bg-black text-white text-xs font-semibold"><Plus className="w-3.5 h-3.5" /> Add</button>
-            )}
-            {showFit && (
+            {shopper && (
               <button
                 onClick={onOpenCalibration}
-                className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/80 hover:bg-zinc-100 border border-black/10 text-xs text-zinc-700 transition shadow"
-                title="Recalibrate your measurements and digital twin"
+                className="hidden md:flex items-center gap-1.5 h-10 px-4 rounded-full border border-fiti-line text-[13px] text-fiti-ink hover:bg-fiti-surf transition"
+                title="Your sizes"
               >
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                <span className="font-mono text-[11px] text-zinc-900 hidden lg:inline">
-                  {userProfile.chestInches}"B / {userProfile.waistInches}"W / {userProfile.hipsInches}"H
-                </span>
-                <span className="font-mono text-[11px] text-zinc-900 lg:hidden">{userProfile.waistInches}"W</span>
-                <SlidersHorizontal className="w-3 h-3 text-[#8a6038]" />
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                Fits {userProfile.waistInches}" waist
+              </button>
+            )}
+            {shopper && (
+              <button
+                onClick={onScan}
+                aria-label="Add a piece or scan a QR"
+                className="w-10 h-10 rounded-full bg-fiti-ink text-white flex items-center justify-center"
+              >
+                <Plus className="w-5 h-5" />
               </button>
             )}
 
             {/* Token balance is PRIVATE to the seller */}
-            {user.activeRole === 'seller' && user.seller && (
+            {!shopper && user.seller && (
               <button
-                onClick={() => onSelectTab('studio')}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-amber-700 text-xs font-mono transition"
+                onClick={() => go('studio')}
+                className="flex items-center gap-1.5 h-10 px-3 rounded-full bg-fiti-tint text-fiti-acc text-xs font-semibold transition"
                 title="Try-on token balance (only you can see this)"
               >
-                <Coins className="w-3.5 h-3.5 text-amber-600" />
-                <span>{user.seller.tokenBalance}</span>
+                <Coins className="w-3.5 h-3.5" />
+                <span className="tabular-nums">{user.seller.tokenBalance}</span>
                 <span className="hidden sm:inline">tokens</span>
               </button>
             )}
@@ -137,35 +134,39 @@ export const Navbar: React.FC<Props> = ({
               onBecomeAffiliate={onBecomeAffiliate}
               onBecomeSeller={onBecomeSeller}
               onLogOut={onLogOut}
+              onProfile={shopper ? () => onSelectTab('profile') : undefined}
             />
           </div>
         </div>
       </header>
 
-      {/* Mobile bottom navigation: one floating pill, icons only */}
+      {/* Phones: a bottom tab bar with labels, Try on raised in the middle */}
       <nav
-        className="sm:hidden fixed inset-x-0 z-40 flex justify-center pointer-events-none"
-        style={{ bottom: 'calc(env(safe-area-inset-bottom) + 12px)' }}
+        className="sm:hidden fixed inset-x-0 bottom-0 z-40 glass border-t border-fiti-line grid"
+        style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))`, paddingBottom: 'env(safe-area-inset-bottom)' }}
+        aria-label="Sections"
       >
-        <div className="pointer-events-auto flex items-center gap-1 px-2 py-1.5 rounded-full bg-white/95 backdrop-blur-xl shadow-[0_8px_30px_rgba(0,0,0,0.12)] border border-black/5">
-          {tabs.map(({ id, label, Icon }, i) => (
-            <React.Fragment key={id}>
-              {i === 2 && user.activeRole !== 'seller' && (
-                <button onClick={onScan} aria-label="Camera or scan a QR" className="w-11 h-11 rounded-full bg-black text-white flex items-center justify-center mx-0.5">
-                  <Plus className="w-5 h-5" />
-                </button>
+        {tabs.map(({ id, label, Icon }) => {
+          const on = activeTab === id;
+          const mid = shopper && id === 'match';
+          return (
+            <button
+              key={id}
+              onClick={() => go(id)}
+              aria-current={on ? 'page' : undefined}
+              className={`h-[58px] flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${on ? 'text-fiti-ink' : 'text-fiti-mute'}`}
+            >
+              {mid ? (
+                <span className="w-[46px] h-[46px] -mt-4 rounded-full bg-fiti-ink text-white flex items-center justify-center shadow-[0_4px_14px_rgba(0,0,0,.2)]">
+                  <Icon className="w-[22px] h-[22px]" strokeWidth={1.8} />
+                </span>
+              ) : (
+                <Icon className="w-[22px] h-[22px]" strokeWidth={on ? 2.2 : 1.7} fill={on && id === 'favs' ? 'currentColor' : 'none'} />
               )}
-              <button
-                onClick={() => { window.location.hash = '#/'; onSelectTab(id); }}
-                aria-label={label}
-                aria-current={activeTab === id ? 'page' : undefined}
-                className={`w-11 h-11 rounded-full flex items-center justify-center transition ${activeTab === id ? 'text-zinc-900' : 'text-zinc-400'}`}
-              >
-                <Icon className="w-[22px] h-[22px]" strokeWidth={activeTab === id ? 2.4 : 1.8} fill={activeTab === id && (id === 'favs' || id === 'home') ? 'currentColor' : 'none'} />
-              </button>
-            </React.Fragment>
-          ))}
-        </div>
+              {label}
+            </button>
+          );
+        })}
       </nav>
     </>
   );

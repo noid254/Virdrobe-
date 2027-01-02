@@ -63,7 +63,7 @@ export const StoreQrCard: React.FC<{ handle: string; shopName: string; onToast: 
         </p>
         <p className="text-[11px] font-mono text-zinc-600 mt-2 truncate">{link.replace(/^https?:\/\//, '')}</p>
         <div className="mt-3 grid grid-cols-3 gap-2">
-          <button disabled={busy} onClick={download} className="py-2 rounded-xl bg-black text-white text-xs font-semibold flex items-center justify-center gap-1.5 disabled:opacity-60"><Download className="w-3.5 h-3.5" /> Download</button>
+          <button disabled={busy} onClick={download} className="py-2 rounded-xl bg-fiti-ink text-white text-xs font-semibold flex items-center justify-center gap-1.5 disabled:opacity-60"><Download className="w-3.5 h-3.5" /> Download</button>
           <button disabled={busy} onClick={print} className="py-2 rounded-xl bg-zinc-100 border border-black/10 text-zinc-900 text-xs font-semibold flex items-center justify-center gap-1.5 disabled:opacity-60"><Printer className="w-3.5 h-3.5" /> Print</button>
           <button onClick={copy} className="py-2 rounded-xl bg-zinc-100 border border-black/10 text-zinc-900 text-xs font-semibold flex items-center justify-center gap-1.5"><Copy className="w-3.5 h-3.5" /> Copy link</button>
         </div>

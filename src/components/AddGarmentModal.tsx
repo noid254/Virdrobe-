@@ -154,14 +154,14 @@ export const AddGarmentModal: React.FC<Props> = ({ isOpen, onClose, userProfile,
 
   const chip = (on: boolean) =>
     `px-3 py-2 rounded-full text-xs font-semibold border transition ${
-      on ? 'bg-black text-white border-white' : 'bg-white text-zinc-700 border-black/10 hover:border-white/40'
+      on ? 'bg-fiti-ink text-white border-white' : 'bg-white text-zinc-700 border-black/10 hover:border-white/40'
     }`;
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-md sm:p-4" onClick={onClose}>
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full sm:max-w-lg bg-[#f4f2ee] border border-black/10 rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl text-zinc-900 max-h-[94dvh] overflow-y-auto"
+        className="relative w-full sm:max-w-lg bg-white border border-black/10 rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl text-zinc-900 max-h-[94dvh] overflow-y-auto"
       >
         <div className="flex items-start justify-between pb-3 border-b border-black/5">
           <div>
@@ -177,7 +177,7 @@ export const AddGarmentModal: React.FC<Props> = ({ isOpen, onClose, userProfile,
         </div>
 
         {full && (
-          <p className="mt-3 text-xs rounded-xl bg-amber-50 border border-amber-200 text-amber-800 p-3">
+          <p className="mt-3 text-xs rounded-xl bg-fiti-tint border border-fiti-acc/20 text-fiti-acc p-3">
             Your wardrobe is full ({wardrobe!.cap} items). Remove one, or ask us for 50 more slots (KES 1,000).
           </p>
         )}
@@ -208,7 +208,7 @@ export const AddGarmentModal: React.FC<Props> = ({ isOpen, onClose, userProfile,
                 type="button"
                 disabled={busy}
                 onClick={() => camera.current?.click()}
-                className="aspect-[4/3] rounded-2xl bg-black text-white flex flex-col items-center justify-center gap-2 font-semibold text-sm"
+                className="aspect-[4/3] rounded-2xl bg-fiti-ink text-white flex flex-col items-center justify-center gap-2 font-semibold text-sm"
               >
                 {busy ? <Loader2 className="w-6 h-6 animate-spin" /> : <Camera className="w-6 h-6" />}
                 Take photo
@@ -226,10 +226,10 @@ export const AddGarmentModal: React.FC<Props> = ({ isOpen, onClose, userProfile,
           )}
           <input ref={camera} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { onPick(e.target.files?.[0]); e.target.value = ''; }} />
           <input ref={gallery} type="file" accept="image/*" hidden onChange={(e) => { onPick(e.target.files?.[0]); e.target.value = ''; }} />
-          {error && <p className="mt-2 text-xs text-[#8a6038]">{error}</p>}
+          {error && <p className="mt-2 text-xs text-fiti-acc">{error}</p>}
           {photo && (
             <label className="mt-3 flex items-center justify-center gap-2 text-xs text-zinc-700">
-              <input type="checkbox" checked={worn} onChange={(e) => setWorn(e.target.checked)} className="accent-[#b8895c]" />
+              <input type="checkbox" checked={worn} onChange={(e) => setWorn(e.target.checked)} className="accent-fiti-acc" />
               Someone is wearing it in this photo
             </label>
           )}
@@ -257,7 +257,7 @@ export const AddGarmentModal: React.FC<Props> = ({ isOpen, onClose, userProfile,
               aria-pressed={colour === c.name}
               title={c.name}
               style={{ background: c.hex }}
-              className={`w-9 h-9 rounded-full border-2 transition ${colour === c.name ? 'border-[#b8895c] scale-110 ring-2 ring-[#b8895c]/40' : 'border-zinc-300'}`}
+              className={`w-9 h-9 rounded-full border-2 transition ${colour === c.name ? 'border-fiti-acc scale-110 ring-2 ring-fiti-acc/40' : 'border-zinc-300'}`}
             />
           ))}
         </div>
@@ -288,7 +288,7 @@ export const AddGarmentModal: React.FC<Props> = ({ isOpen, onClose, userProfile,
               value={name}
               onChange={(e) => setName(e.target.value.slice(0, 60))}
               placeholder="e.g. Church blazer"
-              className="mt-1 w-full bg-white border border-black/5 rounded-xl px-3 py-2.5 text-sm text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-[#b8895c]"
+              className="mt-1 w-full bg-white border border-black/5 rounded-xl px-3 py-2.5 text-sm text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-fiti-acc"
             />
           </div>
           <div>
@@ -298,7 +298,7 @@ export const AddGarmentModal: React.FC<Props> = ({ isOpen, onClose, userProfile,
               inputMode="numeric"
               onChange={(e) => setCost(e.target.value.replace(/[^0-9]/g, '').slice(0, 8))}
               placeholder="0"
-              className="mt-1 w-full bg-white border border-black/5 rounded-xl px-3 py-2.5 text-sm text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-[#b8895c]"
+              className="mt-1 w-full bg-white border border-black/5 rounded-xl px-3 py-2.5 text-sm text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-fiti-acc"
             />
           </div>
         </div>
@@ -307,7 +307,7 @@ export const AddGarmentModal: React.FC<Props> = ({ isOpen, onClose, userProfile,
           type="button"
           onClick={save}
           disabled={!ready}
-          className="mt-5 w-full py-3.5 rounded-2xl bg-black text-white font-semibold text-sm flex items-center justify-center gap-2 disabled:opacity-35"
+          className="mt-5 w-full py-3.5 rounded-2xl bg-fiti-ink text-white font-semibold text-sm flex items-center justify-center gap-2 disabled:opacity-35"
         >
           <CheckCircle2 className="w-4 h-4" />
           {!photo ? 'Add a photo first' : !category ? 'Choose what it is' : !colour ? 'Choose a colour' : editing ? 'Save changes' : 'Save to my closet'}

@@ -26,7 +26,7 @@ interface Dash {
   defaultCommissionRate: number;
 }
 
-const inputCls = 'w-full bg-white border border-black/10 rounded-xl px-3 py-2.5 text-base sm:text-sm text-zinc-900 placeholder:text-zinc-600 focus:outline-none focus:border-[#b8895c]';
+const inputCls = 'w-full bg-white border border-black/10 rounded-xl px-3 py-2.5 text-base sm:text-sm text-zinc-900 placeholder:text-zinc-600 focus:outline-none focus:border-fiti-acc';
 
 const Stat: React.FC<{ label: string; value: string; sub?: string; accent?: string; icon: React.ElementType }> = ({ label, value, sub, accent = 'text-zinc-900', icon: Icon }) => (
   <div className="bg-white/70 border border-black/5 rounded-2xl p-4">
@@ -163,7 +163,7 @@ export const SellerStudio: React.FC<{ user: AccountUser; onToast: (m: string) =>
     setTab('items');
   };
 
-  if (error) return <p className="text-center text-[#8a6038] py-16">{error}</p>;
+  if (error) return <p className="text-center text-fiti-acc py-16">{error}</p>;
   if (!d) return <div className="flex justify-center py-24 text-zinc-500"><Loader2 className="w-6 h-6 animate-spin" /></div>;
 
   const tabs = [
@@ -175,7 +175,7 @@ export const SellerStudio: React.FC<{ user: AccountUser; onToast: (m: string) =>
     <div className="max-w-5xl mx-auto px-3 sm:px-4 py-4 sm:py-8">
       <div className="flex items-start justify-between gap-3 mb-4">
         <div className="min-w-0">
-          <p className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-purple-500/10 border border-purple-500/30 text-purple-700 text-[11px] mb-1.5">
+          <p className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-fiti-acc/10 border border-fiti-acc/30 text-fiti-acc text-[11px] mb-1.5">
             <Store className="w-3.5 h-3.5" /> Private seller studio
           </p>
           <h1 className="text-2xl font-serif-editorial text-zinc-900 truncate">{user.seller!.shopName}</h1>
@@ -186,7 +186,7 @@ export const SellerStudio: React.FC<{ user: AccountUser; onToast: (m: string) =>
 
       <div className="flex gap-1 bg-white border border-black/5 rounded-xl p-1 text-sm mb-5 overflow-x-auto">
         {tabs.map(([id, label]) => (
-          <button key={id} onClick={() => setTab(id)} className={`flex-1 whitespace-nowrap px-3 py-2 rounded-lg font-medium ${tab === id ? 'bg-black text-white' : 'text-zinc-500'}`}>{label}</button>
+          <button key={id} onClick={() => setTab(id)} className={`flex-1 whitespace-nowrap px-3 py-2 rounded-lg font-medium ${tab === id ? 'bg-fiti-ink text-white' : 'text-zinc-500'}`}>{label}</button>
         ))}
       </div>
 
@@ -194,7 +194,7 @@ export const SellerStudio: React.FC<{ user: AccountUser; onToast: (m: string) =>
         <div className="space-y-4">
           <StoreQrCard handle={user.handle} shopName={user.seller!.shopName} onToast={onToast} />
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <Stat label="Try-on tokens" value={String(d.ledger.balance)} sub="1 used per shopper try-on" accent="text-amber-700" icon={Coins} />
+            <Stat label="Try-on tokens" value={String(d.ledger.balance)} sub="1 used per shopper try-on" accent="text-fiti-acc" icon={Coins} />
             <Stat label="Try-ons served" value={String(d.ledger.totalTryOnsServed)} icon={TrendingUp} />
             <Stat label="Orders" value={String(d.performance.orders)} sub={`${d.performance.conversionRate}% of try-ons`} icon={PackageCheck} />
             <Stat label="Sales" value={money(d.performance.revenue)} sub={`${money(d.performance.commissionsOwed)} owed to resellers`} icon={Wallet} />
@@ -212,8 +212,8 @@ export const SellerStudio: React.FC<{ user: AccountUser; onToast: (m: string) =>
                 { n: 100, kes: '1,000' },
                 { n: 250, kes: '2,500' },
               ].map((p) => (
-                <div key={p.n} className="py-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30">
-                  <div className="text-sm font-semibold text-amber-700">{p.n} credits</div>
+                <div key={p.n} className="py-2.5 rounded-xl bg-fiti-acc/10 border border-fiti-acc/30">
+                  <div className="text-sm font-semibold text-fiti-acc">{p.n} credits</div>
                   <div className="text-[11px] text-zinc-500">KES {p.kes}</div>
                 </div>
               ))}
@@ -223,7 +223,7 @@ export const SellerStudio: React.FC<{ user: AccountUser; onToast: (m: string) =>
               {(import.meta as any).env?.VITE_SUPPORT_WHATSAPP ? (
                 <>
                   {' '}on{' '}
-                  <a className="text-amber-700 underline" href={`https://wa.me/${(import.meta as any).env.VITE_SUPPORT_WHATSAPP}`}>WhatsApp</a>
+                  <a className="text-fiti-acc underline" href={`https://wa.me/${(import.meta as any).env.VITE_SUPPORT_WHATSAPP}`}>WhatsApp</a>
                 </>
               ) : null}
               . Credits are added within the hour. Automatic top-up is coming soon.
@@ -251,7 +251,7 @@ export const SellerStudio: React.FC<{ user: AccountUser; onToast: (m: string) =>
                   <p className="text-zinc-700 truncate">{t.description}</p>
                   <p className="text-zinc-500">{new Date(t.createdAt).toLocaleString()}</p>
                 </div>
-                <span className={`font-mono font-bold ${t.amount < 0 ? 'text-[#8a6038]' : 'text-emerald-600'}`}>{t.amount > 0 ? `+${t.amount}` : t.amount}</span>
+                <span className={`font-mono font-bold ${t.amount < 0 ? 'text-fiti-acc' : 'text-emerald-600'}`}>{t.amount > 0 ? `+${t.amount}` : t.amount}</span>
               </div>
             ))}
           </div>
@@ -301,7 +301,7 @@ export const SellerStudio: React.FC<{ user: AccountUser; onToast: (m: string) =>
               {SIZES.map((sz) => {
                 const on = item.sizeRun.includes(sz);
                 return (
-                  <button type="button" key={sz} onClick={() => setItem({ ...item, sizeRun: on ? item.sizeRun.filter((x: string) => x !== sz) : [...item.sizeRun, sz] })} className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border ${on ? 'bg-black text-white border-black' : 'bg-white text-zinc-700 border-black/10'}`}>{sz}</button>
+                  <button type="button" key={sz} onClick={() => setItem({ ...item, sizeRun: on ? item.sizeRun.filter((x: string) => x !== sz) : [...item.sizeRun, sz] })} className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border ${on ? 'bg-fiti-ink text-white border-black' : 'bg-white text-zinc-700 border-black/10'}`}>{sz}</button>
                 );
               })}
             </div>
@@ -317,7 +317,7 @@ export const SellerStudio: React.FC<{ user: AccountUser; onToast: (m: string) =>
                 </React.Fragment>
               ))}
             </div>
-            <button disabled={busy} className="w-full py-3 rounded-xl bg-gradient-to-r from-[#b8895c] to-amber-500 text-white font-semibold text-sm disabled:opacity-60">Publish item</button>
+            <button disabled={busy} className="w-full py-3 rounded-xl bg-fiti-acc text-white font-semibold text-sm disabled:opacity-60">Publish item</button>
           </form>
 
           {d.listings.length === 0 && <p className="text-sm text-zinc-500 text-center py-6">No items yet. Add your first item above.</p>}
@@ -330,7 +330,7 @@ export const SellerStudio: React.FC<{ user: AccountUser; onToast: (m: string) =>
                 <button
                   disabled={busy}
                   onClick={() => act(() => api(`/api/seller/listings/${l.id}`, { method: 'PATCH', body: { inStock: !l.inStock } }), l.inStock ? 'Marked out of stock. Reseller shops hide it.' : 'Back in stock.')}
-                  className={`mt-2 px-3 py-1.5 rounded-full text-xs font-semibold ${l.inStock ? 'bg-emerald-500/15 text-emerald-700 border border-emerald-500/30' : 'bg-[#b8895c]/15 text-[#8a6038] border border-[#b8895c]/30'}`}
+                  className={`mt-2 px-3 py-1.5 rounded-full text-xs font-semibold ${l.inStock ? 'bg-emerald-500/15 text-emerald-700 border border-emerald-500/30' : 'bg-fiti-acc/15 text-fiti-acc border border-fiti-acc/30'}`}
                 >
                   {l.inStock ? 'In stock · tap to mark sold out' : 'Sold out · tap to restock'}
                 </button>
@@ -338,7 +338,7 @@ export const SellerStudio: React.FC<{ user: AccountUser; onToast: (m: string) =>
                   <button
                     disabled={busy}
                     onClick={() => act(() => api(`/api/seller/listings/${l.id}`, { method: 'PATCH', body: { sponsored: !l.sponsored } }), l.sponsored ? 'No longer featured on Home.' : 'Featured on Home for shoppers it fits. Each new look it appears in costs 2 credits (1 try-on + 1 placement).')}
-                    className={`mt-2 ml-2 px-3 py-1.5 rounded-full text-xs font-semibold border ${l.sponsored ? 'bg-black text-white border-black' : 'bg-white text-zinc-700 border-black/10'}`}
+                    className={`mt-2 ml-2 px-3 py-1.5 rounded-full text-xs font-semibold border ${l.sponsored ? 'bg-fiti-ink text-white border-black' : 'bg-white text-zinc-700 border-black/10'}`}
                   >
                     {l.sponsored ? 'Featured on Home · tap to stop' : 'Feature on Home'}
                   </button>
@@ -357,7 +357,7 @@ export const SellerStudio: React.FC<{ user: AccountUser; onToast: (m: string) =>
               <div className="flex-1 min-w-0">
                 <p className="text-sm text-zinc-900 font-semibold truncate">{o.garmentTitle}</p>
                 <p className="text-xs text-zinc-500">{money(o.orderTotal)} · {o.shopperCity} · {new Date(o.timestamp).toLocaleDateString()}</p>
-                {o.hasAffiliate && <p className="text-[11px] text-amber-700">Reseller commission {money(o.commissionEarned)} ({pct(o.commissionRate)})</p>}
+                {o.hasAffiliate && <p className="text-[11px] text-fiti-acc">Reseller commission {money(o.commissionEarned)} ({pct(o.commissionRate)})</p>}
               </div>
               {o.status === 'pending' ? (
                 <button disabled={busy} onClick={() => act(() => api(`/api/seller/orders/${o.id}/confirm`, { body: {} }), 'Order confirmed.')} className="shrink-0 px-3 py-2 rounded-xl bg-emerald-500 text-black text-xs font-bold">Confirm paid</button>

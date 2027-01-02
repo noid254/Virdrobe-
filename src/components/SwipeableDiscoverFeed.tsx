@@ -186,17 +186,17 @@ export const SwipeableDiscoverFeed: React.FC<Props> = ({
   if (!hasSizes && (askSizes || (filteredCovers.length === 0 && !filters.searchQuery.trim()))) return <QuickSizes onSubmit={onSizes} />;
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-2 sm:px-6 pt-3 pb-4">
+    <div className="w-full max-w-[1440px] mx-auto px-3 sm:px-[max(16px,3vw)] pt-4 sm:pt-6 pb-4">
       {/* Search (only here) + one filter icon */}
-      <div className="flex items-center gap-2 mb-3">
+      <div className="flex items-center gap-2 mb-3 max-w-2xl">
         <div className="relative flex-1">
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400 pointer-events-none" />
           <input
             type="search"
             value={filters.searchQuery}
             onChange={(e) => setFilters((prev) => ({ ...prev, searchQuery: e.target.value }))}
-            placeholder="Search"
-            className="w-full pl-10 pr-9 py-2.5 rounded-full bg-zinc-200/70 text-sm text-zinc-900 placeholder-zinc-500 focus:outline-none focus:bg-white focus:ring-1 focus:ring-black/10"
+            placeholder="Search pieces, colours, shops"
+            className="w-full h-11 pl-10 pr-9 rounded-full bg-fiti-surf text-[16px] sm:text-[15px] text-fiti-ink placeholder-fiti-mute focus:outline-none focus:bg-white focus:ring-1 focus:ring-fiti-line"
           />
           {filters.searchQuery && (
             <button onClick={() => setFilters((prev) => ({ ...prev, searchQuery: '' }))} aria-label="Clear" className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500">
@@ -204,38 +204,39 @@ export const SwipeableDiscoverFeed: React.FC<Props> = ({
             </button>
           )}
         </div>
-        <button onClick={() => setIsFilterDrawerOpen(true)} aria-label="Filters" className="relative w-10 h-10 rounded-full bg-zinc-200/70 flex items-center justify-center text-zinc-800">
+        <button onClick={() => setIsFilterDrawerOpen(true)} aria-label="Filters" className="relative w-11 h-11 rounded-full bg-fiti-surf flex items-center justify-center text-fiti-ink">
           <SlidersHorizontal className="w-4 h-4" />
-          {activeFilterCount > 0 && <span className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-black text-white text-[9px] font-bold flex items-center justify-center">{activeFilterCount}</span>}
+          {activeFilterCount > 0 && <span className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-fiti-acc text-white text-[9px] font-bold flex items-center justify-center">{activeFilterCount}</span>}
         </button>
       </div>
 
       {/* Text tabs, Pinterest style */}
-      <div className="flex items-center gap-5 overflow-x-auto scrollbar-none mb-3 px-1 text-sm">
+      <div className="flex items-center gap-2 overflow-x-auto scrollbar-none mb-4 -mx-3 px-3 sm:mx-0 sm:px-0 text-[14px]">
         {[
           ['all', 'All'], ['tops', 'Tops'], ['bottoms', 'Bottoms'], ['dresses', 'Dresses'], ['outerwear', 'Jackets'], ['shoes', 'Shoes'],
         ].map(([val, label]) => (
           <button
             key={val}
             onClick={() => setFilters((prev) => ({ ...prev, category: val as any }))}
-            className={`pb-1 whitespace-nowrap font-semibold border-b-2 transition ${filters.category === val ? 'text-zinc-900 border-zinc-900' : 'text-zinc-400 border-transparent'}`}
+            aria-pressed={filters.category === val}
+            className={`h-9 px-4 rounded-full whitespace-nowrap font-medium border transition ${filters.category === val ? 'bg-fiti-ink text-white border-fiti-ink' : 'bg-white text-fiti-ink border-fiti-line hover:bg-fiti-surf'}`}
           >
             {label}
           </button>
         ))}
         {!hasSizes && (
-          <button onClick={() => setAskSizes(true)} className="ml-auto pb-1 whitespace-nowrap text-xs text-zinc-500 underline">Add my sizes</button>
+          <button onClick={() => setAskSizes(true)} className="ml-auto h-9 px-4 whitespace-nowrap rounded-full bg-fiti-tint text-fiti-acc text-[13px] font-semibold">Add my sizes</button>
         )}
       </div>
 
       {filteredCovers.length === 0 ? (
-        <div className="text-center py-20 bg-white0 rounded-3xl border border-black/5 p-8">
-          <Sparkles className="w-12 h-12 text-[#8a6038] mx-auto mb-3" />
-          <h3 className="text-xl font-serif-editorial text-zinc-900">
+        <div className="text-center py-16 bg-fiti-surf rounded-[18px] p-8">
+          <Sparkles className="w-10 h-10 text-fiti-acc mx-auto mb-3" />
+          <h3 className="text-[26px] font-serif-editorial text-fiti-ink">
             Nothing here yet
           </h3>
-          <p className="text-xs text-zinc-500 max-w-md mx-auto mt-1 mb-5">
-            Nothing matches. Try relaxing the search keywords or broadening the price/distance filters.
+          <p className="text-[14px] text-fiti-mute max-w-md mx-auto mt-1 mb-5">
+            Nothing matches yet. Try fewer search words, or widen the price and distance filters.
           </p>
           <button
             onClick={() => {
@@ -251,14 +252,14 @@ export const SwipeableDiscoverFeed: React.FC<Props> = ({
                 onlyStrictFit: true,
               });
             }}
-            className="px-5 py-2.5 rounded-full bg-black text-white text-xs font-semibold hover:bg-zinc-200 transition"
+            className="h-11 px-5 rounded-full bg-fiti-ink text-white text-sm font-semibold"
           >
-            Reset Filters
+            Reset filters
           </button>
         </div>
       ) : viewMode === 'pinterest_masonry' ? (
         /* PINTEREST MASONRY MULTI-COLUMN FEED */
-        <div className="columns-2 md:columns-3 lg:columns-4 gap-2 sm:gap-3">
+        <div className="columns-2 md:columns-3 lg:columns-4 2xl:columns-5 gap-3 sm:gap-4">
           {filteredCovers.map((cover) => (
             <PinterestPinCard
               key={cover.id}

@@ -3,7 +3,7 @@ import { useAuth } from '../auth/AuthContext';
 import { Eye, EyeOff, Loader2, Shirt, Tag, Store } from 'lucide-react';
 
 const inputCls =
-  'w-full bg-white border border-black/10 rounded-xl px-3.5 py-3 text-base sm:text-sm text-zinc-900 placeholder:text-zinc-500 focus:outline-none focus:border-[#b8895c]';
+  'w-full bg-white border border-black/10 rounded-xl px-3.5 py-3 text-base sm:text-sm text-zinc-900 placeholder:text-zinc-500 focus:outline-none focus:border-fiti-acc';
 
 export const AuthPage: React.FC<{ note?: string; onBack?: () => void; onSignedUp?: () => void }> = ({ note, onBack, onSignedUp }) => {
   const { logIn, signUp } = useAuth();
@@ -34,22 +34,17 @@ export const AuthPage: React.FC<{ note?: string; onBack?: () => void; onSignedUp
   };
 
   return (
-    <div className="min-h-screen bg-[#f4f2ee] text-zinc-900 flex items-center justify-center px-4 py-8">
+    <div className="min-h-screen bg-white text-zinc-900 flex items-center justify-center px-4 py-8">
       <div className="w-full max-w-md">
         {onBack && <button type="button" onClick={onBack} className="mb-3 text-xs text-zinc-500 underline">← Keep browsing</button>}
         <div className="text-center mb-6">
-          <div className="inline-flex w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#b8895c] via-amber-500 to-[#b8895c] p-[1px] mb-3">
-            <div className="w-full h-full bg-[#f4f2ee] rounded-[15px] flex items-center justify-center">
-              <span className="font-masthead text-[#8a6038] font-black text-lg">F</span>
-            </div>
-          </div>
-          <h1 className="font-masthead text-2xl font-black tracking-[0.16em] uppercase">Fiti Closet</h1>
-          <p className="text-xs text-zinc-500 mt-1">Where it fits. Shop, try on, share.</p>
+          <h1 className="font-serif-editorial text-[52px] leading-none text-fiti-ink">Fiti</h1>
+          <p className="text-[15px] text-fiti-mute mt-2">Your closet, outfit ideas and try-on, in your size.</p>
         </div>
 
-        <div className="bg-white/80 border border-black/5 rounded-3xl p-5 sm:p-6 shadow-2xl">
+        <div className="bg-white border border-fiti-line rounded-[22px] p-5 sm:p-6 shadow-[0_18px_50px_rgba(0,0,0,.08)]">
           {note && (
-            <p className="mb-4 text-xs text-amber-700 bg-amber-500/10 border border-amber-500/20 rounded-xl px-3 py-2">
+            <p className="mb-4 text-xs text-fiti-acc bg-fiti-acc/10 border border-fiti-acc/20 rounded-xl px-3 py-2">
               {note}
             </p>
           )}
@@ -64,7 +59,7 @@ export const AuthPage: React.FC<{ note?: string; onBack?: () => void; onSignedUp
                   setError('');
                 }}
                 className={`py-2 rounded-lg font-medium transition ${
-                  mode === m ? 'bg-black text-white' : 'text-zinc-500 hover:text-zinc-900'
+                  mode === m ? 'bg-fiti-ink text-white' : 'text-zinc-500 hover:text-zinc-900'
                 }`}
               >
                 {m === 'signup' ? 'Create account' : 'Sign in'}
@@ -117,34 +112,34 @@ export const AuthPage: React.FC<{ note?: string; onBack?: () => void; onSignedUp
 
             {mode === 'signup' && (
               <>
-                <label className="flex items-start gap-3 p-3 rounded-xl bg-amber-500/5 border border-amber-500/20 cursor-pointer">
+                <label className="flex items-start gap-3 p-3 rounded-xl bg-fiti-acc/5 border border-fiti-acc/20 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={wantsAffiliate}
                     onChange={(e) => setWantsAffiliate(e.target.checked)}
-                    className="mt-0.5 w-4 h-4 accent-amber-500"
+                    className="mt-0.5 w-4 h-4 accent-fiti-acc"
                   />
                   <span className="text-xs text-zinc-700 leading-relaxed">
-                    <strong className="text-amber-700">Also earn as a reseller (affiliate).</strong> Share your try-ons and earn
+                    <strong className="text-fiti-acc">Also earn as a reseller (affiliate).</strong> Share your try-ons and earn
                     the commission the seller sets when someone buys through your link. You can turn this on later too.
                   </span>
                 </label>
                 <ul className="text-[11px] text-zinc-500 grid gap-1.5 pt-1">
                   <li className="flex items-center gap-2">
-                    <Shirt className="w-3.5 h-3.5 text-[#8a6038] shrink-0" /> Everyone starts as a client: see clothes that fit you and try them on.
+                    <Shirt className="w-3.5 h-3.5 text-fiti-acc shrink-0" /> Everyone starts as a client: see clothes that fit you and try them on.
                   </li>
                   <li className="flex items-center gap-2">
-                    <Tag className="w-3.5 h-3.5 text-amber-600 shrink-0" /> Resellers share try-ons and get a shop page.
+                    <Tag className="w-3.5 h-3.5 text-fiti-acc shrink-0" /> Resellers share try-ons and get a shop page.
                   </li>
                   <li className="flex items-center gap-2">
-                    <Store className="w-3.5 h-3.5 text-purple-600 shrink-0" /> Sellers can be added from your profile menu after sign up.
+                    <Store className="w-3.5 h-3.5 text-fiti-acc shrink-0" /> Sellers can be added from your profile menu after sign up.
                   </li>
                 </ul>
               </>
             )}
 
             {error && (
-              <p role="alert" className="text-xs text-[#8a6038] bg-[#b8895c]/10 border border-[#b8895c]/30 rounded-xl px-3 py-2">
+              <p role="alert" className="text-xs text-fiti-acc bg-fiti-acc/10 border border-fiti-acc/30 rounded-xl px-3 py-2">
                 {error}
               </p>
             )}
@@ -152,7 +147,7 @@ export const AuthPage: React.FC<{ note?: string; onBack?: () => void; onSignedUp
             <button
               type="submit"
               disabled={busy}
-              className="w-full py-3 rounded-xl bg-gradient-to-r from-[#b8895c] to-amber-500 text-white font-semibold text-sm tracking-wide disabled:opacity-60 flex items-center justify-center gap-2"
+              className="w-full py-3 rounded-xl bg-fiti-acc text-white font-semibold text-sm tracking-wide disabled:opacity-60 flex items-center justify-center gap-2"
             >
               {busy && <Loader2 className="w-4 h-4 animate-spin" />}
               {mode === 'signup' ? 'Create account' : 'Sign in'}

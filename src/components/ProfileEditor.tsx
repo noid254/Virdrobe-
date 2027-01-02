@@ -5,7 +5,7 @@ import { Avatar } from './UserMenu';
 import { ArrowLeft, CheckCircle2, Loader2, Lock } from 'lucide-react';
 
 const inputCls =
-  'w-full bg-white border border-black/10 rounded-xl px-3.5 py-3 text-base sm:text-sm text-zinc-900 placeholder:text-zinc-600 focus:outline-none focus:border-[#b8895c]';
+  'w-full bg-white border border-black/10 rounded-xl px-3.5 py-3 text-base sm:text-sm text-zinc-900 placeholder:text-zinc-600 focus:outline-none focus:border-fiti-acc';
 
 const Field: React.FC<{
   label: string;
@@ -30,7 +30,7 @@ const Field: React.FC<{
 );
 
 const Section: React.FC<{ title: string; sub?: string; children: React.ReactNode }> = ({ title, sub, children }) => (
-  <section className="bg-[#f4f2ee] border border-black/5 rounded-2xl p-4 sm:p-5">
+  <section className="bg-white border border-black/5 rounded-2xl p-4 sm:p-5">
     <h2 className="text-base font-serif-editorial text-zinc-900">{title}</h2>
     {sub && <p className="text-xs text-zinc-500 mt-0.5 mb-3">{sub}</p>}
     <div className="grid sm:grid-cols-2 gap-3 mt-3">{children}</div>
@@ -107,15 +107,15 @@ export const ProfileEditor: React.FC<{ user: AccountUser }> = ({ user }) => {
 
       {s && (
         <>
-          <div className="bg-purple-500/10 border border-purple-500/30 rounded-2xl p-4">
-            <div className="flex items-center justify-between text-sm text-purple-100 mb-2">
+          <div className="bg-fiti-acc/10 border border-fiti-acc/30 rounded-2xl p-4">
+            <div className="flex items-center justify-between text-sm text-fiti-acc mb-2">
               <span className="font-semibold">Shop profile {filled === SELLER_KEYS.length ? 'complete' : `${filled}/${SELLER_KEYS.length} filled`}</span>
               {filled === SELLER_KEYS.length && <CheckCircle2 className="w-4 h-4 text-emerald-600" />}
             </div>
             <div className="h-1.5 bg-black/40 rounded-full overflow-hidden">
-              <div className="h-full bg-purple-400" style={{ width: `${(filled / SELLER_KEYS.length) * 100}%` }} />
+              <div className="h-full bg-fiti-acc" style={{ width: `${(filled / SELLER_KEYS.length) * 100}%` }} />
             </div>
-            {missing.length > 0 && <p className="text-[11px] text-purple-700/80 mt-2">Still missing: {missing.join(', ')}</p>}
+            {missing.length > 0 && <p className="text-[11px] text-fiti-acc/80 mt-2">Still missing: {missing.join(', ')}</p>}
           </div>
 
           <Section title="Shop details" sub="Shown on your public shop page.">
@@ -163,10 +163,10 @@ export const ProfileEditor: React.FC<{ user: AccountUser }> = ({ user }) => {
         </Section>
       )}
 
-      <div className="fixed bottom-14 sm:bottom-0 inset-x-0 z-30 bg-[#f4f2ee]/95 backdrop-blur border-t border-black/5 px-3 py-3">
+      <div className="fixed bottom-14 sm:bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-black/5 px-3 py-3">
         <div className="max-w-3xl mx-auto flex items-center gap-3">
-          <p role="status" className={`flex-1 text-xs ${msg ? (msg.ok ? 'text-emerald-700' : 'text-[#8a6038]') : 'text-transparent'}`}>{msg?.text || '.'}</p>
-          <button disabled={busy} className="px-6 py-3 rounded-xl bg-gradient-to-r from-[#b8895c] to-amber-500 text-white font-semibold text-sm disabled:opacity-60 flex items-center gap-2">
+          <p role="status" className={`flex-1 text-xs ${msg ? (msg.ok ? 'text-emerald-700' : 'text-fiti-acc') : 'text-transparent'}`}>{msg?.text || '.'}</p>
+          <button disabled={busy} className="px-6 py-3 rounded-xl bg-fiti-acc text-white font-semibold text-sm disabled:opacity-60 flex items-center gap-2">
             {busy && <Loader2 className="w-4 h-4 animate-spin" />} Save
           </button>
         </div>

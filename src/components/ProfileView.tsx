@@ -42,12 +42,12 @@ const PinTile: React.FC<{ image: string; title: string; subtitle: string; price?
       <div className="p-2.5">
         <p className="text-sm font-semibold text-zinc-900 leading-snug line-clamp-2">{title}</p>
         <p className="text-[11px] text-zinc-500 truncate mt-0.5">{subtitle}</p>
-        {price != null && <p className="text-sm font-mono text-amber-700 mt-1">{money(price)}</p>}
+        {price != null && <p className="text-sm font-mono text-fiti-acc mt-1">{money(price)}</p>}
       </div>
     </>
   );
   return (
-    <div className="break-inside-avoid mb-3 bg-[#f4f2ee] border border-black/5 rounded-2xl overflow-hidden">
+    <div className="break-inside-avoid mb-3 bg-white border border-black/5 rounded-2xl overflow-hidden">
       {href ? (
         <a href={href} className="block hover:opacity-95">
           {body}
@@ -64,7 +64,7 @@ const grid = 'columns-2 md:columns-3 lg:columns-4 gap-3';
 
 const Detail: React.FC<{ icon: React.ElementType; label: string; children: React.ReactNode }> = ({ icon: Icon, label, children }) => (
   <div className="flex gap-3 py-2.5">
-    <Icon className="w-4 h-4 text-[#8a6038] shrink-0 mt-0.5" />
+    <Icon className="w-4 h-4 text-fiti-acc shrink-0 mt-0.5" />
     <div className="min-w-0">
       <p className="text-[10px] font-mono uppercase tracking-wider text-zinc-500">{label}</p>
       <div className="text-sm text-zinc-700 break-words">{children}</div>
@@ -89,7 +89,7 @@ export const ProfileView: React.FC<Props> = ({ handle, currentHandle, onTryOn, o
     return (
       <div className="max-w-3xl mx-auto px-4 py-16 text-center text-zinc-700">
         <p className="mb-4">{error}</p>
-        <a href="#/" className="text-[#8a6038] underline">
+        <a href="#/" className="text-fiti-acc underline">
           Back to Discover
         </a>
       </div>
@@ -113,7 +113,7 @@ export const ProfileView: React.FC<Props> = ({ handle, currentHandle, onTryOn, o
   return (
     <div className="max-w-5xl mx-auto pb-10">
       {/* Banner */}
-      <div className="relative h-32 sm:h-48 bg-gradient-to-tr from-rose-950 via-zinc-900 to-amber-950 overflow-hidden sm:rounded-b-3xl">
+      <div className="relative h-32 sm:h-48 bg-gradient-to-tr from-rose-950 via-zinc-900 to-fiti-acc/10 overflow-hidden sm:rounded-b-3xl">
         {s?.bannerUrl && <img src={s.bannerUrl} alt="" className="w-full h-full object-cover" referrerPolicy="no-referrer" />}
         <a
           href="#/"
@@ -126,7 +126,7 @@ export const ProfileView: React.FC<Props> = ({ handle, currentHandle, onTryOn, o
       {/* Header */}
       <div className="px-4 -mt-10 sm:-mt-12 relative">
         <div className="flex items-end gap-3 sm:gap-4">
-          <div className="ring-4 ring-[#f4f2ee] rounded-full">
+          <div className="ring-4 ring-white rounded-full">
             <Avatar src={avatar} name={displayName} className="w-20 h-20 sm:w-24 sm:h-24 text-2xl" />
           </div>
           <div className="pb-1 min-w-0 flex-1">
@@ -139,7 +139,7 @@ export const ProfileView: React.FC<Props> = ({ handle, currentHandle, onTryOn, o
           {isMe && (
             <a
               href="#/me"
-              className="shrink-0 mb-1 flex items-center gap-1.5 text-xs px-3 py-2 rounded-full bg-black text-white font-semibold"
+              className="shrink-0 mb-1 flex items-center gap-1.5 text-xs px-3 py-2 rounded-full bg-fiti-ink text-white font-semibold"
             >
               <Pencil className="w-3.5 h-3.5" /> Edit
             </a>
@@ -147,8 +147,8 @@ export const ProfileView: React.FC<Props> = ({ handle, currentHandle, onTryOn, o
         </div>
 
         <div className="flex flex-wrap gap-1.5 mt-3">
-          {p.isSeller && <span className="px-2.5 py-1 rounded-full text-[11px] bg-purple-500/15 border border-purple-500/30 text-purple-700">Seller{s?.category ? ` · ${s.category}` : ''}</span>}
-          {p.isAffiliate && <span className="px-2.5 py-1 rounded-full text-[11px] bg-amber-500/15 border border-amber-500/30 text-amber-700">Reseller</span>}
+          {p.isSeller && <span className="px-2.5 py-1 rounded-full text-[11px] bg-fiti-acc/15 border border-fiti-acc/30 text-fiti-acc">Seller{s?.category ? ` · ${s.category}` : ''}</span>}
+          {p.isAffiliate && <span className="px-2.5 py-1 rounded-full text-[11px] bg-fiti-acc/15 border border-fiti-acc/30 text-fiti-acc">Reseller</span>}
           {!p.isSeller && !p.isAffiliate && <span className="px-2.5 py-1 rounded-full text-[11px] bg-zinc-100 border border-black/10 text-zinc-700">Client</span>}
           {s && (
             <span className="px-2.5 py-1 rounded-full text-[11px] bg-emerald-500/15 border border-emerald-500/30 text-emerald-700">
@@ -164,7 +164,7 @@ export const ProfileView: React.FC<Props> = ({ handle, currentHandle, onTryOn, o
           <span className="px-2.5 py-1 rounded-full text-[11px] bg-white border border-black/5 text-zinc-500">Since {fmtDate(s?.memberSince || p.memberSince)}</span>
         </div>
 
-        {s?.tagline && <p className="mt-3 text-sm text-amber-700 font-medium">{s.tagline}</p>}
+        {s?.tagline && <p className="mt-3 text-sm text-fiti-acc font-medium">{s.tagline}</p>}
         {(s?.description || p.bio) && <p className="mt-2 text-sm text-zinc-700 leading-relaxed whitespace-pre-line">{s?.description || p.bio}</p>}
       </div>
 
@@ -173,14 +173,14 @@ export const ProfileView: React.FC<Props> = ({ handle, currentHandle, onTryOn, o
         <div className="flex gap-1 bg-white border border-black/5 rounded-xl p-1 text-sm w-full sm:w-auto sm:inline-flex">
           <button
             onClick={() => setTab('stock')}
-            className={`flex-1 sm:flex-none px-4 py-2 rounded-lg font-medium ${tab === 'stock' ? 'bg-black text-white' : 'text-zinc-500'}`}
+            className={`flex-1 sm:flex-none px-4 py-2 rounded-lg font-medium ${tab === 'stock' ? 'bg-fiti-ink text-white' : 'text-zinc-500'}`}
           >
             {s ? `In stock (${s.listings.length})` : p.shop ? `Shop (${p.shop.tryOns.length})` : `Try-ons (${p.sharedTryOns.length})`}
           </button>
           {(s || p.bio || ig || site) && (
             <button
               onClick={() => setTab('about')}
-              className={`flex-1 sm:flex-none px-4 py-2 rounded-lg font-medium ${tab === 'about' ? 'bg-black text-white' : 'text-zinc-500'}`}
+              className={`flex-1 sm:flex-none px-4 py-2 rounded-lg font-medium ${tab === 'about' ? 'bg-fiti-ink text-white' : 'text-zinc-500'}`}
             >
               {s ? 'Shop info' : 'About'}
             </button>
@@ -208,7 +208,7 @@ export const ProfileView: React.FC<Props> = ({ handle, currentHandle, onTryOn, o
                           Try on
                         </button>
                       )}
-                      <button onClick={() => onBuy(garment.id)} className="flex-1 py-2 rounded-lg bg-[#b8895c] text-white text-xs font-semibold">
+                      <button onClick={() => onBuy(garment.id)} className="flex-1 py-2 rounded-lg bg-fiti-acc text-white text-xs font-semibold">
                         Buy
                       </button>
                     </PinTile>
@@ -242,7 +242,7 @@ export const ProfileView: React.FC<Props> = ({ handle, currentHandle, onTryOn, o
         )}
 
         {tab === 'about' && (
-          <div className="bg-[#f4f2ee] border border-black/5 rounded-2xl px-4 divide-y divide-white/5">
+          <div className="bg-white border border-black/5 rounded-2xl px-4 divide-y divide-white/5">
             {s?.address && <Detail icon={MapPin} label="Address">{s.address}{s.city ? `, ${s.city}` : ''}</Detail>}
             {s?.openingHours && <Detail icon={Clock} label="Opening hours"><span className="whitespace-pre-line">{s.openingHours}</span></Detail>}
             {s?.shippingInfo && <Detail icon={Truck} label="Delivery"><span className="whitespace-pre-line">{s.shippingInfo}</span></Detail>}

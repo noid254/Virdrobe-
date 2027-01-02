@@ -14,9 +14,9 @@ export interface CoverInput {
   link: string;
 }
 
-const MASTHEAD = "'Cinzel', 'Bodoni Moda', 'Playfair Display', Didot, Georgia, serif";
+const MASTHEAD = "'Instrument Serif', Didot, Georgia, serif";
 const MONO = "ui-monospace, SFMono-Regular, Menlo, monospace";
-const SANS = "'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif";
+const SANS = "'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif";
 
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
